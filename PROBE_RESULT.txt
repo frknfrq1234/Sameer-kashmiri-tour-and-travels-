@@ -1,0 +1,3 @@
+HOME_RESULT: 403
+HOME_HEAD: {"sandboxId":"idx70g2a4qd2p9vzw0nx3","message":"Sandbox is secured with traffic access token. Token header 'e2b-traffic-access-token' is missing","code":403}
+ADMIN_RESULT: 403
