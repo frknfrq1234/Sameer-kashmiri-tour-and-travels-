@@ -1,0 +1,36 @@
+name: tmp-render-schema
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate render.yaml against official Render schema
+        run: |
+          pip install --quiet jsonschema PyYAML
+          python3 - <<'PY' > RENDER_CHECK.txt 2>&1 || true
+import json, yaml, urllib.request
+from jsonschema import Draft202012Validator
+schema = json.loads(urllib.request.urlopen('https://render.com/schema/render.yaml.json', timeout=30).read().decode())
+doc = yaml.safe_load(open('render.yaml'))
+v = Draft202012Validator(schema)
+errs = sorted(v.iter_errors(doc), key=lambda e: list(e.path))
+if errs:
+    print('SCHEMA_INVALID:', len(errs))
+    for e in errs:
+        print(list(e.path), '->', e.message)
+else:
+    print('SCHEMA_VALID: render.yaml passes Render official Draft 2020-12 schema!')
+PY
+          cat RENDER_CHECK.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add RENDER_CHECK.txt
+          git commit -m "Record render.yaml schema validation"
+          git push origin HEAD:${{ github.ref_name }}
