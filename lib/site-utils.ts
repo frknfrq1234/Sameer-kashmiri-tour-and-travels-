@@ -159,3 +159,15 @@ export interface SiteSettings {
   privacyPolicy: string;
   termsContent: string;
 }
+
+
+export const IS_STATIC_SITE = process.env.NEXT_PUBLIC_STATIC_SITE === 'true';
+
+/** Prefixes internal root-relative image paths with basePath when exported under a subpath (GitHub Pages). */
+export function imgSrc(src?: string | null): string {
+  const val = String(src || '');
+  const base = (process.env.NEXT_PUBLIC_BASE_PATH || '').replace(/\/+$/, '');
+  if (!base || !val.startsWith('/') || val.startsWith('//')) return val;
+  if (val === base || val.startsWith(base + '/')) return val;
+  return base + val;
+}

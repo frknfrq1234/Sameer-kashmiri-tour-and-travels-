@@ -1,5 +1,7 @@
 'use client';
 
+import { imgSrc } from '@/lib/site-utils';
+
 import { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, Expand, X } from 'lucide-react';
 
@@ -28,7 +30,7 @@ export function ImageGallery({ images, title }: { images: string[]; title: strin
     <div>
       <div className="group relative overflow-hidden rounded-3xl bg-brand/10 shadow-card">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={list[safeIdx]} alt={`${title} — photo ${safeIdx + 1}`} className="aspect-[16/10] w-full object-cover transition duration-500" />
+        <img src={imgSrc(list[safeIdx])} alt={`${title} — photo ${safeIdx + 1}`} className="aspect-[16/10] w-full object-cover transition duration-500" />
         <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-black/65 to-transparent p-4 pt-12 text-xs font-semibold text-white">
           <span>{title} · Photo {safeIdx + 1} of {list.length}</span>
           <button
@@ -63,7 +65,7 @@ export function ImageGallery({ images, title }: { images: string[]; title: strin
               className={`overflow-hidden rounded-xl border-2 transition ${i === safeIdx ? 'border-gold ring-2 ring-gold/25' : 'border-transparent opacity-80 hover:opacity-100'}`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={img} alt={`${title} thumbnail ${i + 1}`} loading="lazy" className="aspect-[4/3] w-full object-cover" />
+              <img src={imgSrc(img)} alt={`${title} thumbnail ${i + 1}`} loading="lazy" className="aspect-[4/3] w-full object-cover" />
             </button>
           ))}
         </div>
@@ -75,7 +77,7 @@ export function ImageGallery({ images, title }: { images: string[]; title: strin
             <X className="h-6 w-6" />
           </button>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={list[safeIdx]} alt={`${title} large photo ${safeIdx + 1}`} onClick={(e) => e.stopPropagation()} className="max-h-[80vh] max-w-full rounded-xl object-contain shadow-2xl" />
+          <img src={imgSrc(list[safeIdx])} alt={`${title} large photo ${safeIdx + 1}`} onClick={(e) => e.stopPropagation()} className="max-h-[80vh] max-w-full rounded-xl object-contain shadow-2xl" />
           <p className="mt-4 text-sm font-semibold text-white/80">{title} · {safeIdx + 1} / {list.length}</p>
           {list.length > 1 && (
             <div className="mt-4 flex gap-4">

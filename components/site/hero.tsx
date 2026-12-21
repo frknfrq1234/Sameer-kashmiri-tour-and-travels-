@@ -1,5 +1,7 @@
 'use client';
 
+import { imgSrc } from '@/lib/site-utils';
+
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight, Compass, MapPin, Star, Play, Pause } from 'lucide-react';
@@ -59,7 +61,7 @@ export function HomeHero() {
         <div key={s.id + i} className={`absolute inset-0 transition-opacity duration-1000 ease-out ${i === idx % slides.length ? 'z-0 opacity-100' : 'pointer-events-none opacity-0'}`} aria-hidden={i !== idx % slides.length}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={s.image}
+            src={imgSrc(s.image)}
             alt={i === idx % slides.length ? `${s.location} — Kashmir` : ''}
             className={`h-full w-full object-cover ${!reduced && i === idx % slides.length ? 'kenburns-slow' : ''}`}
             fetchPriority={i === 0 ? 'high' : undefined}

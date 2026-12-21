@@ -1,5 +1,9 @@
 'use client';
 
+import { IS_STATIC_SITE } from '@/lib/site-utils';
+
+import { imgSrc } from '@/lib/site-utils';
+
 import React, { createContext, useContext, useEffect, useState, useMemo } from 'react';
 import type { SiteSettings } from '@/lib/site-utils';
 import { buildWhatsAppUrl } from '@/lib/site-utils';
@@ -32,6 +36,7 @@ export function SiteSettingsProvider({ initialSettings, children }: { initialSet
 
   // Refresh settings in background when user returns to tab (admin edits show without manual reload)
   useEffect(() => {
+    if (IS_STATIC_SITE) return;
     let lastFetch = 0;
     let cancelled = false;
     const refresh = async () => {
@@ -78,7 +83,7 @@ export function useSiteSettings() {
 export function BrandMark({ className = 'h-11 w-11', logoUrl, siteName }: { className?: string; logoUrl?: string; siteName?: string }) {
   if (logoUrl) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={logoUrl} alt={`${siteName || 'SAMEER KASHMIRI TOUR & TRAVELS'} logo`} className={`${className} rounded-xl object-contain`} />;
+    return <img src={imgSrc(logoUrl)} alt={`${siteName || 'SAMEER KASHMIRI TOUR & TRAVELS'} logo`} className={`${className} rounded-xl object-contain`} />;
   }
   return (
     <svg viewBox="0 0 64 64" fill="none" className={className} aria-hidden="true">

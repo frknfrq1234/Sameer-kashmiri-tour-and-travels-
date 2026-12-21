@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { imgSrc } from '@/lib/site-utils';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Clock, Calendar, CheckCircle2, ChevronDown, Sparkles, Lightbulb } from 'lucide-react';
@@ -38,7 +39,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
     <>
       <section className="relative flex min-h-[380px] items-end overflow-hidden bg-brand-deep text-white sm:min-h-[440px]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={post.coverImage} alt={post.title} className="absolute inset-0 h-full w-full object-cover" />
+        <img src={imgSrc(post.coverImage)} alt={post.title} className="absolute inset-0 h-full w-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#061b14]/96 via-[#08241b]/78 to-black/30" />
         <div className="relative mx-auto w-full max-w-5xl px-4 pb-12 pt-24 sm:px-6 lg:px-8">
           <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-2 text-xs text-white/75">
@@ -71,7 +72,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
                   {sec.image && (
                     <figure className="mt-6">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={sec.image} alt={sec.imageAlt || sec.heading} loading="lazy" className="w-full rounded-2xl object-cover shadow-card" />
+                      <img src={imgSrc(sec.image)} alt={sec.imageAlt || sec.heading} loading="lazy" className="w-full rounded-2xl object-cover shadow-card" />
                       {sec.imageAlt && <figcaption className="mt-2 text-xs text-slate-500">{sec.imageAlt}</figcaption>}
                     </figure>
                   )}
@@ -130,7 +131,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
                 {others.map((o) => (
                   <Link key={o.id} href={`/blog/${o.slug}`} className="group overflow-hidden rounded-2xl bg-white shadow-card transition hover:shadow-luxury">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={o.coverImage} alt={o.title} loading="lazy" className="aspect-[16/10] w-full object-cover" />
+                    <img src={imgSrc(o.coverImage)} alt={o.title} loading="lazy" className="aspect-[16/10] w-full object-cover" />
                     <div className="p-4 font-serif text-lg font-bold leading-snug text-brand group-hover:text-gold">{o.title}</div>
                   </Link>
                 ))}

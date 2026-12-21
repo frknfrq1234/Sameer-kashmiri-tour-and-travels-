@@ -1,4 +1,5 @@
 import React from 'react';
+import { imgSrc } from '@/lib/site-utils';
 import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
 
@@ -62,7 +63,7 @@ export function PageHero({
   return (
     <section className="relative flex min-h-[360px] items-end overflow-hidden bg-brand-deep text-white sm:min-h-[430px]">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={image} alt={title} className="absolute inset-0 h-full w-full object-cover" fetchPriority="high" />
+      <img src={imgSrc(image)} alt={title} className="absolute inset-0 h-full w-full object-cover" fetchPriority="high" />
       <div className="absolute inset-0 bg-gradient-to-t from-[#071e16]/95 via-[#09261d]/72 to-[#09261d]/45" />
       <div className="lattice-dark absolute inset-0" />
       <div className="relative mx-auto w-full max-w-7xl px-4 pb-12 pt-20 sm:px-6 lg:px-8 lg:pb-16">

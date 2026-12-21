@@ -18,3 +18,5 @@ tsconfig.tsbuildinfo
 npm-debug.log*
 playwright-report/
 test-results/
+.pages-build/
+pages-out/

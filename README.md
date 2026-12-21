@@ -69,6 +69,21 @@ git pull && docker compose up -d --build
 
 ---
 
+### Publishing the Public Website on GitHub Pages
+
+A public GitHub Pages deployment of this exact website (all 54 public pages + 117 curated photos) can be built with:
+
+```bash
+node scripts/build-github-pages.mjs /Kashmir-tour-and-travels
+# Static HTML/CSS/JS + images are written to ./pages-out (uploaded by .github/workflows/pages.yml)
+```
+
+- GitHub Pages serves static files only, so the GitHub Pages build serves the **complete public customer website** (Home, 16 Destinations + detail pages, 16 Packages + detail pages with itineraries, Hotels `(Sample Listing)`, Transportation with MPV, Legends of Kashmir with sources and verbatim AI disclaimers, About, Contact, Booking, 10 Blog articles + detail pages, Privacy & Terms, `sitemap.xml`, `robots.txt`).
+- On GitHub Pages, Booking & Contact enquiries open **WhatsApp** with all trip details pre-filled (or an email `mailto:` link) with a clear, honest note on screen — no fake database record or reference number.
+- The server-backed database admin dashboard (`/admin`) and `/api` routes are intentionally **not** included in the GitHub Pages build because static hosts cannot run Node.js or SQLite. To run `/admin` online, deploy this same repository to a Node host using `render.yaml` or `docker-compose.yml` (below).
+
+---
+
 ## Quick Start
 
 ### Requirements

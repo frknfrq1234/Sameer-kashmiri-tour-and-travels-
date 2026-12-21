@@ -1,5 +1,7 @@
 'use client';
 
+import { imgSrc } from '@/lib/site-utils';
+
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { Clock, MapPin, Star, Users, Luggage, ArrowUpRight, Check, Snowflake, Heart, Mountain, Car, BedDouble, Sparkles, Wifi, Utensils } from 'lucide-react';
@@ -19,7 +21,7 @@ export function DestinationCard({ dest }: { dest: Destination }) {
       <Link href={`/destination/${dest.slug}`} className="relative block aspect-[4/3] overflow-hidden bg-brand/10">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={dest.image}
+          src={imgSrc(dest.image)}
           alt={dest.name + ' — ' + dest.tagline}
           loading="lazy"
           decoding="async"
@@ -88,7 +90,7 @@ export function PackageCard({ pkg }: { pkg: TourPackage }) {
       <div className="relative aspect-[16/11] overflow-hidden bg-brand/10">
         <Link href={`/package/${pkg.slug}`} className="block h-full w-full">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={pkg.image} alt={pkg.name} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
+          <img src={imgSrc(pkg.image)} alt={pkg.name} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
         </Link>
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
         <div className="pointer-events-none absolute left-4 top-4 flex flex-wrap gap-2">
@@ -179,7 +181,7 @@ export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
     <article className="lux-card group flex flex-col transition hover:-translate-y-1 hover:shadow-luxury">
       <div className="relative flex aspect-[16/10] items-center justify-center overflow-hidden bg-gradient-to-b from-white to-slate-100 p-4">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={vehicle.image} alt={vehicle.name} loading="lazy" decoding="async" className="h-full w-full object-contain transition duration-500 group-hover:scale-105" />
+        <img src={imgSrc(vehicle.image)} alt={vehicle.name} loading="lazy" decoding="async" className="h-full w-full object-contain transition duration-500 group-hover:scale-105" />
         <span className="absolute left-4 top-4 rounded-full bg-brand px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white">
           {vehicle.category}
         </span>
@@ -239,7 +241,7 @@ export function HotelCard({ hotel }: { hotel: Hotel }) {
     <article className="lux-card group flex flex-col transition hover:-translate-y-1 hover:shadow-luxury">
       <div className="relative aspect-[16/10] overflow-hidden bg-brand/10">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={current} alt={`${hotel.name} — ${hotel.category} in ${hotel.location}`} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
+        <img src={imgSrc(current)} alt={`${hotel.name} — ${hotel.category} in ${hotel.location}`} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
         <div className="absolute left-4 top-4 flex items-center gap-1 rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-brand">
           <MapPin className="h-3 w-3 text-gold" /> {hotel.location}

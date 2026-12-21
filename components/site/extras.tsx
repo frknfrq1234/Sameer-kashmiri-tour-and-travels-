@@ -1,5 +1,7 @@
 'use client';
 
+import { IS_STATIC_SITE } from '@/lib/site-utils';
+
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -51,6 +53,7 @@ export function PageViewBeacon() {
   const lastSent = useRef<{ path: string; at: number }>({ path: '', at: 0 });
 
   useEffect(() => {
+    if (IS_STATIC_SITE) return;
     // Double-safety: only track genuine public customer pages
     if (!pathname || pathname.startsWith('/admin') || pathname.startsWith('/api')) return;
     const now = Date.now();
@@ -70,6 +73,7 @@ export function PageViewBeacon() {
 export function AutoRefreshOnFocus() {
   const router = useRouter();
   useEffect(() => {
+    if (IS_STATIC_SITE) return;
     let last = 0;
     const trigger = () => {
       const now = Date.now();

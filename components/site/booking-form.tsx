@@ -1,10 +1,12 @@
 'use client';
 
+import { imgSrc, IS_STATIC_SITE, formatDateReadable, buildPhoneTelHref } from '@/lib/site-utils';
+
+
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { CheckCircle2, Copy, Check, Loader2, Calendar, Users, Phone, Mail, User, MapPin, MessageSquare, Sparkles, Send } from 'lucide-react';
 import { HOTEL_CATEGORIES_FORM } from '@/lib/permissions';
-import { formatDateReadable, buildPhoneTelHref } from '@/lib/site-utils';
 import type { TourPackage, Destination } from '@/lib/queries';
 import { useSiteSettings } from './settings-provider';
 import { WhatsappIcon } from '@/components/social-icons';
@@ -102,6 +104,9 @@ export function BookingForm({
   const [result, setResult] = useState<EnquiryResult | null>(null);
   const [copied, setCopied] = useState(false);
   const [destOptions, setDestOptions] = useState<string[]>(() => initialDestinations.map((d) => d.name));
+  const [staticSent, setStaticSent] = useState(false);
+  const [staticWa, setStaticWa] = useState('');
+  const [staticMailto, setStaticMailto] = useState('');
 
   useEffect(() => {
     setFormStartedAt(Date.now());
@@ -118,8 +123,35 @@ export function BookingForm({
     }
   }, [initialPackages, prefill.packageId]);
 
+  // Static hosting (GitHub Pages): pre-fill form from query params in the browser
+  useEffect(() => {
+    if (!IS_STATIC_SITE) return;
+    const q = new URLSearchParams(window.location.search);
+    const get = (k: string) => (q.get(k) || '').slice(0, 250);
+    const packageId = get('packageId');
+    const pkgName = get('package');
+    const matched = packageId
+      ? initialPackages.find((p) => String(p.id) === packageId)
+      : pkgName
+        ? initialPackages.find((p) => p.name.toLowerCase() === pkgName.toLowerCase() || p.slug.toLowerCase() === pkgName.toLowerCase())
+        : undefined;
+    const et = get('enquiryType');
+    setForm((prev) => ({
+      ...prev,
+      enquiry_type: isContact ? 'contact' : (et === 'transport' || et === 'hotel' ? et : (prev.package_id || matched ? 'tour' : prev.enquiry_type)),
+      preferred_destination: get('destination') || prev.preferred_destination,
+      package_id: matched ? String(matched.id) : prev.package_id,
+      package_name: matched ? matched.name : (pkgName || prev.package_name),
+      hotel_category: get('hotelCategory') || prev.hotel_category,
+      selected_hotel: get('hotel') || prev.selected_hotel,
+      selected_vehicle: get('vehicle') || prev.selected_vehicle,
+      special_requirements: get('special') || prev.special_requirements
+    }));
+  }, [initialPackages, isContact]);
+
   // Refresh packages and destinations from live API so disabled/changed items reflect right away
   useEffect(() => {
+    if (IS_STATIC_SITE) return;
     fetch('/api/public/catalog', { cache: 'no-store' })
       .then((r) => r.json())
       .then((d) => {
@@ -147,6 +179,51 @@ export function BookingForm({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (IS_STATIC_SITE) {
+      if (form.company_website) return;
+      if (!form.name.trim()) {
+        setError('Please enter your full name so we know who to address.');
+        return;
+      }
+      if (!form.phone.trim()) {
+        setError('Please enter your mobile / WhatsApp number so our team can reach you.');
+        return;
+      }
+      setError('');
+      const lines = [
+        `Assalam-o-Alaikum ${settings.siteName}!`,
+        isContact ? 'I have an enquiry from your website.' : 'I would like to enquire about a Kashmir trip.',
+        '',
+        `Name: ${form.name.trim()}`,
+        `Phone / WhatsApp: ${form.phone.trim()}`
+      ];
+      if (form.email.trim()) lines.push(`Email: ${form.email.trim()}`);
+      if (!isContact) {
+        if (form.enquiry_type !== 'tour') lines.push(`Enquiry type: ${form.enquiry_type.toUpperCase()}`);
+        if (form.package_name) lines.push(`Package: ${form.package_name}`);
+        if (form.preferred_destination) lines.push(`Preferred destination: ${form.preferred_destination}`);
+        lines.push(`Travellers: ${form.adults} adult(s)${form.children > 0 ? `, ${form.children} child(ren)` : ''}`);
+        if (form.arrival_date) lines.push(`Arrival date: ${formatDateReadable(form.arrival_date)}`);
+        if (form.departure_date) lines.push(`Departure date: ${formatDateReadable(form.departure_date)}`);
+        if (form.hotel_category) lines.push(`Hotel preference: ${form.hotel_category}`);
+        if (form.selected_hotel) lines.push(`Hotel: ${form.selected_hotel}`);
+        if (form.selected_vehicle) lines.push(`Vehicle: ${form.selected_vehicle}`);
+      }
+      const extraMsg = (isContact ? form.message : form.special_requirements).trim();
+      if (extraMsg) lines.push(`Notes / Requests: ${extraMsg}`);
+      const message = lines.join('\n');
+      const waUrl = whatsappUrl(message);
+      const mailto = settings.contactEmail
+        ? `mailto:${settings.contactEmail}?subject=${encodeURIComponent(isContact ? `Website enquiry from ${form.name.trim()}` : `Kashmir trip enquiry from ${form.name.trim()}`)}&body=${encodeURIComponent(message)}`
+        : '';
+      setStaticWa(waUrl);
+      setStaticMailto(mailto);
+      setStaticSent(true);
+      setSubmitting(false);
+      if (waUrl) window.open(waUrl, '_blank', 'noopener,noreferrer');
+      window.setTimeout(() => document.getElementById('enquiry-form-card')?.scrollIntoView({ behavior: 'smooth' }), 100);
+      return;
+    }
     setSubmitting(true);
     setError('');
     setFieldErrors({});
@@ -193,6 +270,8 @@ export function BookingForm({
   };
 
   const reset = () => {
+    setStaticSent(false);
+    setStaticWa('');
     setResult(null);
     setError('');
     setCopied(false);
@@ -210,6 +289,45 @@ export function BookingForm({
       // ignore
     }
   };
+
+  if (IS_STATIC_SITE && staticSent) {
+    return (
+      <div id="enquiry-form-card" className="rounded-3xl border border-gold/30 bg-white p-7 shadow-luxury sm:p-10">
+        <div className="flex flex-col items-start gap-5 sm:flex-row">
+          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+            <CheckCircle2 className="h-9 w-9" />
+          </div>
+          <div className="flex-1">
+            <p className="text-xs font-extrabold uppercase tracking-[0.24em] text-gold">Ready to Send</p>
+            <h2 className="mt-1 font-serif text-3xl font-bold text-brand sm:text-4xl">
+              Thank you, {form.name.trim().split(' ')[0] || 'Traveller'}!
+            </h2>
+            <p className="mt-3 leading-relaxed text-slate-600">
+              {staticWa
+                ? 'We have opened WhatsApp with your trip details pre-filled — simply press Send in WhatsApp and our Kashmir travel specialist will reply to you personally.'
+                : 'Please tap the button below to send your enquiry directly to us by email, and our Kashmir travel specialist will reply to you personally.'}
+            </p>
+            <p className="mt-3 rounded-xl bg-ivory px-4 py-3 text-xs leading-relaxed text-slate-500">
+              Note: This website runs on static GitHub Pages hosting, so enquiries are sent straight to the business team via WhatsApp or email rather than saved in an online booking database.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              {staticWa && (
+                <a href={staticWa} target="_blank" rel="noopener noreferrer" className="btn-primary inline-flex items-center gap-2">
+                  <WhatsappIcon size={18} /> Open WhatsApp &amp; Send
+                </a>
+              )}
+              {staticMailto && (
+                <a href={staticMailto} className={staticWa ? 'btn-outline inline-flex items-center gap-2' : 'btn-primary inline-flex items-center gap-2'}>
+                  <Mail className="h-4 w-4" /> Send by Email
+                </a>
+              )}
+              <button type="button" onClick={reset} className="btn-outline">Send Another Enquiry</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (result) {
     const isContactRes = result.summary.enquiry_type === 'contact';
@@ -464,7 +582,7 @@ export function BookingForm({
           By submitting, you agree to be contacted by {settings.siteName} via phone, email or WhatsApp regarding your enquiry. Submitting an enquiry does <strong>not</strong> charge you anything. Internal notes by our team are never shared publicly.
         </p>
         <button type="submit" disabled={submitting} className="btn-gold shrink-0 px-8 py-4 text-base">
-          {submitting ? <><Loader2 className="h-4 w-4 animate-spin" /> Saving Enquiry…</> : <><Send className="h-4 w-4" /> {isContact ? 'Send Message' : 'Submit Booking Enquiry'}</>}
+          {submitting ? <><Loader2 className="h-4 w-4 animate-spin" /> Saving Enquiry…</> : <><Send className="h-4 w-4" /> {IS_STATIC_SITE ? (isContact ? 'Send Message via WhatsApp' : 'Send Enquiry via WhatsApp') : (isContact ? 'Send Message' : 'Submit Booking Enquiry')}</>}
         </button>
       </div>
     </form>

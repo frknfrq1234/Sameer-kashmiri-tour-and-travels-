@@ -1,6 +1,8 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { IS_STATIC_SITE } from '@/lib/site-utils';
+
+import { useEffect, useMemo, useState } from 'react';
 import { Search, X, MapPin, RotateCcw } from 'lucide-react';
 import type { Destination, TourPackage, Vehicle, Hotel, Testimonial, Faq, Personality } from '@/lib/queries';
 import { DestinationCard } from '@/components/site/cards';
@@ -32,6 +34,12 @@ export function DestinationsExplorer(props: Props) {
   const [q, setQ] = useState('');
   const [region, setRegion] = useState(props.initialRegion || 'All');
   const [sort, setSort] = useState('curated');
+
+  useEffect(() => {
+    if (!IS_STATIC_SITE) return;
+    const r = new URLSearchParams(window.location.search).get('region');
+    if (r && ['Central Kashmir', 'North Kashmir', 'South Kashmir'].includes(r)) setRegion(r);
+  }, []);
 
   const regions = useMemo(() => {
     const set = new Set(destinations.map((d) => d.region).filter(Boolean));

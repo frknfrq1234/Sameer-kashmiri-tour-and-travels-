@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { imgSrc } from '@/lib/site-utils';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Check, X, Star, Clock, MapPin, Car, Utensils, BedDouble, ShieldCheck, Sparkles, CalendarDays } from 'lucide-react';
@@ -60,7 +61,7 @@ export default async function PackageDetailPage({ params }: { params: Promise<{ 
 
       <section className="relative flex min-h-[380px] items-end overflow-hidden bg-brand-deep text-white sm:min-h-[440px]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={pkg.image} alt={pkg.name} className="absolute inset-0 h-full w-full object-cover" fetchPriority="high" />
+        <img src={imgSrc(pkg.image)} alt={pkg.name} className="absolute inset-0 h-full w-full object-cover" fetchPriority="high" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#061b14]/95 via-[#08241b]/70 to-black/25" />
         <div className="relative mx-auto w-full max-w-7xl px-4 pb-10 pt-24 sm:px-6 lg:px-8">
           <nav aria-label="Breadcrumb" className="mb-4 flex flex-wrap items-center gap-2 text-xs text-white/75">
