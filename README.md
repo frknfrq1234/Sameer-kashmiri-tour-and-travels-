@@ -74,7 +74,7 @@ git pull && docker compose up -d --build
 A public GitHub Pages deployment of this exact website (all 54 public pages + 117 curated photos) can be built with:
 
 ```bash
-node scripts/build-github-pages.mjs /Kashmir-tour-and-travels
+node scripts/build-github-pages.mjs /Sameer-kashmiri-tour-and-travels-
 # Static HTML/CSS/JS + images are written to ./pages-out (uploaded by .github/workflows/pages.yml)
 ```
 

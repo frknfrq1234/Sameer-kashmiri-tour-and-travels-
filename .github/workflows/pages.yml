@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - main
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
@@ -32,9 +35,10 @@ jobs:
         run: npm ci --include=dev --no-audit --no-fund
 
       - name: Build static public website
-        run: node scripts/build-github-pages.mjs /Kashmir-tour-and-travels
+        run: node scripts/build-github-pages.mjs /Sameer-kashmiri-tour-and-travels-
 
       - name: Upload GitHub Pages artifact
+        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:
           path: pages-out
