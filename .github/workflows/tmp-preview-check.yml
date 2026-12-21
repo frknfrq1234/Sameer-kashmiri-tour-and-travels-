@@ -7,12 +7,21 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - name: Curl preview URL and post result as commit comment
+      - uses: actions/checkout@v4
+      - name: Probe preview URL and push result file
         run: |
-          HOME_CODE=$(curl -s -m 20 -o /tmp/home.html -w "%{http_code}" https://3000-idx70g2a4qd2p9vzw0nx3.e2b.app/ || echo "CURL_ERR")
-          ADMIN_CODE=$(curl -s -m 20 -o /tmp/admin.html -w "%{http_code}" https://3000-idx70g2a4qd2p9vzw0nx3.e2b.app/admin/login || echo "CURL_ERR")
-          TITLE=$(grep -o "<title>[^<]*</title>" /tmp/home.html | head -1 || true)
-          ADMIN_TITLE=$(grep -o "<title>[^<]*</title>" /tmp/admin.html | head -1 || true)
-          MSG="PUBLIC_PROBE home=$HOME_CODE title=$TITLE | admin_login=$ADMIN_CODE admin_title=$ADMIN_TITLE"
-          echo "$MSG"
-          gh api repos/${{ github.repository }}/commits/${{ github.sha }}/comments -f body="$MSG"
+          set +e
+          HOME_CODE=$(curl -sS -m 15 -o home.html -w "%{http_code}" https://3000-idx70g2a4qd2p9vzw0nx3.e2b.app/ 2>&1)
+          ADMIN_CODE=$(curl -sS -m 15 -o admin.html -w "%{http_code}" https://3000-idx70g2a4qd2p9vzw0nx3.e2b.app/admin/login 2>&1)
+          {
+            echo "HOME_RESULT: $HOME_CODE"
+            echo "HOME_HEAD: $(head -c 200 home.html 2>/dev/null)"
+            echo "ADMIN_RESULT: $ADMIN_CODE"
+          } > PROBE_RESULT.txt
+          cat PROBE_RESULT.txt
+          rm -f home.html admin.html
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add PROBE_RESULT.txt
+          git commit -m "Record probe result"
+          git push origin HEAD:${{ github.ref_name }}
