@@ -289,7 +289,7 @@ export function getBlogPostBySlug(slug: string) {
 }
 
 export function getSiteOrigin(): string {
-  const envUrl = (process.env.NEXT_PUBLIC_SITE_URL || '').trim().replace(/\/+$/, '');
+  const envUrl = (process.env.NEXT_PUBLIC_SITE_URL || process.env.RENDER_EXTERNAL_URL || '').trim().replace(/\/+$/, '');
   if (envUrl.startsWith('http')) return envUrl;
   return 'https://www.sameerkashmirtravels.com';
 }

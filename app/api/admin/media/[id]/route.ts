@@ -6,7 +6,7 @@ import { requireApiPermission } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
-const UPLOAD_DIR = path.join(process.cwd(), 'uploads');
+const UPLOAD_DIR = path.resolve(process.env.UPLOAD_DIR || path.join(process.cwd(), 'uploads'));
 const CATEGORIES = new Set(['hero', 'destination', 'package', 'hotel', 'vehicle', 'general']);
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

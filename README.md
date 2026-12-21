@@ -6,6 +6,69 @@ A complete, live-editable Kashmir tourism platform built with **Next.js 15 (App 
 
 ---
 
+## Make It Live on a Real Public Website URL
+
+GitHub stores your **code**, but GitHub Pages **cannot run** this site. This platform needs a running **Node.js 22 server** plus **persistent storage** for two folders:
+1. **SQLite database** (`data/site.db`) — holds all bookings, content edits, users and settings.
+2. **Uploaded photos** (`uploads/` — configurable via `UPLOAD_DIR`) — holds photos uploaded from the Media Library.
+
+> **Avoid free serverless hosting (default Vercel / Netlify / free Render) for a live business site:** those hosts wipe local files on restarts/redeploys, so database edits and uploaded photos disappear and the site resets to demo data. Also do **not** use GitHub Pages — it only hosts static HTML, so `/admin`, logins and booking saving would not work.
+
+### Option A — One-Click on Render (Recommended for non-developers, ~5 minutes)
+
+We included a pre-configured **`render.yaml` Blueprint** in this repository (region: **Singapore** for fast loading in Kashmir/India, Node `22.22.0`, persistent SSD disk for database + uploaded photos, auto-generated encryption secrets, demo login box hidden).
+
+1. Click this one-click deploy link (after merging `render.yaml` into `main`):
+
+   **[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/frknfrq1234/Sameer-kashmiri-tour-and-travels-)**
+
+2. Sign in to Render with your GitHub account (create a free **Hobby** workspace — `$0/mo` workspace fee) and allow Render to access your repository when asked.
+3. On the review screen, Render will ask for **2 values** that only you choose:
+   - `ADMIN_EMAIL` — the email address you will type to log in to `/admin`.
+   - `ADMIN_INITIAL_PASSWORD` — a strong private password you choose (e.g., 12+ characters with letters, numbers and a symbol). **Write it down!**
+4. Click **Deploy Blueprint** / **Apply**. Render builds the site (~3–5 minutes) and gives you a permanent public URL like `https://sameer-kashmiri-travels.onrender.com`.
+5. Open `https://<your-site>.onrender.com/admin` and sign in with the email and password you entered. All admin edits, bookings and uploads are saved on the persistent disk at `/var/data` (`DATABASE_PATH=/var/data/site.db`, `UPLOAD_DIR=/var/data/uploads`).
+
+**Honest cost breakdown (verified from render.com/pricing):**
+- Render Hobby workspace: **$0/month**
+- Web service `0.5c-512mb` (paid compute plan — required by Render to attach persistent disks): **$7/month**
+- 1 GB persistent SSD disk: **$0.25/month**
+- **Total: ~$7.25/month** (roughly ₹600/month). Free Render web services do **not** allow persistent disks.
+- Once live, to point your own domain (e.g. `www.sameerkashmirtravels.com`): in Render → your service → **Settings → Custom Domains**, add your domain and follow Render's DNS record instructions. Then optionally set `NEXT_PUBLIC_SITE_URL=https://www.sameerkashmirtravels.com` in Render **Environment** so `sitemap.xml` and canonical tags use your domain (until then they automatically use Render's `RENDER_EXTERNAL_URL`).
+
+### Option B — Any VPS (Hostinger, DigitalOcean, Contabo, AWS Lightsail) with Docker
+
+If you buy a small VPS (2 GB RAM recommended, ~$5–6/month from most providers):
+
+```bash
+# 1. On your VPS with Docker installed, clone the repo and cd into it:
+git clone https://github.com/frknfrq1234/Sameer-kashmiri-tour-and-travels-.git
+cd Sameer-kashmiri-tour-and-travels-
+
+# 2. Create a .env file for Docker Compose (Compose reads .env, not .env.local)
+cp .env.example .env
+# Edit .env and set real values for:
+#   SESSION_SECRET (random 32+ chars)  and  SETTINGS_ENCRYPTION_KEY (random 32+ chars)
+#   ADMIN_INITIAL_PASSWORD (strong password) and NEXT_PUBLIC_SITE_URL=https://yourdomain.com
+
+# 3. Build and run with persistent named volumes (skt_data and skt_uploads):
+docker compose up -d --build
+```
+
+Your site listens on port `3000`. Put Nginx or Caddy in front with your domain and a free Let's Encrypt SSL certificate, and forward to `127.0.0.1:3000`. To update the site later after pulling new commits from GitHub:
+
+```bash
+git pull && docker compose up -d --build
+```
+
+### Running Manually on a Node 22 Server (no Docker)
+
+- Set `PORT` (or leave unset for default `3000` — `npm run start` runs `next start -H 0.0.0.0 -p ${PORT:-3000}`).
+- Set `DATABASE_PATH` and `UPLOAD_DIR` to a folder outside the app directory (e.g. `/var/www/skt-data/site.db` and `/var/www/skt-data/uploads`) so `git pull` never touches live data.
+- Run `npm ci --include=dev && npm run build` and start with a process manager such as `pm2 start npm --name skt -- run start`.
+
+---
+
 ## Quick Start
 
 ### Requirements

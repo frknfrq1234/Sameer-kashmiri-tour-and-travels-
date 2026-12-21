@@ -43,14 +43,14 @@ export default async function PackageDetailPage({ params }: { params: Promise<{ 
     '@type': 'Product',
     name: pkg.name,
     description: pkg.shortDescription,
-    image: pkg.images.map((im) => (im.startsWith('http') ? im : `${process.env.NEXT_PUBLIC_SITE_URL || 'https://www.sameerkashmirtravels.com'}${im}`)),
+    image: pkg.images.map((im) => (im.startsWith('http') ? im : `${process.env.NEXT_PUBLIC_SITE_URL || process.env.RENDER_EXTERNAL_URL || 'https://www.sameerkashmirtravels.com'}${im}`)),
     category: pkg.category,
     offers: {
       '@type': 'Offer',
       price: pkg.price,
       priceCurrency: 'INR',
       availability: 'https://schema.org/InStock',
-      url: `${process.env.NEXT_PUBLIC_SITE_URL || 'https://www.sameerkashmirtravels.com'}/package/${pkg.slug}`
+      url: `${process.env.NEXT_PUBLIC_SITE_URL || process.env.RENDER_EXTERNAL_URL || 'https://www.sameerkashmirtravels.com'}/package/${pkg.slug}`
     }
   };
 
