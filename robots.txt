@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://frknfrq1234.github.io/Sameer-kashmiri-tour-and-travels-/sitemap.xml
