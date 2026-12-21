@@ -3,14 +3,17 @@ import { getPublicSettings, getEnabledPackages, getEnabledDestinations } from '@
 import { PageHero } from '@/components/site/section';
 import { BookingForm, type BookingPrefill } from '@/components/site/booking-form';
 import { BookingSidePanel } from '@/components/site/booking-sidepanel';
+import { IS_STATIC_SITE } from '@/lib/site-utils';
 
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata(): Promise<Metadata> {
   const s = getPublicSettings();
   return {
-    title: `Book Your Kashmir Tour — Enquiry & Holiday Planning | ${s.siteName}`,
-    description: `Submit a booking enquiry to ${s.siteName} and get a personalised Kashmir itinerary, hotel and transport quote with a dedicated reference number. ${s.tagline}`,
+    title: 'Book Your Kashmir Tour — Enquiry & Holiday Planning',
+    description: IS_STATIC_SITE
+      ? `Plan your Kashmir trip with ${s.siteName} and send your enquiry directly via WhatsApp or email for a personalised itinerary and quote. ${s.tagline}`
+      : `Submit a booking enquiry to ${s.siteName} and get a personalised Kashmir itinerary, hotel and transport quote with a dedicated reference number. ${s.tagline}`,
     alternates: { canonical: '/booking' },
     openGraph: {
       title: `Book Your Kashmir Holiday | ${s.siteName}`,
@@ -40,7 +43,11 @@ export default async function BookingPage({ searchParams }: { searchParams: Prom
       <PageHero
         kicker="Plan Your Kashmir Holiday"
         title="Book Your Kashmir Tour Enquiry"
-        subtitle="Fill in your travel details below to receive a tailor-made itinerary and transparent quotation. You will receive a unique booking reference number right away."
+        subtitle={
+          IS_STATIC_SITE
+            ? 'Fill in your travel details below and send them straight to our team via WhatsApp (or email) to receive a tailor-made itinerary and transparent quotation.'
+            : 'Fill in your travel details below to receive a tailor-made itinerary and transparent quotation. You will receive a unique booking reference number right away.'
+        }
         image="/images/hero/pahalgam-valley.webp"
         breadcrumbs={[{ label: 'Book Your Tour' }]}
       />

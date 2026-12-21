@@ -71,18 +71,22 @@ git pull && docker compose up -d --build
 
 ## Publishing the Public Website on GitHub Pages
 
-A public GitHub Pages deployment of this exact website (all 54 public pages + 117 curated photos) can be built with:
+This repository is published live on GitHub Pages at **https://frknfrq1234.github.io/Sameer-kashmiri-tour-and-travels-/**.
+
+How publishing works:
+- `.github/workflows/pages.yml` runs on every push to `main` (and on manual `workflow_dispatch`), builds the static public site with `scripts/build-github-pages.mjs`, and commits the contents of `pages-out/` to the root of the **`gh-pages`** branch (no force-push needed).
+- GitHub Pages uses **`gh-pages` branch → `/` (root)** as its source (`build_type: legacy`, with `.nojekyll` so folders like `_next` are served directly). On public repositories, GitHub automatically turns Pages ON the first time a `gh-pages` branch is pushed — no manual `Settings → Pages` click required.
+- To publish manually from a local machine instead:
 
 ```bash
 node scripts/build-github-pages.mjs /Sameer-kashmiri-tour-and-travels-
-# Static HTML/CSS/JS + images are written to ./pages-out (uploaded by .github/workflows/pages.yml)
+# Static HTML/CSS/JS + images are written to ./pages-out — push its contents (including .nojekyll) to branch `gh-pages`.
 ```
 
 - GitHub Pages serves static files only, so the GitHub Pages build serves the **complete public customer website** (Home, 16 Destinations + detail pages, 16 Packages + detail pages with itineraries, Hotels `(Sample Listing)`, Transportation with MPV, Legends of Kashmir with sources and verbatim AI disclaimers, About, Contact, Booking, 10 Blog articles + detail pages, Privacy & Terms, `sitemap.xml`, `robots.txt`).
 - On GitHub Pages, Booking & Contact enquiries open **WhatsApp** with all trip details pre-filled (or an email `mailto:` link) with a clear, honest note on screen — no fake database record or reference number.
 - The server-backed database admin dashboard (`/admin`) and `/api` routes are intentionally **not** included in the GitHub Pages build because static hosts cannot run Node.js or SQLite. To run `/admin` online, deploy this same repository to a Node host using `render.yaml` or `docker-compose.yml` (see below).
 
-## Quick Start
 ## Quick Start
 
 ### Requirements
