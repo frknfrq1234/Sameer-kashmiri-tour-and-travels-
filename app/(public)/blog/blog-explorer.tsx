@@ -1,10 +1,13 @@
 'use client';
 
+import { IS_STATIC_SITE, imgSrc, formatDateReadable } from '@/lib/site-utils';
+
+
+
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Search, Clock, Calendar, ArrowRight, Newspaper } from 'lucide-react';
 import type { BlogPost } from '@/lib/queries';
-import { formatDateReadable } from '@/lib/site-utils';
 
 export function BlogExplorer({ initialPosts }: { initialPosts: BlogPost[] }) {
   const [posts, setPosts] = useState(initialPosts);
@@ -14,6 +17,7 @@ export function BlogExplorer({ initialPosts }: { initialPosts: BlogPost[] }) {
   useEffect(() => setPosts(initialPosts), [initialPosts]);
 
   useEffect(() => {
+    if (IS_STATIC_SITE) return;
     let cancelled = false;
     fetch('/api/public/blog', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
@@ -57,7 +61,7 @@ export function BlogExplorer({ initialPosts }: { initialPosts: BlogPost[] }) {
               <article key={p.id} className="lux-card group flex flex-col transition hover:-translate-y-1 hover:shadow-luxury">
                 <Link href={`/blog/${p.slug}`} className="relative block aspect-[16/10] overflow-hidden bg-brand/10">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={p.coverImage} alt={p.title} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
+                  <img src={imgSrc(p.coverImage)} alt={p.title} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
                   <span className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1 text-[11px] font-bold text-brand">{p.category}</span>
                 </Link>
                 <div className="flex flex-1 flex-col p-6">

@@ -1,5 +1,7 @@
 'use client';
 
+import { IS_STATIC_SITE } from '@/lib/site-utils';
+
 import { useEffect, useMemo, useState } from 'react';
 import { Search, RotateCcw, Building2 } from 'lucide-react';
 import type { Hotel } from '@/lib/queries';
@@ -14,6 +16,7 @@ export function HotelsExplorer({ initialHotels }: { initialHotels: Hotel[] }) {
   useEffect(() => setHotels(initialHotels), [initialHotels]);
 
   useEffect(() => {
+    if (IS_STATIC_SITE) return;
     let cancelled = false;
     const load = async () => {
       try {

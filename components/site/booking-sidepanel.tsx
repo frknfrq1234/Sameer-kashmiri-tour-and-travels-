@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+
 import { ShieldCheck, Phone, Clock, FileCheck2, MessageCircle, Sparkles } from 'lucide-react';
 import { useSiteSettings } from './settings-provider';
 import { WhatsappIcon } from '@/components/social-icons';
@@ -55,7 +57,7 @@ export function BookingSidePanel() {
 
       <div className="rounded-3xl bg-[#FBF8F0] p-6 text-xs leading-relaxed text-slate-600 ring-1 ring-gold/25">
         <strong className="text-brand">Need Help Before Booking?</strong>
-        <p className="mt-2">Unsure whether March or December is better? Wondering how high-altitude trips work for seniors? Use our <a href="/destinations" className="font-bold text-brand underline">16 Destination Guides</a> or browse our <a href="/blog" className="font-bold text-brand underline">Travel Stories &amp; Tips</a> for honest local advice.</p>
+        <p className="mt-2">Unsure whether March or December is better? Wondering how high-altitude trips work for seniors? Use our <Link href="/destinations" className="font-bold text-brand underline">16 Destination Guides</Link> or browse our <Link href="/blog" className="font-bold text-brand underline">Travel Stories &amp; Tips</Link> for honest local advice.</p>
       </div>
     </div>
   );

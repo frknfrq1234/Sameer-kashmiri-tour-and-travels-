@@ -1,5 +1,7 @@
 'use client';
 
+import { IS_STATIC_SITE } from '@/lib/site-utils';
+
 import { useEffect, useState } from 'react';
 import type { TourPackage, Destination, Vehicle, Hotel, Testimonial, Faq, Personality } from './catalog-types';
 
@@ -32,6 +34,7 @@ export function useLiveCatalog(initial: LiveCatalogData) {
   ]);
 
   useEffect(() => {
+    if (IS_STATIC_SITE) return;
     let cancelled = false;
     let last = 0;
     const load = async () => {

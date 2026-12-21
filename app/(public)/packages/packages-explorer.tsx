@@ -1,5 +1,7 @@
 'use client';
 
+import { IS_STATIC_SITE } from '@/lib/site-utils';
+
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Search, RotateCcw, Compass, X, Sparkles } from 'lucide-react';
@@ -47,8 +49,16 @@ export function PackagesExplorer({ initialPackages, initialCategory = 'All' }: {
     setCategory(normaliseCat(initialCategory));
   }, [initialCategory]);
 
+  useEffect(() => {
+    if (!IS_STATIC_SITE) return;
+    const params = new URLSearchParams(window.location.search);
+    const c = params.get('category');
+    if (c) setCategory(normaliseCat(c));
+  }, []);
+
   // Live check so disabled packages vanish immediately without manual reload
   useEffect(() => {
+    if (IS_STATIC_SITE) return;
     let cancelled = false;
     let last = 0;
     const load = async () => {

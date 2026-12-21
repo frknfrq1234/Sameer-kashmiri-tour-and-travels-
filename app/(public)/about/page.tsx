@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { imgSrc } from '@/lib/site-utils';
 import Link from 'next/link';
 import { Compass, Eye, HeartHandshake, MapPin, ShieldCheck, CheckCircle2, Award } from 'lucide-react';
 import { getPublicSettings } from '@/lib/queries';
@@ -63,11 +64,11 @@ export default function AboutPage() {
           <div className="space-y-5 lg:col-span-5">
             <div className="overflow-hidden rounded-t-[9rem] rounded-b-3xl border-4 border-white shadow-luxury">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={s.aboutImage1 || '/images/about/chalet-balcony.webp'} alt="Kashmir mountain hospitality and views" loading="lazy" className="aspect-[4/5] w-full object-cover" />
+              <img src={imgSrc(s.aboutImage1 || '/images/about/chalet-balcony.webp')} alt="Kashmir mountain hospitality and views" loading="lazy" className="aspect-[4/5] w-full object-cover" />
             </div>
             <div className="overflow-hidden rounded-3xl border-4 border-white shadow-luxury">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={s.aboutImage2 || '/images/about/valley-vista.webp'} alt="Kashmir valley landscape explored by Sameer Kashmiri Tour & Travels" loading="lazy" className="aspect-[16/10] w-full object-cover" />
+              <img src={imgSrc(s.aboutImage2 || '/images/about/valley-vista.webp')} alt="Kashmir valley landscape explored by Sameer Kashmiri Tour & Travels" loading="lazy" className="aspect-[16/10] w-full object-cover" />
             </div>
           </div>
         </div>

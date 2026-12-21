@@ -1,5 +1,9 @@
 'use client';
 
+import { IS_STATIC_SITE, imgSrc } from '@/lib/site-utils';
+
+
+
 import React, { useEffect, useMemo, useState } from 'react';
 import { Search, ExternalLink, X, Sparkles, Info, Award, Heart, ChevronLeft, ChevronRight, BookOpen, ShieldCheck } from 'lucide-react';
 import type { Personality } from '@/lib/queries';
@@ -28,6 +32,7 @@ export function LegendsExplorer({ initialPersonalities }: { initialPersonalities
   useEffect(() => setPeople(initialPersonalities), [initialPersonalities]);
 
   useEffect(() => {
+    if (IS_STATIC_SITE) return;
     let cancelled = false;
     const load = async () => {
       try {
@@ -181,7 +186,7 @@ export function LegendsExplorer({ initialPersonalities }: { initialPersonalities
                   <div className="sticky top-28">
                     <div className="overflow-hidden rounded-3xl border-4 border-white shadow-luxury ring-1 ring-gold/30">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={selected.portraitImage} alt={selected.portraitAlt} className="aspect-[4/5] w-full object-cover object-top" />
+                      <img src={imgSrc(selected.portraitImage)} alt={selected.portraitAlt} className="aspect-[4/5] w-full object-cover object-top" />
                     </div>
                     <p className="mt-3 rounded-xl bg-ivory p-3 text-[11px] leading-relaxed text-slate-500">{LEGENDS_DISCLAIMER}</p>
                     <div className="mt-4 rounded-2xl bg-brand p-5 text-white">
@@ -271,7 +276,7 @@ function PersonalityCard({ person, onOpen }: { person: Personality; onOpen: () =
     <article className="group flex flex-col overflow-hidden rounded-3xl border border-emerald-900/10 bg-white shadow-card transition duration-300 hover:-translate-y-1.5 hover:shadow-luxury">
       <button type="button" onClick={onOpen} className="relative block aspect-[4/5] w-full overflow-hidden bg-brand/10 text-left" aria-label={`Read biography of ${person.name}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={person.portraitImage} alt={person.portraitAlt} loading="lazy" decoding="async" className="aspect-[4/5] h-full w-full object-cover object-top transition duration-700 group-hover:scale-105" />
+        <img src={imgSrc(person.portraitImage)} alt={person.portraitAlt} loading="lazy" decoding="async" className="aspect-[4/5] h-full w-full object-cover object-top transition duration-700 group-hover:scale-105" />
         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#07251B]/95 via-[#07251B]/55 to-transparent px-4 pb-4 pt-16 text-white">
           <p className="text-[10px] font-bold uppercase tracking-widest text-gold">{person.era}</p>
           <h3 className="font-serif text-2xl font-bold leading-tight">{person.name}</h3>

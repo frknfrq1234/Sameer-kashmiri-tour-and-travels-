@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { getPublicSettings, getEnabledDestinations, getEnabledPackages } from '@/lib/queries';
 import { PageHero } from '@/components/site/section';
 import { BookingForm } from '@/components/site/booking-form';
@@ -58,7 +59,7 @@ export default function ContactPage() {
                   </li>
                 </ol>
                 <p className="mt-6 rounded-xl bg-ivory p-4 text-xs leading-relaxed text-slate-500">
-                  Your personal information is used only to respond to your enquiry and arrange your trip. Read our <a href="/privacy-policy" className="font-semibold text-brand underline">Privacy Policy</a> to learn more.
+                  Your personal information is used only to respond to your enquiry and arrange your trip. Read our <Link href="/privacy-policy" className="font-semibold text-brand underline">Privacy Policy</Link> to learn more.
                 </p>
               </div>
             </aside>

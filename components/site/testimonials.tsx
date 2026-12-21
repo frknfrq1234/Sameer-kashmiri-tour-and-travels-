@@ -1,5 +1,7 @@
 'use client';
 
+import { imgSrc } from '@/lib/site-utils';
+
 import { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, Star, Quote } from 'lucide-react';
 import type { Testimonial } from '@/lib/queries';
@@ -42,7 +44,7 @@ export function TestimonialsSection({ testimonials }: { testimonials: Testimonia
               <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand font-serif text-lg font-bold text-white">
                 {t.image ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={t.image} alt={t.name} className="h-full w-full object-cover" />
+                  <img src={imgSrc(t.image)} alt={t.name} className="h-full w-full object-cover" />
                 ) : (
                   t.name.charAt(0)
                 )}
