@@ -10,7 +10,7 @@ services:
     region: singapore
     plan: 0.5c-512mb
     branch: main
-    autoDeployTrigger: off
+    autoDeployTrigger: 'off'
     healthCheckPath: /
     buildCommand: npm install --include=dev --no-audit --no-fund && npm run build
     startCommand: npm run start
