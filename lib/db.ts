@@ -14,11 +14,21 @@ const globalForDb = globalThis as GlobalWithDb;
 export function getDb(): DatabaseSync {
   if (!globalForDb.__skSqlite) {
     fs.mkdirSync(path.dirname(DB_FILE), { recursive: true });
-    const db = new DatabaseSync(DB_FILE);
-    db.exec('PRAGMA journal_mode = WAL;');
-    db.exec('PRAGMA foreign_keys = ON;');
-    db.exec('PRAGMA busy_timeout = 6000;');
-    globalForDb.__skSqlite = db;
+    let handle: DatabaseSync | null = null;
+    for (let attempt = 0; attempt < 25; attempt++) {
+      try {
+        const candidate = new DatabaseSync(DB_FILE);
+        candidate.exec('PRAGMA busy_timeout = 20000;');
+        candidate.exec('PRAGMA journal_mode = WAL;');
+        candidate.exec('PRAGMA foreign_keys = ON;');
+        handle = candidate;
+        break;
+      } catch (err) {
+        if (attempt === 24 || !String((err as Error)?.message || '').includes('locked')) throw err;
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 250);
+      }
+    }
+    globalForDb.__skSqlite = handle as DatabaseSync;
   }
   if (!globalForDb.__skDbInitialized) {
     initializeSchema(globalForDb.__skSqlite);
@@ -28,7 +38,10 @@ export function getDb(): DatabaseSync {
 }
 
 function initializeSchema(db: DatabaseSync) {
-  db.exec(`
+  // Serialize concurrent schema creation/seeding across worker processes with an immediate write lock.
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    db.exec(`
     CREATE TABLE IF NOT EXISTS administrators (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       name TEXT NOT NULL,
@@ -353,6 +366,12 @@ function initializeSchema(db: DatabaseSync) {
       'A new enquiry has been submitted.\n\nReference: {reference}\nName: {name}\nPhone: {phone}\nEmail: {email}\nType: {type}\nDestination: {destination}\nPackage: {package}\nDates: {arrival} to {departure}\nTravellers: {travellers} ({adults} adults, {children} children)\nHotel preference: {hotel_category}\nMessage: {message}',
       'Our Kashmir travel specialist will personally review your dates, hotel preferences and transport needs and share a customized quotation with you shortly.'
     );
+  }
+
+    db.exec('COMMIT');
+  } catch (err) {
+    try { db.exec('ROLLBACK'); } catch {}
+    throw err;
   }
 }
 
