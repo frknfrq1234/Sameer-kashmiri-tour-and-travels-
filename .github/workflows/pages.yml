@@ -10,16 +10,14 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 concurrency:
-  group: pages
-  cancel-in-progress: true
+  group: pages-gh-pages-publish
+  cancel-in-progress: false
 
 jobs:
-  build:
+  publish:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -37,20 +35,38 @@ jobs:
       - name: Build static public website
         run: node scripts/build-github-pages.mjs /Sameer-kashmiri-tour-and-travels-
 
-      - name: Upload GitHub Pages artifact
+      # Publishing to the gh-pages branch works without any manual Pages settings clicks:
+      # on public repositories, GitHub auto-enables legacy Pages from gh-pages (root) on first push,
+      # and republishes automatically whenever gh-pages is updated.
+      - name: Publish pages-out to gh-pages branch
         if: github.event_name != 'pull_request'
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: pages-out
-
-  deploy:
-    if: github.event_name != 'pull_request'
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_ACTOR_NAME: ${{ github.actor }}
+          REPO_SLUG: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          REPO_URL="https://x-access-token:${GH_TOKEN}@github.com/${REPO_SLUG}.git"
+          WORK=/tmp/gh-pages-publish
+          rm -rf "$WORK"
+          if git ls-remote --exit-code --heads "$REPO_URL" gh-pages >/dev/null 2>&1; then
+            git clone --quiet --depth 1 --branch gh-pages "$REPO_URL" "$WORK"
+          else
+            mkdir -p "$WORK"
+            git -C "$WORK" init -q
+            git -C "$WORK" checkout -q -B gh-pages
+            git -C "$WORK" remote add origin "$REPO_URL"
+          fi
+          cd "$WORK"
+          find . -mindepth 1 -maxdepth 1 ! -name '.git' -exec rm -rf {} +
+          cp -a "$GITHUB_WORKSPACE/pages-out/." .
+          touch .nojekyll
+          git add -A
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --cached --quiet; then
+            echo "No changes to publish on gh-pages."
+            exit 0
+          fi
+          git commit -m "Publish public website from main (${{ github.sha }})"
+          git push origin gh-pages
