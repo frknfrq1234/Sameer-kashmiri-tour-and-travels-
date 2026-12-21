@@ -1,0 +1,13 @@
+name: tmp-preview-check
+on:
+  push:
+    branches: [arena/0df7cbdf-sameer-kashmiri-tour-and-trave]
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Curl preview URL from public internet
+        run: |
+          curl -s -m 25 -w "\nHTTP_CODE:%{http_code}\n" https://3000-idx70g2a4qd2p9vzw0nx3.e2b.app/ | tail -c 600
+          curl -s -m 25 -o /dev/null -w "ADMIN_LOGIN_HTTP:%{http_code}\n" https://3000-idx70g2a4qd2p9vzw0nx3.e2b.app/admin/login || true
