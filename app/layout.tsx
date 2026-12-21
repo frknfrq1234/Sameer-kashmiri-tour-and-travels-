@@ -10,7 +10,7 @@ import '@fontsource/cormorant-garamond/latin-600.css';
 import '@fontsource/cormorant-garamond/latin-700.css';
 import './globals.css';
 
-const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.sameerkashmirtravels.com';
+const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || process.env.RENDER_EXTERNAL_URL || 'https://www.sameerkashmirtravels.com';
 
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL.startsWith('http') ? BASE_URL : `https://${BASE_URL}`),

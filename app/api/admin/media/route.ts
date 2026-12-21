@@ -9,7 +9,7 @@ import { requireAnyPermission, requireApiPermission } from '@/lib/auth';
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
 
-const UPLOAD_DIR = path.join(process.cwd(), 'uploads');
+const UPLOAD_DIR = path.resolve(process.env.UPLOAD_DIR || path.join(process.cwd(), 'uploads'));
 const MAX_BYTES = 8 * 1024 * 1024; // 8 MB
 const CATEGORIES = new Set(['hero', 'destination', 'package', 'hotel', 'vehicle', 'general']);
 

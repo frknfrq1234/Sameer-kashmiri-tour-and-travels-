@@ -1,0 +1,39 @@
+# Render Blueprint — One-click deployment for SAMEER KASHMIRI TOUR & TRAVELS
+# Click: https://render.com/deploy?repo=https://github.com/frknfrq1234/Sameer-kashmiri-tour-and-travels-
+# NOTE: Requires a paid compute plan (0.5c-512mb, $7/mo) because Render only attaches
+# persistent disks to paid web services. The 1 GB SSD disk costs $0.25/mo (Hobby workspace is $0/mo).
+
+services:
+  - type: web
+    name: sameer-kashmiri-travels
+    runtime: node
+    region: singapore
+    plan: 0.5c-512mb
+    branch: main
+    autoDeployTrigger: off
+    healthCheckPath: /
+    buildCommand: npm install --include=dev --no-audit --no-fund && npm run build
+    startCommand: npm run start
+    disk:
+      name: skt-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: '10000'
+      - key: DATABASE_PATH
+        value: /var/data/site.db
+      - key: UPLOAD_DIR
+        value: /var/data/uploads
+      - key: ADMIN_DEMO_MODE
+        value: 'false'
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: SETTINGS_ENCRYPTION_KEY
+        generateValue: true
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_INITIAL_PASSWORD
+        sync: false

@@ -7,7 +7,7 @@ function escapeXml(s: string) {
 }
 
 export async function GET() {
-  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.sameerkashmirtravels.com').replace(/\/+$/, '');
+  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || process.env.RENDER_EXTERNAL_URL || 'https://www.sameerkashmirtravels.com').replace(/\/+$/, '');
   const staticPaths = [
     '/', '/destinations', '/packages', '/transportation', '/hotels', '/legends-of-kashmir',
     '/about', '/contact', '/booking', '/blog', '/privacy-policy', '/terms-and-conditions'

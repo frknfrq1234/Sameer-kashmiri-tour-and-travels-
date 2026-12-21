@@ -8,7 +8,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ name: string }
   if (!/^[a-f0-9]{32}\.webp$/.test(name)) {
     return new Response('Not found', { status: 404 });
   }
-  const uploadDir = path.join(process.cwd(), 'uploads');
+  const uploadDir = path.resolve(process.env.UPLOAD_DIR || path.join(process.cwd(), 'uploads'));
   const fullPath = path.join(uploadDir, name);
   if (path.dirname(fullPath) !== uploadDir || !fs.existsSync(fullPath)) {
     return new Response('Not found', { status: 404 });
