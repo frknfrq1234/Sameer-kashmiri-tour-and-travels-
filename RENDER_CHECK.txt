@@ -1,1 +1,0 @@
-SCHEMA_VALID: render.yaml passes Render official Draft 2020-12 schema!
