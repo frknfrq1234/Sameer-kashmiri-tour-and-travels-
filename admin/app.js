@@ -19,12 +19,12 @@ const TABS = [
     { id: 'testimonials', label: 'Testimonials', icon: 'star', sub: 'Manage guest testimonials shown on your homepage.' },
     { id: 'faqs', label: 'FAQs', icon: 'help', sub: 'Add, edit or reorder frequently asked questions on your homepage.' },
     { id: 'blogPosts', label: 'Blog Posts', icon: 'file', sub: 'Write, edit and publish Kashmir travel articles and tips.' },
-    { id: 'settings', label: 'Site Settings', icon: 'sliders', sub: 'Phone, WhatsApp, homepage hero, offers, colours and footer text.' },
+    { id: 'settings', label: 'Site Settings', icon: 'sliders', sub: 'Business name, logo, phone, WhatsApp, homepage banner, offers, colours and footer text.' },
     { id: 'security', label: 'Security & Backup', icon: 'shield', sub: 'Change your password, download backups and manage access.' }
 ];
 const state = {
     tab: 'overview',
-    settingsSub: 'contact',
+    settingsSub: 'brand',
     session: null,
     user: null,
     isAdmin: false,
@@ -36,6 +36,9 @@ const state = {
     loadingEnquiries: false,
     loadingInitial: false,
     saving: false,
+    settingsDirty: false,
+    settingsSaveError: '',
+    settingsLastSavedAt: '',
     booting: true,
     authMode: 'login',
     loginError: '',
@@ -1334,11 +1337,12 @@ async function readEditorForm(form) {
 }
 /* =========================== Site Settings Forms =========================== */
 const SETTINGS_SUBS = [
+    { id: 'brand', label: 'Business Name & Logo' },
     { id: 'contact', label: 'Contact & WhatsApp' },
-    { id: 'hero', label: 'Homepage & Hero Slides' },
-    { id: 'brand', label: 'Logo & Brand Colours' },
-    { id: 'offers', label: 'Offers, Stats & About' },
-    { id: 'footer', label: 'Footer & Links' }
+    { id: 'hero', label: 'Homepage & Banner' },
+    { id: 'offers', label: 'Offers & Stats' },
+    { id: 'pages', label: 'About & Page Text' },
+    { id: 'footer', label: 'Footer & Social Links' }
 ];
 let currentHeroSlidesDraft = null;
 function heroSlidesRowsHtml(rows) {
@@ -1357,24 +1361,50 @@ function heroSlidesRowsHtml(rows) {
     </div>`;
     }).join('');
 }
-function readHeroSlidesFromDom() {
-    const rows = Array.prototype.slice.call(document.querySelectorAll('[data-hero-row]'));
-    const prevSlides = Array.isArray(state.content.settings.heroSlides) ? state.content.settings.heroSlides : [];
+function readHeroSlidesFromDom(scope) {
+    const root = scope || document;
+    const rows = Array.prototype.slice.call(root.querySelectorAll('[data-hero-row]'));
+    const prevSlides = state.content && Array.isArray(state.content.settings.heroSlides) ? state.content.settings.heroSlides : [];
     return rows.map((row, i) => {
-        const t = Array.prototype.slice.call(row.querySelectorAll('input[type="text"]'));
+        const val = (sel) => String(row.querySelector(sel)?.value || '').trim();
         return {
             id: String((prevSlides[i] || {}).id || `slide-${Date.now()}-${i}`),
-            image: String((t[0] || {}).value || '').trim(),
-            location: String((t[1] || {}).value || '').trim(),
-            caption: String((t[2] || {}).value || '').trim()
+            image: val('input[name^="hero_image_"]'),
+            location: val('input[name^="hero_location_"]'),
+            caption: val('input[name^="hero_caption_"]')
         };
     });
 }
 function settingsFormHtml(sub) {
     const s = state.content.settings || {};
+    if (sub === 'brand') {
+        return `
+      <div class="notice-bar">Here you change your <strong>Business Name</strong>. After changing it, press the gold <strong>Save Settings Live</strong> button (top or bottom of this page) — your name updates in the top header, footer, opening screen, browser tab and website text within ~15 seconds.</div>
+      <div class="box">
+        <h4>Business Name &amp; Tagline</h4>
+        ${fieldHtml('Business / Website Name', 'siteName', s.siteName, { ph: 'e.g. My Kashmir Travels', help: 'Type your exact business name as you want visitors to read it.' })}
+        <div class="grid-2">
+          ${fieldHtml('Short Name (optional)', 'companyShort', s.companyShort, { ph: 'Leave blank to use Business Name' })}
+          ${fieldHtml('Tagline / Slogan', 'tagline', s.tagline, { ph: 'e.g. Discover Kashmir – Paradise on Earth.' })}
+        </div>
+        ${singleImageHtml('Logo Image (optional — leave blank for built-in mountain crest)', 'logoUrl', s.logoUrl || '', 'brand-logo', 'Recommended: square PNG/WebP with transparent background.')}
+        ${singleImageHtml('Favicon (browser tab icon — optional)', 'faviconUrl', s.faviconUrl || '', 'brand-fav', 'Shown in the browser tab icon.', '/favicon.svg or https://...')}
+      </div>
+      <div class="box">
+        <h4>Brand Colours</h4>
+        <p class="muted-sm" style="margin-bottom:12px">Used for buttons, headers and highlights across the public website.</p>
+        <div class="color-grid">
+          ${colorInputHtml('Main Emerald Colour', 'brandPrimary', s.brandPrimary || '#0E3B2E')}
+          ${colorInputHtml('Gold Accent Colour', 'brandGold', s.brandGold || '#C99A3B')}
+          ${colorInputHtml('Mountain Accent Colour', 'brandMountain', s.brandMountain || '#2D5D7C')}
+          ${colorInputHtml('Ivory Background Tint', 'brandIvory', s.brandIvory || '#F7F5EF')}
+        </div>
+      </div>
+    `;
+    }
     if (sub === 'contact') {
         return `
-      <div class="notice-bar">These details appear in the header, footer, contact page, floating WhatsApp button, and booking form. Once you enter your real phone number and WhatsApp number here and save, <strong>the live website starts using them automatically within ~15 seconds</strong>.</div>
+      <div class="notice-bar">These details appear in the header, footer, contact page, floating WhatsApp button, and booking form.</div>
       <div class="box">
         <h4>Phone, WhatsApp &amp; Email</h4>
         <div class="grid-2">
@@ -1382,7 +1412,7 @@ function settingsFormHtml(sub) {
           ${fieldHtml('Public Enquiry Email', 'contactEmail', s.contactEmail, { ph: 'bookings@yourdomain.com', help: 'Used for mailto enquiry links and shown on Contact page.' })}
         </div>
         <div class="grid-2">
-          ${fieldHtml('WhatsApp Number (without + is fine)', 'whatsappNumber', s.whatsappNumber, { ph: 'e.g. 9876543210', help: 'Enter 10-digit Indian mobile number, or full number with country code like 919876543210. Spaces and +91 are handled automatically.' })}
+          ${fieldHtml('WhatsApp Number (without + is fine)', 'whatsappNumber', s.whatsappNumber, { ph: 'e.g. 9876543210', help: 'Enter 10-digit Indian mobile number, or full number with country code like 919876543210.' })}
           ${fieldHtml('Country Code (digits only)', 'whatsappCountryCode', s.whatsappCountryCode || '91', { ph: '91', help: '91 for India. Leave as 91 for Indian numbers.' })}
         </div>
         ${toggleHtml('Enable WhatsApp Buttons', 'whatsappEnabled', s.whatsappEnabled !== false, 'Turn this on so floating WhatsApp button and "Enquire on WhatsApp" buttons work.')}
@@ -1393,8 +1423,9 @@ function settingsFormHtml(sub) {
         ${fieldHtml('Office / Business Address', 'businessAddress', s.businessAddress, { type: 'textarea' })}
         <div class="grid-2">
           ${fieldHtml('Business Hours Text', 'businessHours', s.businessHours, { ph: 'Mon–Sun, 9:00 AM – 8:00 PM' })}
-          ${fieldHtml('Google Maps Share Link', 'mapsLink', s.mapsLink)}
+          ${fieldHtml('Google Maps Directions Link', 'mapsLink', s.mapsLink, { help: 'Button link "Directions on Google Maps".' })}
         </div>
+        ${fieldHtml('Google Maps Embed Link (the map box on Contact page)', 'mapsEmbedUrl', s.mapsEmbedUrl || '', { ph: 'https://www.google.com/maps?q=...&output=embed', help: 'Interactive map on Contact page — keep the default or paste a link containing google.com/maps.' })}
       </div>
     `;
     }
@@ -1422,32 +1453,7 @@ function settingsFormHtml(sub) {
       </div>
     `;
     }
-    if (sub === 'brand') {
-        return `
-      <div class="box">
-        <h4>Brand Name &amp; Tagline</h4>
-        <div class="grid-2">
-          ${fieldHtml('Business / Site Name', 'siteName', s.siteName)}
-          ${fieldHtml('Short Name', 'companyShort', s.companyShort)}
-        </div>
-        ${fieldHtml('Tagline', 'tagline', s.tagline)}
-        ${singleImageHtml('Logo Image (optional — leave blank for built-in mountain crest)', 'logoUrl', s.logoUrl || '', 'brand-logo', 'Recommended: square PNG/WebP with transparent background.')}
-        ${singleImageHtml('Favicon (browser tab icon — optional)', 'faviconUrl', s.faviconUrl || '', 'brand-fav', '', 'https://...')}
-      </div>
-      <div class="box">
-        <h4>Brand Colours</h4>
-        <p class="muted-sm" style="margin-bottom:12px">Used for buttons, headers and highlights across the public website.</p>
-        <div class="color-grid">
-          ${colorInputHtml('Main Emerald Colour', 'brandPrimary', s.brandPrimary || '#0E3B2E')}
-          ${colorInputHtml('Gold Accent Colour', 'brandGold', s.brandGold || '#C99A3B')}
-          ${colorInputHtml('Mountain Accent Colour', 'brandMountain', s.brandMountain || '#2D5D7C')}
-          ${colorInputHtml('Ivory Background Tint', 'brandIvory', s.brandIvory || '#F7F5EF')}
-        </div>
-      </div>
-    `;
-    }
     if (sub === 'offers') {
-        const trustText = Array.isArray(s.aboutTrust) ? s.aboutTrust.join('\n') : String(s.aboutTrust || '');
         return `
       <div class="box">
         <h4>Special Offers Banner (Homepage)</h4>
@@ -1458,7 +1464,7 @@ function settingsFormHtml(sub) {
         ${singleImageHtml('Offer Photo', 'offerImage', s.offerImage || '', 'offer-img')}
       </div>
       <div class="box">
-        <h4>Stats Bar (4 numbers on homepage)</h4>
+        <h4>Stats Bar (4 numbers on homepage &amp; About page)</h4>
         <div class="grid-4">
           ${fieldHtml('Travellers', 'statsTravellers', s.statsTravellers)}
           ${fieldHtml('Rating', 'statsRating', s.statsRating)}
@@ -1466,10 +1472,35 @@ function settingsFormHtml(sub) {
           ${fieldHtml('Support', 'statsSupport', s.statsSupport)}
         </div>
       </div>
+    `;
+    }
+    if (sub === 'pages') {
+        const trustText = Array.isArray(s.aboutTrust) ? s.aboutTrust.join('\n') : String(s.aboutTrust || '');
+        const polFields = (fieldHtml('Privacy Policy Content (use ## for headings)', 'privacyPolicy', s.privacyPolicy || '', { type: 'textarea' }) +
+            fieldHtml('Terms & Conditions Content', 'termsContent', s.termsContent || '', { type: 'textarea' })).replace(/rows="3"/g, 'rows="10"');
+        return `
       <div class="box">
-        <h4>Promise Cards ("Why Choose Us" — 5 lines, Title — Description)</h4>
-        ${fieldHtml('Trust Points (one per line, e.g. Title — Details)', 'aboutTrustLines', trustText, { type: 'textarea', help: 'Format: Title — Short explanation (use a dash — between title and text). One promise per line.' })}
+        <h4>About Page — Text &amp; Photos</h4>
+        ${fieldHtml('Who We Are / About Intro (separate paragraphs with an empty line)', 'aboutIntro', s.aboutIntro, { type: 'textarea' })}
+        <div class="grid-2">
+          ${singleImageHtml('About Photo 1 (portrait)', 'aboutImage1', s.aboutImage1 || '', 'about-img-1')}
+          ${singleImageHtml('About Photo 2 (landscape)', 'aboutImage2', s.aboutImage2 || '', 'about-img-2')}
+        </div>
+        ${fieldHtml('Our Mission Text', 'aboutMission', s.aboutMission, { type: 'textarea' })}
+        ${fieldHtml('Our Vision Text', 'aboutVision', s.aboutVision, { type: 'textarea' })}
+        ${fieldHtml('Promise / Trust Points (one per line — also shown on homepage Why Choose Us)', 'aboutTrustLines', trustText, { type: 'textarea', help: 'Format: Title — Short explanation (use a dash — between title and text). One promise per line.' })}
+        ${fieldHtml('Customer Satisfaction Commitment', 'aboutCommitment', s.aboutCommitment, { type: 'textarea' })}
+        ${fieldHtml('Local Tourism Expertise Text', 'aboutExpertise', s.aboutExpertise, { type: 'textarea' })}
       </div>
+      <div class="box">
+        <h4>Transportation &amp; Hotels Page Intros</h4>
+        ${fieldHtml('Transportation Page Intro (subtitle under banner)', 'transportIntro', s.transportIntro, { type: 'textarea' })}
+        ${fieldHtml('Hotels Page Intro (subtitle under banner)', 'hotelsIntro', s.hotelsIntro, { type: 'textarea' })}
+      </div>
+      <details class="box">
+        <summary style="cursor:pointer;font-weight:700;color:#0E3B2E;font-size:15px">Privacy Policy &amp; Terms &amp; Conditions Text (click to open and edit)</summary>
+        <div style="margin-top:14px">${polFields}</div>
+      </details>
     `;
     }
     // footer
@@ -1481,13 +1512,14 @@ function settingsFormHtml(sub) {
     </div>
     <div class="box">
       <h4>Footer Text &amp; Social Media Links</h4>
-      ${fieldHtml('Footer About Paragraph', 'footerAbout', s.footerAbout, { type: 'textarea' })}
+      ${fieldHtml('Footer About Paragraph (the Business Name inside it updates automatically)', 'footerAbout', s.footerAbout, { type: 'textarea' })}
       ${fieldHtml('Footer Bottom Small Note', 'footerNote', s.footerNote)}
       <div class="grid-2">
         ${fieldHtml('Instagram Link', 'socialInstagram', s.socialInstagram, { ph: 'https://instagram.com/yourpage' })}
         ${fieldHtml('Facebook Link', 'socialFacebook', s.socialFacebook, { ph: 'https://facebook.com/yourpage' })}
         ${fieldHtml('YouTube Link', 'socialYoutube', s.socialYoutube, { ph: 'https://youtube.com/@...' })}
-        ${fieldHtml('Pinterest / Other Social Link', 'socialPinterest', s.socialPinterest)}
+        ${fieldHtml('X / Twitter Link', 'socialTwitter', s.socialTwitter, { ph: 'https://x.com/...' })}
+        ${fieldHtml('LinkedIn Link', 'socialLinkedin', s.socialLinkedin, { ph: 'https://linkedin.com/...' })}
       </div>
     </div>
   `;
@@ -1501,11 +1533,26 @@ function colorInputHtml(label, name, val) {
     </div>
   </div>`;
 }
-async function saveSettingsForm(sub, form) {
+function applySettingsFormToState(sub, form) {
+    if (!state.content)
+        return;
+    if (!state.content.settings)
+        state.content.settings = {};
     const fd = new FormData(form);
     const str = (k) => String(fd.get(k) || '').trim();
     const next = { ...state.content.settings };
-    if (sub === 'contact') {
+    if (sub === 'brand') {
+        next.siteName = str('siteName') || next.siteName || 'SAMEER KASHMIRI TOUR & TRAVELS';
+        next.companyShort = str('companyShort') || next.siteName;
+        next.tagline = str('tagline');
+        next.logoUrl = str('logoUrl');
+        next.faviconUrl = str('faviconUrl');
+        next.brandPrimary = str('brandPrimary') || '#0E3B2E';
+        next.brandGold = str('brandGold') || '#C99A3B';
+        next.brandMountain = str('brandMountain') || '#2D5D7C';
+        next.brandIvory = str('brandIvory') || '#F7F5EF';
+    }
+    else if (sub === 'contact') {
         next.contactPhone = str('contactPhone');
         next.contactEmail = str('contactEmail');
         next.whatsappNumber = str('whatsappNumber');
@@ -1515,25 +1562,15 @@ async function saveSettingsForm(sub, form) {
         next.businessAddress = str('businessAddress');
         next.businessHours = str('businessHours');
         next.mapsLink = str('mapsLink');
+        next.mapsEmbedUrl = str('mapsEmbedUrl') || next.mapsEmbedUrl;
     }
     else if (sub === 'hero') {
         next.heroKicker = str('heroKicker');
         next.homepageHeading = str('homepageHeading');
         next.homepageDescription = str('homepageDescription');
-        next.heroSlides = readHeroSlidesFromDom().filter((s) => s.image);
+        next.heroSlides = readHeroSlidesFromDom(form).filter((s) => s.image);
         next.introHeading = str('introHeading');
         next.introText = str('introText');
-    }
-    else if (sub === 'brand') {
-        next.siteName = str('siteName') || next.siteName;
-        next.companyShort = str('companyShort');
-        next.tagline = str('tagline');
-        next.logoUrl = str('logoUrl');
-        next.faviconUrl = str('faviconUrl');
-        next.brandPrimary = str('brandPrimary') || '#0E3B2E';
-        next.brandGold = str('brandGold') || '#C99A3B';
-        next.brandMountain = str('brandMountain') || '#2D5D7C';
-        next.brandIvory = str('brandIvory') || '#F7F5EF';
     }
     else if (sub === 'offers') {
         next.offerBadge = str('offerBadge');
@@ -1545,7 +1582,20 @@ async function saveSettingsForm(sub, form) {
         next.statsRating = str('statsRating');
         next.statsExperience = str('statsExperience');
         next.statsSupport = str('statsSupport');
+    }
+    else if (sub === 'pages') {
+        next.aboutIntro = str('aboutIntro');
+        next.aboutMission = str('aboutMission');
+        next.aboutVision = str('aboutVision');
         next.aboutTrust = splitLines(str('aboutTrustLines'));
+        next.aboutCommitment = str('aboutCommitment');
+        next.aboutExpertise = str('aboutExpertise');
+        next.aboutImage1 = str('aboutImage1');
+        next.aboutImage2 = str('aboutImage2');
+        next.transportIntro = str('transportIntro');
+        next.hotelsIntro = str('hotelsIntro');
+        next.privacyPolicy = String(fd.get('privacyPolicy') || '');
+        next.termsContent = String(fd.get('termsContent') || '');
     }
     else if (sub === 'footer') {
         next.ctaTitle = str('ctaTitle');
@@ -1555,12 +1605,30 @@ async function saveSettingsForm(sub, form) {
         next.socialInstagram = str('socialInstagram');
         next.socialFacebook = str('socialFacebook');
         next.socialYoutube = str('socialYoutube');
-        next.socialPinterest = str('socialPinterest');
+        next.socialTwitter = str('socialTwitter');
+        next.socialLinkedin = str('socialLinkedin');
     }
     state.content.settings = next;
-    const ok = await persistContent('Settings saved! Your live website will update in ~15 seconds.');
-    if (!ok)
-        renderMainOnly();
+}
+async function saveSettingsForm(sub, form) {
+    if (state.saving)
+        return false;
+    applySettingsFormToState(sub, form);
+    const ok = await persistContent('Settings saved! Your live website updates automatically in ~15 seconds.');
+    if (ok) {
+        state.settingsDirty = false;
+        state.settingsSaveError = '';
+        try {
+            state.settingsLastSavedAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        }
+        catch {
+            state.settingsLastSavedAt = '';
+        }
+    }
+    else {
+        state.settingsSaveError = 'Saving failed — your changes were NOT saved to the database. Please check your internet connection and press Save Settings Live again.';
+    }
+    return ok;
 }
 /* ============================================================================
  * SKT Online Admin — Screen & List Renderers
@@ -1807,6 +1875,7 @@ function overviewHtml() {
           <button type="button" class="quick-btn" data-action="add-item" data-col="packages">＋ Add New Package</button>
           <button type="button" class="quick-btn" data-action="add-item" data-col="blogPosts">✍ Write Blog Post</button>
           <button type="button" class="quick-btn" data-action="add-item" data-col="faqs">❓ Add FAQ</button>
+          <button type="button" class="quick-btn" data-action="goto-settings" data-sub="brand">🏢 Change Business Name</button>
           <button type="button" class="quick-btn" data-action="goto-settings" data-sub="contact">📱 Update Phone / WhatsApp</button>
           <button type="button" class="quick-btn" data-action="goto-settings" data-sub="hero">🖼 Change Homepage Banner</button>
           <button type="button" class="quick-btn" data-action="nav" data-tab="enquiries">📬 Check Guest Enquiries</button>
@@ -2040,18 +2109,37 @@ function collectionCardsHtml(col) {
     }).join('')}</div>`;
 }
 /* ----------------------------- Settings & Security ----------------------------- */
+function settingsStatusText() {
+    if (state.saving)
+        return 'Saving to your database…';
+    if (state.settingsDirty)
+        return 'You have unsaved changes — press Save Settings Live';
+    if (state.settingsLastSavedAt)
+        return `Saved! (${state.settingsLastSavedAt}) Live site updates in ~15s`;
+    return 'Press Save Settings Live to publish your changes';
+}
+function settingsSaveButtonsHtml(extraClass) {
+    return `<div class="${extraClass}" data-settings-bar="1">
+    <span data-settings-dirty-badge="1">${esc(settingsStatusText())}</span>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <button type="submit" class="btn btn-gold btn-lg" ${state.saving ? 'disabled' : ''}>${state.saving ? 'Saving…' : 'Save Settings Live'}</button>
+    </div>
+  </div>`;
+}
 function settingsViewHtml() {
     const sub = SETTINGS_SUBS.find((s) => s.id === state.settingsSub) || SETTINGS_SUBS[0];
+    const errBanner = state.settingsSaveError
+        ? `<div class="error-banner" style="margin-bottom:14px">${esc(state.settingsSaveError)}</div>`
+        : '';
     return `
     <div class="settings-tabs">
-      ${SETTINGS_SUBS.map((s) => `<button type="button" class="s-tab ${s.id === sub.id ? 'active' : ''}" data-action="settings-sub" data-sub="${s.id}">${esc(s.label)}</button>`).join('')}
+      ${SETTINGS_SUBS.map((s) => `<button type="button" class="s-tab ${s.id === sub.id ? 'active' : ''}" data-action="settings-sub" data-sub="${esc(s.id)}">${esc(s.label)}</button>`).join('')}
     </div>
     <form data-form="settings" data-sub="${esc(sub.id)}">
+      ${settingsSaveButtonsHtml('save-bar-sticky save-bar-top')}
+      ${errBanner}
       ${settingsFormHtml(sub.id)}
-      <div class="save-bar-sticky">
-        <span>Changes only appear on your website after you press Save.</span>
-        <button type="submit" class="btn btn-gold btn-lg" ${state.saving ? 'disabled' : ''}>${state.saving ? 'Saving…' : 'Save Settings Live'}</button>
-      </div>
+      ${settingsSaveButtonsHtml('save-bar-sticky')}
     </form>
   `;
 }
@@ -2183,6 +2271,21 @@ function refreshEnquiryListDom() {
     if (box)
         box.innerHTML = enquiryCardsHtml();
 }
+function captureVisibleSettingsForm() {
+    if (state.tab !== 'settings')
+        return;
+    const f = document.querySelector('form[data-form="settings"]');
+    if (!f)
+        return;
+    try {
+        applySettingsFormToState(f.getAttribute('data-sub') || state.settingsSub, f);
+    }
+    catch { /* keep other settings safe */ }
+}
+function refreshSettingsDirtyBadge() {
+    const text = (typeof settingsStatusText === 'function') ? settingsStatusText() : 'Press Save Settings Live to publish your changes';
+    document.querySelectorAll('[data-settings-dirty-badge]').forEach((el) => { el.textContent = text; });
+}
 function readRoomsRawFromDom() {
     const rows = Array.prototype.slice.call(document.querySelectorAll('[data-room-row]'));
     return rows.map((row) => ({
@@ -2216,6 +2319,7 @@ document.addEventListener('click', async (ev) => {
     ev.preventDefault();
     switch (action) {
         case 'nav': {
+            captureVisibleSettingsForm();
             state.tab = el.getAttribute('data-tab') || 'overview';
             state.search = '';
             state.listFilter = 'all';
@@ -2232,8 +2336,9 @@ document.addEventListener('click', async (ev) => {
             break;
         }
         case 'goto-settings': {
+            captureVisibleSettingsForm();
             state.tab = 'settings';
-            state.settingsSub = el.getAttribute('data-sub') || 'contact';
+            state.settingsSub = el.getAttribute('data-sub') || 'brand';
             state.mobileNavOpen = false;
             renderDashboard();
             window.scrollTo(0, 0);
@@ -2368,7 +2473,8 @@ document.addEventListener('click', async (ev) => {
         }
         /* Settings */
         case 'settings-sub':
-            state.settingsSub = el.getAttribute('data-sub') || 'contact';
+            captureVisibleSettingsForm();
+            state.settingsSub = el.getAttribute('data-sub') || 'brand';
             renderMainOnly();
             break;
         case 'add-hero-slide': {
@@ -2584,6 +2690,10 @@ document.addEventListener('input', (ev) => {
     const el = ev.target;
     if (!el)
         return;
+    if (typeof el.closest === 'function' && el.closest('form[data-form="settings"]')) {
+        state.settingsDirty = true;
+        refreshSettingsDirtyBadge();
+    }
     if (el.id === 'list-search') {
         state.search = el.value;
         refreshCollectionListDom();
@@ -2819,7 +2929,14 @@ document.addEventListener('submit', async (ev) => {
     }
     if (kind === 'settings') {
         const sub = form.getAttribute('data-sub') || state.settingsSub;
-        await saveSettingsForm(sub, form);
+        state.settingsSaveError = '';
+        try {
+            await saveSettingsForm(sub, form);
+        }
+        catch (e) {
+            state.settingsSaveError = (e && e.message) ? String(e.message) : 'Could not save settings. Please check your internet and press Save Settings Live again.';
+            pushToast(state.settingsSaveError, 'err');
+        }
         if (state.tab === 'settings')
             renderMainOnly();
         return;
