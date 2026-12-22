@@ -145,7 +145,7 @@ document.addEventListener('click', async (ev) => {
       const prev = !!item[field];
       item[field] = !prev;
       refreshCollectionListDom();
-      const ok = await persistContent(`${item.name || 'Item'}: ${field === 'enabled' ? (item[field] ? 'now visible on site' : 'now hidden from site') : (item[field] ? 'featured on homepage' : 'removed from featured')}.`);
+      const ok = await persistContent(`${itemDisplayTitle(item)}: ${field === 'enabled' ? (item[field] ? 'now visible on site' : 'now hidden from site') : (item[field] ? 'featured' : 'removed from featured')}.`);
       if (!ok) {
         item[field] = prev;
         refreshCollectionListDom();
@@ -157,11 +157,11 @@ document.addEventListener('click', async (ev) => {
       const idx = Number(el.getAttribute('data-index') || 0);
       const item = state.content[col] && state.content[col][idx];
       if (!item) break;
-      confirmAction(`Delete "${item.name}"?`, `This removes it from your website. You can add a new one later, or untick "Show on site" instead of deleting if you just want to hide it temporarily.`, 'Yes, Delete', async () => {
+      confirmAction(`Delete "${itemDisplayTitle(item)}"?`, `This removes it from your website. You can add a new one later, or untick "Show on site" instead of deleting if you just want to hide it temporarily.`, 'Yes, Delete', async () => {
         const backup = state.content[col].slice();
         state.content[col].splice(idx, 1);
         renderMainOnly();
-        const ok = await persistContent(`${item.name || 'Item'} deleted from your website.`);
+        const ok = await persistContent(`${itemDisplayTitle(item)} deleted from your website.`);
         if (!ok) { state.content[col] = backup; renderMainOnly(); }
       });
       break;
@@ -321,6 +321,49 @@ document.addEventListener('click', async (ev) => {
       if (box) box.innerHTML = roomCatRowsHtml(list);
       break;
     }
+    case 'add-blog-section': {
+      const list = readBlogSectionsRawFromDom();
+      list.push({ heading: '', paragraphsText: '', image: '' });
+      const box = document.getElementById('blog-sections-box');
+      if (box) box.innerHTML = blogSectionsRowsHtml(list);
+      break;
+    }
+    case 'remove-blog-section': {
+      const idx = Number(el.getAttribute('data-index') || 0);
+      const list = readBlogSectionsRawFromDom();
+      list.splice(idx, 1);
+      const box = document.getElementById('blog-sections-box');
+      if (box) box.innerHTML = blogSectionsRowsHtml(list);
+      break;
+    }
+    case 'move-blog-section': {
+      const idx = Number(el.getAttribute('data-index') || 0);
+      const dir = Number(el.getAttribute('data-dir') || '-1');
+      const list = readBlogSectionsRawFromDom();
+      const to = idx + dir;
+      if (to < 0 || to >= list.length) break;
+      const tmp = list[idx];
+      list[idx] = list[to];
+      list[to] = tmp;
+      const box = document.getElementById('blog-sections-box');
+      if (box) box.innerHTML = blogSectionsRowsHtml(list);
+      break;
+    }
+    case 'add-blog-faq': {
+      const list = readBlogFaqsRawFromDom();
+      list.push({ q: '', a: '' });
+      const box = document.getElementById('blog-faqs-box');
+      if (box) box.innerHTML = blogFaqsRowsHtml(list);
+      break;
+    }
+    case 'remove-blog-faq': {
+      const idx = Number(el.getAttribute('data-index') || 0);
+      const list = readBlogFaqsRawFromDom();
+      list.splice(idx, 1);
+      const box = document.getElementById('blog-faqs-box');
+      if (box) box.innerHTML = blogFaqsRowsHtml(list);
+      break;
+    }
 
     /* Backup / Security */
     case 'download-backup': {
@@ -453,11 +496,11 @@ document.addEventListener('change', async (ev) => {
     try {
       const txt = await file.text();
       const parsed = JSON.parse(txt);
-      if (!parsed || typeof parsed !== 'object' || !parsed.settings || !Array.isArray(parsed.packages) || !Array.isArray(parsed.destinations)) {
+      if (!parsed || typeof parsed !== 'object' || !parsed.settings || !Array.isArray(parsed.packages)) {
         pushToast('This file does not look like a valid website backup JSON.', 'err');
         return;
       }
-      confirmAction('Restore Website Backup?', `This replaces your current packages, destinations, hotels, vehicles and settings with the backup from "${file.name}".`, 'Yes, Restore Backup', async () => {
+      confirmAction('Restore Website Backup?', `This replaces your website's current packages, destinations, hotels, vehicles, testimonials, FAQs, blog posts and settings with the backup from "${file.name}".`, 'Yes, Restore Backup', async () => {
         state.content = normalizeContent(parsed);
         const ok = await persistContent('Backup restored! Your live website updates within ~15 seconds.');
         if (ok) renderMainOnly();
@@ -511,9 +554,9 @@ document.addEventListener('submit', async (ev) => {
         body: JSON.stringify({ email })
       });
       if (!res.ok) {
-        state.recoveryNotice = 'Could not send reset email right now. If you are the site owner, you can also set a new password in Supabase → Authentication → Users → click your user → Send password recovery or change password.';
+        state.recoveryNotice = 'Supabase could not accept a reset request for that email right now. Please use the guaranteed steps above (Supabase Dashboard → Authentication → Users → click your user → update password).';
       } else {
-        state.recoveryNotice = `Password reset requested for ${email}. Please check your email inbox (and spam folder) for a reset link.`;
+        state.recoveryNotice = `Recovery request sent to Supabase for ${email}. Honest note: free Supabase projects often do NOT deliver reset emails to inboxes. If no email arrives within 2 minutes, please use the guaranteed Supabase Dashboard → Authentication → Users steps above instead — no email is needed there.`;
       }
       state.authMode = 'forgot';
       render();

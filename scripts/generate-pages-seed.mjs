@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
- * Exports the current public content (settings, packages, destinations, vehicles, hotels)
- * using the exact mappers in lib/queries.ts into scripts/pages-admin/seed-content.json.
+ * Exports the current public content (settings, packages, destinations, vehicles, hotels,
+ * testimonials, faqs, blogPosts — excluding fixed Legends personalities) using the exact
+ * mappers in lib/queries.ts into scripts/pages-admin/seed-content.json.
  * Used by scripts/build-github-pages.mjs for first-time setup of the Supabase Pages admin.
  * Compiles to a temporary folder so `node:sqlite` stays native.
  */
@@ -43,12 +44,15 @@ try {
   const destinations = queryAll('SELECT * FROM destinations ORDER BY sort_order ASC, id ASC').map(q.mapDestination);
   const vehicles = queryAll('SELECT * FROM vehicles ORDER BY sort_order ASC, id ASC').map(q.mapVehicle);
   const hotels = queryAll('SELECT * FROM hotels ORDER BY featured DESC, price_per_night ASC, id ASC').map(q.mapHotel);
+  const testimonials = queryAll('SELECT * FROM testimonials ORDER BY sort_order ASC, id ASC').map(q.mapTestimonial);
+  const faqs = queryAll('SELECT * FROM faqs ORDER BY sort_order ASC, id ASC').map(q.mapFaq);
+  const blogPosts = queryAll('SELECT * FROM blog_posts ORDER BY published_date DESC, id DESC').map(q.mapBlogPost);
 
-  const data = { settings, packages, destinations, vehicles, hotels };
+  const data = { settings, packages, destinations, vehicles, hotels, testimonials, faqs, blogPosts };
   const out = path.join(ROOT, 'scripts', 'pages-admin', 'seed-content.json');
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, JSON.stringify(data));
-  console.log(`Wrote ${out} (${(fs.statSync(out).size / 1024).toFixed(0)} KB) — packages=${packages.length}, destinations=${destinations.length}, hotels=${hotels.length}, vehicles=${vehicles.length}`);
+  console.log(`Wrote ${out} (${(fs.statSync(out).size / 1024).toFixed(0)} KB) — packages=${packages.length}, destinations=${destinations.length}, hotels=${hotels.length}, vehicles=${vehicles.length}, testimonials=${testimonials.length}, faqs=${faqs.length}, blogPosts=${blogPosts.length}`);
 } finally {
   fs.rmSync(TMP, { recursive: true, force: true });
 }

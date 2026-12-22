@@ -55,12 +55,25 @@ function renderAuthScreen() {
     inner = `
       <div class="tag-pill">Password Help</div>
       <h1>Reset Password</h1>
-      <p class="sub">Enter your admin email and we'll request a secure reset link from Supabase.</p>
+      <p class="sub">Forgot your admin password? Here is the honest way back in.</p>
+      <div class="info-banner" style="text-align:left;line-height:1.6">
+        <strong>Please know:</strong> Free Supabase projects do <strong>not</strong> always deliver password-reset emails to inboxes (built-in email has strict limits and no custom mail service is connected).<br/><br/>
+        <strong>Fastest guaranteed way for the owner:</strong>
+        <ol style="margin:8px 0 0 18px;padding:0">
+          <li>Open your <strong>Supabase Dashboard</strong> and select your website project.</li>
+          <li>Go to <strong>Authentication → Users</strong> and click your admin user's email.</li>
+          <li>Click the <strong>⋯ (three dots)</strong> menu or <strong>Edit / Update password</strong>, type a new password you choose, and save.</li>
+          <li>Come back here and sign in with your new password.</li>
+        </ol>
+      </div>
       ${state.recoveryNotice ? `<div class="info-banner">${esc(state.recoveryNotice)}</div>` : ''}
-      <form data-form="forgot" class="auth-form">
-        <div class="field"><label>Admin Email</label><input type="email" name="email" required value="${emailDefault}" placeholder="you@example.com" autocomplete="email"/></div>
-        <button type="submit" class="btn btn-emerald btn-block btn-lg">Request Reset Link</button>
-      </form>
+      <details class="notes-box" style="margin-top:14px;text-align:left">
+        <summary>Or try requesting an email link anyway</summary>
+        <form data-form="forgot" class="auth-form" style="margin-top:12px">
+          <div class="field"><label>Admin Email</label><input type="email" name="email" required value="${emailDefault}" placeholder="you@example.com" autocomplete="email"/></div>
+          <button type="submit" class="btn btn-emerald btn-block">Send Recovery Request to Supabase</button>
+        </form>
+      </details>
       <p class="switch-auth"><button type="button" class="link-btn" data-action="auth-mode" data-mode="login">← Back to Sign In</button></p>`;
   } else {
     inner = `
@@ -164,7 +177,7 @@ function renderMainOnly() {
 
   if (state.tab === 'overview') root.innerHTML = overviewHtml();
   else if (state.tab === 'enquiries') root.innerHTML = enquiriesViewHtml();
-  else if (state.tab === 'packages' || state.tab === 'destinations' || state.tab === 'hotels' || state.tab === 'vehicles') {
+  else if (COL_META[state.tab]) {
     root.innerHTML = collectionViewHtml(state.tab);
   } else if (state.tab === 'settings') {
     root.innerHTML = settingsViewHtml();
@@ -183,7 +196,11 @@ function overviewHtml(): string {
     { label: 'Packages Live', val: (c.packages || []).filter((p: any) => p.enabled !== false).length, sub: `${(c.packages || []).length} total packages`, tab: 'packages', color: 'emerald' },
     { label: 'Destinations Live', val: (c.destinations || []).filter((d: any) => d.enabled !== false).length, sub: `${(c.destinations || []).length} total destinations`, tab: 'destinations', color: 'gold' },
     { label: 'Hotel Listings', val: (c.hotels || []).filter((h: any) => h.enabled !== false).length, sub: `${(c.hotels || []).length} in hotel showcase`, tab: 'hotels', color: 'blue' },
-    { label: 'Vehicles Active', val: (c.vehicles || []).filter((v: any) => v.enabled !== false).length, sub: `${(c.vehicles || []).length} transport options`, tab: 'vehicles', color: 'purple' }
+    { label: 'Vehicles Active', val: (c.vehicles || []).filter((v: any) => v.enabled !== false).length, sub: `${(c.vehicles || []).length} transport options`, tab: 'vehicles', color: 'purple' },
+    { label: 'Testimonials Live', val: (c.testimonials || []).filter((t: any) => t.enabled !== false).length, sub: `${(c.testimonials || []).length} on file`, tab: 'testimonials', color: 'gold' },
+    { label: 'FAQs Live', val: (c.faqs || []).filter((f: any) => f.enabled !== false).length, sub: `${(c.faqs || []).length} questions saved`, tab: 'faqs', color: 'emerald' },
+    { label: 'Articles Published', val: (c.blogPosts || []).filter((b: any) => b.enabled !== false).length, sub: `${(c.blogPosts || []).length} posts in editor`, tab: 'blogPosts', color: 'blue' },
+    { label: 'New Enquiries', val: state.enquiries.filter((e) => e.status === 'new').length, sub: 'waiting for reply', tab: 'enquiries', color: 'purple' }
   ];
   const newEnqs = state.enquiries.filter((e) => e.status === 'new').length;
   const recent = state.enquiries.slice(0, 4);
@@ -229,6 +246,8 @@ function overviewHtml(): string {
         <h3 style="margin-bottom:12px">Quick Shortcuts</h3>
         <div class="quick-grid">
           <button type="button" class="quick-btn" data-action="add-item" data-col="packages">＋ Add New Package</button>
+          <button type="button" class="quick-btn" data-action="add-item" data-col="blogPosts">✍ Write Blog Post</button>
+          <button type="button" class="quick-btn" data-action="add-item" data-col="faqs">❓ Add FAQ</button>
           <button type="button" class="quick-btn" data-action="goto-settings" data-sub="contact">📱 Update Phone / WhatsApp</button>
           <button type="button" class="quick-btn" data-action="goto-settings" data-sub="hero">🖼 Change Homepage Banner</button>
           <button type="button" class="quick-btn" data-action="nav" data-tab="enquiries">📬 Check Guest Enquiries</button>
@@ -258,9 +277,17 @@ function enqRowCompactHtml(e: any): string {
 
 /* -------------------------------- Enquiries -------------------------------- */
 
+const ENQUIRY_STATUSES = ['new', 'contacted', 'confirmed', 'completed', 'cancelled'];
+
 function statusLabel(st: string): string {
-  const map: Record<string, string> = { new: 'New', contacted: 'Contacted', booked: 'Booked', closed: 'Closed' };
+  const map: Record<string, string> = { new: 'New', contacted: 'Contacted', confirmed: 'Confirmed', completed: 'Completed', cancelled: 'Cancelled', booked: 'Confirmed', closed: 'Completed' };
   return map[st] || 'New';
+}
+
+function statusOptionsHtml(current: string): string {
+  const cur = current || 'new';
+  const list = ENQUIRY_STATUSES.indexOf(cur) >= 0 ? ENQUIRY_STATUSES : ENQUIRY_STATUSES.concat([cur]);
+  return list.map((s) => `<option value="${s}" ${cur === s ? 'selected' : ''}>${statusLabel(s)}</option>`).join('');
 }
 
 function enquiryWaLink(e: any): string {
@@ -276,8 +303,9 @@ function enquiriesViewHtml(): string {
     { id: 'all', label: 'All' },
     { id: 'new', label: 'New' },
     { id: 'contacted', label: 'Contacted' },
-    { id: 'booked', label: 'Booked' },
-    { id: 'closed', label: 'Closed' }
+    { id: 'confirmed', label: 'Confirmed' },
+    { id: 'completed', label: 'Completed' },
+    { id: 'cancelled', label: 'Cancelled' }
   ];
   const countFor = (f: string) => f === 'all' ? state.enquiries.length : state.enquiries.filter((e) => e.status === f).length;
 
@@ -343,7 +371,7 @@ function enquiryCardsHtml(): string {
         <div class="enq-side">
           <label class="muted-sm" style="display:block;margin-bottom:4px">Update Status</label>
           <select class="status-select" data-enq-id="${esc(e.id)}">
-            ${['new', 'contacted', 'booked', 'closed'].map((s) => `<option value="${s}" ${(e.status || 'new') === s ? 'selected' : ''}>${statusLabel(s)}</option>`).join('')}
+            ${statusOptionsHtml(e.status || 'new')}
           </select>
           <button type="button" class="btn btn-danger-ghost btn-sm" style="margin-top:10px;width:100%" data-action="delete-enquiry" data-id="${esc(e.id)}">${iconSvg('trash')} Delete</button>
         </div>
@@ -358,7 +386,10 @@ const COL_META: Record<string, { noun: string; plural: string; btn: string }> = 
   packages: { noun: 'Package', plural: 'Packages', btn: 'Add New Package' },
   destinations: { noun: 'Destination', plural: 'Destinations', btn: 'Add New Destination' },
   hotels: { noun: 'Hotel', plural: 'Hotels', btn: 'Add New Hotel' },
-  vehicles: { noun: 'Vehicle', plural: 'Vehicles', btn: 'Add New Vehicle' }
+  vehicles: { noun: 'Vehicle', plural: 'Vehicles', btn: 'Add New Vehicle' },
+  testimonials: { noun: 'Testimonial', plural: 'Testimonials', btn: 'Add New Testimonial' },
+  faqs: { noun: 'FAQ', plural: 'FAQs', btn: 'Add New FAQ' },
+  blogPosts: { noun: 'Blog Post', plural: 'Blog Posts', btn: 'Write New Post' }
 };
 
 function collectionViewHtml(col: string): string {
@@ -369,7 +400,7 @@ function collectionViewHtml(col: string): string {
   return `
     <div class="col-toolbar">
       <div class="toolbar-row">
-        <input type="text" class="search-input" id="list-search" placeholder="Search ${esc(meta.plural.toLowerCase())} by name, place…" value="${esc(state.search)}" data-search-col="${esc(col)}"/>
+        <input type="text" class="search-input" id="list-search" placeholder="Search ${esc(meta.plural.toLowerCase())}…" value="${esc(state.search)}" data-search-col="${esc(col)}"/>
         <div class="btn-row">
           <button type="button" class="btn btn-gold" data-action="add-item" data-col="${esc(col)}">${iconSvg('plus')} ${esc(meta.btn)}</button>
         </div>
@@ -380,7 +411,7 @@ function collectionViewHtml(col: string): string {
           <button type="button" class="fpill ${state.listFilter === 'enabled' ? 'active' : ''}" data-action="list-filter" data-filter="enabled">Visible on site</button>
           <button type="button" class="fpill ${state.listFilter === 'disabled' ? 'active' : ''}" data-action="list-filter" data-filter="disabled">Hidden</button>
         </div>
-        ${col === 'packages' || col === 'vehicles' || col === 'hotels' ? `
+        ${col !== 'testimonials' ? `
           <select class="cat-select" id="list-cat-select" data-cat-col="${esc(col)}">
             <option value="all">All categories</option>
             ${cats.map((c) => `<option value="${esc(c)}" ${state.catFilter === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
@@ -412,28 +443,37 @@ function collectionCardsHtml(col: string): string {
 
   return `<div class="item-grid">${indices.map((idx) => {
     const item = arr[idx];
-    const title = item.name || 'Untitled';
-    const img = col === 'packages' || col === 'destinations' || col === 'hotels' ? (col === 'destinations' ? (item.image || (item.gallery || [])[0]) : (item.image || (item.images || [])[0])) : item.image;
+    const title = itemDisplayTitle(item);
+    const img = col === 'faqs' ? '' : col === 'blogPosts' ? item.coverImage : col === 'packages' || col === 'destinations' || col === 'hotels' ? (col === 'destinations' ? (item.image || (item.gallery || [])[0]) : (item.image || (item.images || [])[0])) : item.image;
     const enabled = item.enabled !== false;
     const priceText = col === 'packages' ? `${formatINR(item.price)} <span class="muted-sm">/ ${esc(item.nights)}N ${esc(item.days)}D</span>` + (item.originalPrice ? ` <s class="old-price">${formatINR(item.originalPrice)}</s>` : '')
       : col === 'hotels' ? `${formatINR(item.pricePerNight)} <span class="muted-sm">/ night</span>`
       : col === 'vehicles' ? `${formatINR(item.pricePerDay)} <span class="muted-sm">/ day</span>` : '';
+    const subText = col === 'destinations' ? (item.region || item.tagline || '')
+      : col === 'hotels' ? (item.location || '')
+      : col === 'vehicles' ? `${item.seats} seats · ${item.luggage} bags`
+      : col === 'testimonials' ? [item.location, item.trip].filter(Boolean).join(' · ')
+      : col === 'faqs' ? String(item.answer || '').slice(0, 115)
+      : col === 'blogPosts' ? String(item.excerpt || '').slice(0, 110)
+      : String(item.route || '').slice(0, 90);
+    const metaLine = col === 'blogPosts' ? `<div class="muted-sm" style="margin-bottom:8px">${esc(item.readMinutes || 5)} min read · ${esc(item.publishedDate || '')}</div>` : '';
 
     return `<div class="item-card ${enabled ? '' : 'item-hidden'}">
-      <div class="item-img">
-        ${img ? `<img src="${esc(imgUrl(img))}" alt="" loading="lazy" onerror="this.style.opacity='0.25'"/>` : `<div class="img-placeholder">No photo</div>`}
-        ${item.featured ? `<span class="feat-pill">★ Featured</span>` : ''}
-        ${item.category ? `<span class="cat-pill">${esc(item.category)}</span>` : ''}
+      <div class="item-img" ${col === 'faqs' ? 'style="aspect-ratio:auto;height:70px;background:#0E3B2E;display:flex;align-items:center;justify-content:center"' : ''}>
+        ${img ? `<img src="${esc(imgUrl(img))}" alt="" loading="lazy" onerror="this.style.opacity='0.25'"/>` : col === 'faqs' ? `<span style="color:#C99A3B;font-weight:700;font-size:20px;letter-spacing:0.06em">Q &amp; A</span>` : `<div class="img-placeholder">No photo</div>`}
+        ${item.featured && col !== 'faqs' ? `<span class="feat-pill">★ Featured</span>` : ''}
+        ${item.category && col !== 'faqs' ? `<span class="cat-pill">${esc(item.category)}</span>` : ''}
       </div>
       <div class="item-body">
         <h4 class="item-title">${esc(title)}</h4>
-        <div class="item-sub">${esc(col === 'destinations' ? (item.region || item.tagline || '') : col === 'hotels' ? item.location || '' : col === 'vehicles' ? `${item.seats} seats · ${item.luggage} bags` : (item.route || '').slice(0, 90))}</div>
+        <div class="item-sub">${esc(subText)}</div>
         ${priceText ? `<div class="item-price">${priceText}</div>` : ''}
+        ${metaLine}
         <div class="item-toggles">
           <button type="button" class="mini-toggle ${enabled ? 'on' : 'off'}" data-action="quick-toggle" data-col="${esc(col)}" data-index="${idx}" data-field="enabled">
             ${enabled ? '● Visible on site' : '○ Hidden from site'}
           </button>
-          ${col === 'packages' || col === 'destinations' || col === 'hotels' ? `
+          ${col === 'packages' || col === 'destinations' || col === 'hotels' || col === 'testimonials' || col === 'blogPosts' ? `
             <button type="button" class="mini-toggle ${item.featured ? 'feat-on' : 'off'}" data-action="quick-toggle" data-col="${esc(col)}" data-index="${idx}" data-field="featured">
               ${item.featured ? '★ Featured' : '☆ Feature'}
             </button>` : ''}
@@ -443,6 +483,7 @@ function collectionCardsHtml(col: string): string {
         <button type="button" class="btn btn-emerald btn-sm" data-action="edit-item" data-col="${esc(col)}" data-index="${idx}">${iconSvg('edit')} Edit</button>
         ${col === 'packages' && item.slug ? `<a class="btn btn-outline btn-sm" href="${esc(CONFIG.siteUrl)}/package/view/?slug=${encodeURIComponent(item.slug)}" target="_blank" rel="noopener">View ↗</a>` : ''}
         ${col === 'destinations' && item.slug ? `<a class="btn btn-outline btn-sm" href="${esc(CONFIG.siteUrl)}/destination/view/?slug=${encodeURIComponent(item.slug)}" target="_blank" rel="noopener">View ↗</a>` : ''}
+        ${col === 'blogPosts' && item.slug ? `<a class="btn btn-outline btn-sm" href="${esc(CONFIG.siteUrl)}/blog/view/?slug=${encodeURIComponent(item.slug)}" target="_blank" rel="noopener">View ↗</a>` : ''}
         <button type="button" class="btn btn-danger-ghost btn-sm" title="Delete" data-action="delete-item" data-col="${esc(col)}" data-index="${idx}">${iconSvg('trash')}</button>
       </div>
     </div>`;
@@ -503,7 +544,7 @@ function securityHtml(): string {
       <ul class="info-list">
         <li><strong>Real sign-in protection:</strong> Your admin dashboard uses Supabase Auth email &amp; password. Only accounts listed in your secure <code>skt_admins</code> table can edit the website or read guest enquiries.</li>
         <li><strong>Guest privacy:</strong> Phone numbers and trip details sent by travellers are protected by database security rules (RLS) — visitors on your public website cannot read them.</li>
-        <li><strong>Photos:</strong> Uploaded photos go into your private Supabase Storage bucket <code>skt-media</code> (public viewing links for your website, uploads restricted to logged-in admins only).</li>
+        <li><strong>Photos:</strong> Uploaded photos go into your Supabase Storage bucket <code>skt-media</code> (public viewing links so your website can show photos, uploads restricted to logged-in admins only).</li>
       </ul>
       <details class="notes-box" style="margin-top:16px">
         <summary>How to give another trusted team member admin access (optional)</summary>

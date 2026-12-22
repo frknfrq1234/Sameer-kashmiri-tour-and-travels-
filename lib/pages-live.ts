@@ -1,5 +1,5 @@
 import { IS_STATIC_SITE, type SiteSettings } from './site-utils';
-import type { TourPackage, Destination, Vehicle, Hotel } from './queries';
+import type { TourPackage, Destination, Vehicle, Hotel, Testimonial, Faq, BlogPost } from './queries';
 
 /**
  * Live content overlay for the STATIC GitHub Pages export only.
@@ -20,6 +20,9 @@ export interface PublicContentPayload {
   destinations?: Destination[];
   vehicles?: Vehicle[];
   hotels?: Hotel[];
+  testimonials?: Testimonial[];
+  faqs?: Faq[];
+  blogPosts?: BlogPost[];
 }
 
 let currentData: PublicContentPayload | null = null;

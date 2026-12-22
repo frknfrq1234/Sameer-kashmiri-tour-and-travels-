@@ -165,15 +165,23 @@ export const IS_STATIC_SITE = process.env.NEXT_PUBLIC_STATIC_SITE === 'true';
 
 import BUNDLED_SLUGS from './pages-bundled-slugs.json';
 
-/** Link target for packages/destinations on static GitHub Pages:
- * slugs pre-rendered at build time keep their clean SEO URL; packages added later
- * via the Supabase dashboard use the universal /package/view/?slug=... page. */
+/** Link target for packages/destinations/blog on static GitHub Pages:
+ * slugs pre-rendered at build time keep their clean SEO URL; items added later
+ * via the Supabase dashboard use the universal /.../view/?slug=... page. */
 export function packageDetailHref(slug: string): string {
   const s = String(slug || '').trim();
   if (IS_STATIC_SITE && s && !(BUNDLED_SLUGS.packages as string[]).includes(s)) {
     return `/package/view/?slug=${encodeURIComponent(s)}`;
   }
   return `/package/${encodeURIComponent(s)}`;
+}
+
+export function blogDetailHref(slug: string): string {
+  const s = String(slug || '').trim();
+  if (IS_STATIC_SITE && s && !((BUNDLED_SLUGS as { blog?: string[] }).blog || []).includes(s)) {
+    return `/blog/view/?slug=${encodeURIComponent(s)}`;
+  }
+  return `/blog/${encodeURIComponent(s)}`;
 }
 
 export function destinationDetailHref(slug: string): string {

@@ -13,15 +13,15 @@ This dashboard is 100% separate from the local full-stack Next.js `/admin` app (
 ## What you get
 
 - **Real Supabase email + password login** (you choose your own password — no demo password is baked into the public site).
-- **Overview** — live counts of packages, destinations, hotels, vehicles and new enquiries.
+- **Overview** — live counts of packages, destinations, hotels, vehicles, testimonials, FAQs, blog posts and new enquiries, plus one-click shortcuts.
 - **Enquiries inbox (private)** — booking & contact enquiries saved to `skt_enquiries`. Only logged-in admins in `skt_admins` can read them (enforced by Postgres Row Level Security — never in public GitHub files).
-  - Filter by **New / Contacted / Booked / Closed**, one-click status update, direct **WhatsApp reply** and **Call** buttons, private notes, auto-refresh every 20 seconds.
-- **CRUD tabs** for **Packages** (price, discount/old price, multi-photo gallery, day-by-day itinerary, inclusions/exclusions, featured & visible/hide toggles), **Destinations**, **Hotels** (always labelled `(Sample Listing)`), and **Vehicles/Transport**.
+  - Filter by **New / Contacted / Confirmed / Completed / Cancelled**, one-click status update, direct **WhatsApp reply** and **Call** buttons, private notes, auto-refresh every 20 seconds.
+- **CRUD tabs** for **Packages** (price, discount/old price, multi-photo gallery, day-by-day itinerary, inclusions/exclusions, featured & visible/hide toggles), **Destinations**, **Hotels** (always labelled `(Sample Listing)`), **Vehicles/Transport**, **Testimonials**, **FAQs**, and **Blog Posts** (title, slug, category, cover photo, summary, intro, article sections with optional photos, tips, article Q&A, tags, publish date, read time, featured/hide toggles).
 - **Site Settings** — Contact phone, WhatsApp number & email, homepage heading & slideshow photos, logo & brand colours, offer banner, stats and footer/social links.
 - **Photo uploads to Supabase Storage** in public bucket `skt-media` (anyone can view images on the site; only admins can upload/delete) — auto-compressed in the browser to WebP/JPEG so photos load fast. You can also paste image URLs directly.
-- **Security & Backup** — change your password, download a `.json` backup of all site content or restore from a backup file.
-- **Live website updates without GitHub rebuilds** — static GitHub Pages site polls `skt_content` on page load, tab focus and every ~15 seconds. Brand colours, phone/WhatsApp links, hero slides, packages, destinations, hotels and vehicles all update live.
-- **Brand-new slugs work without rebuilds** — newly added packages/destinations link to `/package/view/?slug=...` and `/destination/view/?slug=...` (pre-built static pages that load the live item from Supabase).
+- **Security & Backup** — change your password, download a `.json` backup of all site content or restore from a backup file. Forgot-password screen explains honestly that free Supabase projects may not deliver reset emails and gives instant dashboard reset steps.
+- **Live website updates without GitHub rebuilds** — static GitHub Pages site polls `skt_content` on page load, tab focus and every ~15 seconds. Brand colours, phone/WhatsApp links, hero slides, packages, destinations, hotels, vehicles, homepage testimonials, homepage FAQs and blog posts all update live. Items hidden (`enabled` off) disappear from lists and show a friendly unavailable notice on detail links rather than crashing. On network errors or missing config, the static bundled content stays on screen.
+- **Brand-new slugs work without rebuilds** — newly added packages, destinations and blog posts link to `/package/view/?slug=...`, `/destination/view/?slug=...` and `/blog/view/?slug=...` (pre-built static pages that load the live item from Supabase).
 - **Legends of Kashmir stays fixed** — never editable from the live overlay, always the exact 10 historical figures and verbatim AI-portrait disclaimer.
 
 ---

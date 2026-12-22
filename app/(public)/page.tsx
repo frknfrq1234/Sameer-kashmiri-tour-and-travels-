@@ -10,11 +10,8 @@ import {
   getEnabledTestimonials, getEnabledFaqs, CATEGORIES
 } from '@/lib/queries';
 import { HomeHero } from '@/components/site/hero';
-import { HomeLiveDestinations, HomeLivePackages, HomeLiveWhyChooseUs, HomeLiveOffer, HomeLiveCta } from '@/components/site/home-live-sections';
-import { DestinationCard, PackageCard } from '@/components/site/cards';
+import { HomeLiveDestinations, HomeLivePackages, HomeLiveWhyChooseUs, HomeLiveOffer, HomeLiveCta, HomeLiveTestimonials, HomeLiveFaqs } from '@/components/site/home-live-sections';
 import { SectionHeading } from '@/components/site/section';
-import { TestimonialsSection } from '@/components/site/testimonials';
-import { FaqAccordion } from '@/components/site/faq-accordion';
 
 export const dynamic = 'force-dynamic';
 
@@ -255,36 +252,10 @@ export default function HomePage() {
       <HomeLiveOffer />
 
       {/* Testimonials */}
-      {testimonials.length > 0 && (
-        <section className="bg-white py-20 sm:py-24">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <SectionHeading
-              kicker="Words From Our Guests"
-              title="Memories Made in Paradise"
-              description="Stories from families, couples and travellers who explored Kashmir with our local team."
-              action={{ href: '/about', label: 'Our Commitment to You' }}
-            />
-            <TestimonialsSection testimonials={testimonials} />
-          </div>
-        </section>
-      )}
+      <HomeLiveTestimonials initialTestimonials={testimonials} />
 
       {/* FAQs */}
-      {faqs.length > 0 && (
-        <section className="lattice-bg bg-ivory py-20 sm:py-24">
-          <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-            <SectionHeading
-              kicker="Frequently Asked Questions"
-              title="Good to Know Before You Pack"
-              description="Clear, honest answers about seasons, Gondola tickets, local taxis, food and how our bookings work."
-            />
-            <FaqAccordion faqs={faqs} limit={8} />
-            <div className="mt-8 text-center">
-              <Link href="/contact" className="text-sm font-bold text-brand hover:text-gold hover:underline">Still have a question? Talk to our Kashmir team →</Link>
-            </div>
-          </div>
-        </section>
-      )}
+      <HomeLiveFaqs initialFaqs={faqs} />
 
       <HomeLiveCta />
     </>
