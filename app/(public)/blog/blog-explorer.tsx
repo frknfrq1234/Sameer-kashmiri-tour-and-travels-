@@ -1,38 +1,39 @@
 'use client';
 
-import { IS_STATIC_SITE, imgSrc, formatDateReadable } from '@/lib/site-utils';
-
-
+import { IS_STATIC_SITE, imgSrc, formatDateReadable, blogDetailHref } from '@/lib/site-utils';
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Search, Clock, Calendar, ArrowRight, Newspaper } from 'lucide-react';
 import type { BlogPost } from '@/lib/queries';
+import { useLiveBlogPostsList } from '@/components/site/use-pages-live';
 
 export function BlogExplorer({ initialPosts }: { initialPosts: BlogPost[] }) {
-  const [posts, setPosts] = useState(initialPosts);
+  const [apiPosts, setApiPosts] = useState(initialPosts);
+  const posts = useLiveBlogPostsList(apiPosts);
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('All');
 
-  useEffect(() => setPosts(initialPosts), [initialPosts]);
+  useEffect(() => setApiPosts(initialPosts), [initialPosts]);
 
   useEffect(() => {
     if (IS_STATIC_SITE) return;
     let cancelled = false;
     fetch('/api/public/blog', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
-      .then((d) => { if (!cancelled && d?.posts) setPosts(d.posts); })
+      .then((d) => { if (!cancelled && d?.posts) setApiPosts(d.posts); })
       .catch(() => {});
     return () => { cancelled = true; };
   }, []);
 
-  const cats = useMemo(() => ['All', ...Array.from(new Set(posts.map((p) => p.category)))], [posts]);
+  const cats = useMemo(() => ['All', ...Array.from(new Set(posts.map((p) => p.category).filter(Boolean)))], [posts]);
   const filtered = useMemo(() => {
     const t = q.trim().toLowerCase();
     return posts.filter((p) => {
       if (cat !== 'All' && p.category !== cat) return false;
       if (!t) return true;
-      return `${p.title} ${p.excerpt} ${p.category} ${p.tags.join(' ')} ${p.intro}`.toLowerCase().includes(t);
+      const tags = Array.isArray(p.tags) ? p.tags.join(' ') : '';
+      return `${p.title} ${p.excerpt} ${p.category} ${tags} ${p.intro}`.toLowerCase().includes(t);
     });
   }, [posts, q, cat]);
 
@@ -58,8 +59,8 @@ export function BlogExplorer({ initialPosts }: { initialPosts: BlogPost[] }) {
         {filtered.length > 0 ? (
           <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
             {filtered.map((p) => (
-              <article key={p.id} className="lux-card group flex flex-col transition hover:-translate-y-1 hover:shadow-luxury">
-                <Link href={`/blog/${p.slug}`} className="relative block aspect-[16/10] overflow-hidden bg-brand/10">
+              <article key={`${p.id}-${p.slug}`} className="lux-card group flex flex-col transition hover:-translate-y-1 hover:shadow-luxury">
+                <Link href={blogDetailHref(p.slug)} className="relative block aspect-[16/10] overflow-hidden bg-brand/10">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={imgSrc(p.coverImage)} alt={p.title} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
                   <span className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1 text-[11px] font-bold text-brand">{p.category}</span>
@@ -70,10 +71,10 @@ export function BlogExplorer({ initialPosts }: { initialPosts: BlogPost[] }) {
                     <span className="inline-flex items-center gap-1.5"><Calendar className="h-3.5 w-3.5 text-gold" /> {formatDateReadable(p.publishedDate)}</span>
                   </div>
                   <h2 className="mt-3 font-serif text-2xl font-bold leading-snug text-brand transition group-hover:text-gold">
-                    <Link href={`/blog/${p.slug}`}>{p.title}</Link>
+                    <Link href={blogDetailHref(p.slug)}>{p.title}</Link>
                   </h2>
                   <p className="mt-2.5 line-clamp-3 text-sm leading-relaxed text-slate-600">{p.excerpt}</p>
-                  <Link href={`/blog/${p.slug}`} className="mt-5 inline-flex items-center gap-1.5 pt-2 text-xs font-bold text-brand hover:text-gold">
+                  <Link href={blogDetailHref(p.slug)} className="mt-5 inline-flex items-center gap-1.5 pt-2 text-xs font-bold text-brand hover:text-gold">
                     Read Full Article <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                 </div>
@@ -83,7 +84,7 @@ export function BlogExplorer({ initialPosts }: { initialPosts: BlogPost[] }) {
         ) : (
           <div className="rounded-3xl bg-white py-16 text-center shadow-card">
             <Newspaper className="mx-auto mb-3 h-10 w-10 text-gold" />
-            <p className="font-serif text-2xl font-bold text-brand">No articles matched your search.</p>
+            <p className="font-serif text-2xl font-bold text-brand">{posts.length === 0 ? 'Articles are on their way.' : 'No articles matched your search.'}</p>
             <button type="button" onClick={() => { setQ(''); setCat('All'); }} className="btn-primary mt-5">Show All Articles</button>
           </div>
         )}

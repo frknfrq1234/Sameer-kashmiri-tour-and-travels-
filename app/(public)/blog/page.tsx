@@ -26,7 +26,7 @@ export default function BlogPage() {
       <PageHero
         kicker="Travel Stories & Practical Tips"
         title="Field Notes From Kashmir"
-        subtitle="10 in-depth local guides and stories on seasons, routes, Gondola planning, food, culture and offbeat valleys — written to make your trip smoother."
+        subtitle="In-depth local guides and stories on seasons, routes, Gondola planning, food, culture and offbeat valleys — written by our local team to make your trip smoother."
         image="/images/hero/dal-sunset.webp"
         breadcrumbs={[{ label: 'Travel Stories & Tips' }]}
       />

@@ -12,6 +12,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 
@@ -132,6 +133,44 @@ for (const [rel, getter] of dynamicPages) {
 
 const dbPath = path.join(STAGE, '.local-data', 'site.db');
 const uploadDir = path.join(STAGE, '.local-data', 'uploads');
+
+// Seed the staging SQLite database via real lib/queries.ts mappers and record which slugs are
+// pre-rendered at build time (so client routing uses /package/view, /destination/view, /blog/view
+// only for brand-new slugs added later through the Supabase dashboard).
+{
+  const seedTmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sk-slugs-build-'));
+  const tscBin = path.join(ROOT, 'node_modules', 'typescript', 'bin', 'tsc');
+  try {
+    execFileSync(process.execPath, [
+      tscBin,
+      'lib/queries.ts', 'lib/db.ts', 'lib/seed.ts', 'lib/seed-packages.ts', 'lib/seed-blog.ts',
+      'lib/seed-destinations.ts', 'lib/seed-others.ts', 'lib/seed-personalities.ts',
+      'lib/crypto.ts', 'lib/site-utils.ts', 'lib/validation.ts', 'lib/permissions.ts',
+      '--outDir', seedTmp, '--module', 'commonjs', '--target', 'es2022', '--esModuleInterop',
+      '--skipLibCheck', '--resolveJsonModule', '--moduleResolution', 'node', '--jsx', 'react-jsx'
+    ], { cwd: ROOT, stdio: 'inherit', env: { ...process.env, DATABASE_PATH: dbPath, UPLOAD_DIR: uploadDir } });
+    fs.symlinkSync(path.join(ROOT, 'node_modules'), path.join(seedTmp, 'node_modules'), 'junction');
+    process.env.DATABASE_PATH = dbPath;
+    process.env.UPLOAD_DIR = uploadDir;
+    const reqFromStage = createRequire(path.join(seedTmp, 'package.json'));
+    const findJs = (name) => {
+      const entries = fs.readdirSync(seedTmp, { recursive: true });
+      const hit = entries.find((e) => String(e).endsWith(name));
+      if (!hit) throw new Error('Compiled staging file not found: ' + name);
+      return path.join(seedTmp, String(hit));
+    };
+    const q = reqFromStage(findJs('queries.js'));
+    const bundled = {
+      packages: q.getEnabledPackages().map((x) => String(x.slug)),
+      destinations: q.getEnabledDestinations().map((x) => String(x.slug)),
+      blog: q.getEnabledBlogPosts().map((x) => String(x.slug))
+    };
+    fs.writeFileSync(path.join(STAGE, 'lib', 'pages-bundled-slugs.json'), JSON.stringify(bundled, null, 2) + '\n');
+    console.log(`Bundled slugs recorded (packages=${bundled.packages.length}, destinations=${bundled.destinations.length}, blog=${bundled.blog.length}).`);
+  } finally {
+    fs.rmSync(seedTmp, { recursive: true, force: true });
+  }
+}
 
 const nextBin = path.join(ROOT, 'node_modules', 'next', 'dist', 'bin', 'next');
 execFileSync(process.execPath, [nextBin, 'build'], {

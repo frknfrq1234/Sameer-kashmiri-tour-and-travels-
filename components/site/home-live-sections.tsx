@@ -2,12 +2,52 @@
 
 import Link from 'next/link';
 import { Award, MapPin, ShieldCheck, BadgeCheck, Snowflake, Heart, Sparkles, Compass } from 'lucide-react';
-import type { TourPackage, Destination } from '@/lib/queries';
+import type { TourPackage, Destination, Testimonial, Faq } from '@/lib/queries';
 import { imgSrc } from '@/lib/site-utils';
 import { DestinationCard, PackageCard } from '@/components/site/cards';
 import { SectionHeading } from '@/components/site/section';
+import { TestimonialsSection } from '@/components/site/testimonials';
+import { FaqAccordion } from '@/components/site/faq-accordion';
 import { useSiteSettings } from '@/components/site/settings-provider';
-import { useLivePackagesList, useLiveDestinationsList } from '@/components/site/use-pages-live';
+import { useLivePackagesList, useLiveDestinationsList, useLiveTestimonialsList, useLiveFaqsList } from '@/components/site/use-pages-live';
+
+export function HomeLiveTestimonials({ initialTestimonials }: { initialTestimonials: Testimonial[] }) {
+  const testimonials = useLiveTestimonialsList(initialTestimonials);
+  if (!testimonials.length) return null;
+  return (
+    <section className="bg-white py-20 sm:py-24">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <SectionHeading
+          kicker="Words From Our Guests"
+          title="Memories Made in Paradise"
+          description="Stories from families, couples and travellers who explored Kashmir with our local team."
+          action={{ href: '/about', label: 'Our Commitment to You' }}
+        />
+        <TestimonialsSection testimonials={testimonials} />
+      </div>
+    </section>
+  );
+}
+
+export function HomeLiveFaqs({ initialFaqs }: { initialFaqs: Faq[] }) {
+  const faqs = useLiveFaqsList(initialFaqs);
+  if (!faqs.length) return null;
+  return (
+    <section className="lattice-bg bg-ivory py-20 sm:py-24">
+      <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+        <SectionHeading
+          kicker="Frequently Asked Questions"
+          title="Good to Know Before You Pack"
+          description="Clear, honest answers about seasons, Gondola tickets, local taxis, food and how our bookings work."
+        />
+        <FaqAccordion faqs={faqs} limit={8} />
+        <div className="mt-8 text-center">
+          <Link href="/contact" className="text-sm font-bold text-brand hover:text-gold hover:underline">Still have a question? Talk to our Kashmir team →</Link>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 export function HomeLiveDestinations({ initialDests }: { initialDests: Destination[] }) {
   const liveDests = useLiveDestinationsList(initialDests);

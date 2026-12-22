@@ -39,12 +39,29 @@ function makeNewItem(col: string): any {
       images: [], description: '', address: '', featured: false, enabled: true
     };
   }
-  // vehicles
+  if (col === 'vehicles') {
+    return {
+      id, name: '', category: 'Sedan', description: '', image: '',
+      seats: 4, luggage: 2, pricePerDay: 2800, airportPickupPrice: 1200,
+      features: ['Air-conditioned', 'Experienced local driver'], enabled: true, sortOrder: order
+    };
+  }
+  if (col === 'testimonials') {
+    return { id, name: '', location: '', rating: 5, review: '', trip: '', image: '', enabled: true, featured: false, sortOrder: order };
+  }
+  if (col === 'faqs') {
+    return { id, question: '', answer: '', category: 'General', enabled: true, sortOrder: order };
+  }
+  const today = new Date().toISOString().slice(0, 10);
   return {
-    id, name: '', category: 'Sedan', description: '', image: '',
-    seats: 4, luggage: 2, pricePerDay: 2800, airportPickupPrice: 1200,
-    features: ['Air-conditioned', 'Experienced local driver'], enabled: true, sortOrder: order
+    id, title: '', slug: '', category: 'Itineraries & Planning', excerpt: '', coverImage: '/images/hero/dal-sunset.webp',
+    readMinutes: 5, publishedDate: today, author: 'Sameer Kashmiri Tour & Travels', intro: '',
+    sections: [{ heading: '', paragraphs: [''], image: '', imageAlt: '' }], tips: [], faqs: [], tags: [], featured: false, enabled: true
   };
+}
+
+function itemDisplayTitle(item: any): string {
+  return (item && (item.name || item.title || item.question)) || 'Item';
 }
 
 function fieldHtml(label: string, name: string, value: unknown, opts: { type?: string; ph?: string; help?: string; step?: string; required?: boolean } = {}): string {
@@ -156,9 +173,19 @@ function openEditor(col: string, index: number) {
     item.images = Array.isArray(item.images) && item.images.length ? item.images : (item.image ? [item.image] : []);
     item.roomCategories = Array.isArray(item.roomCategories) ? item.roomCategories : [];
     imgs.images = item.images.slice();
+  } else if (col === 'blogPosts') {
+    item.sections = Array.isArray(item.sections) ? item.sections.map((s: any) => ({
+      heading: String(s?.heading || ''),
+      paragraphs: Array.isArray(s?.paragraphs) ? s.paragraphs : [],
+      image: String(s?.image || ''),
+      imageAlt: String(s?.imageAlt || '')
+    })) : [];
+    item.tips = Array.isArray(item.tips) ? item.tips : [];
+    item.faqs = Array.isArray(item.faqs) ? item.faqs : [];
+    item.tags = Array.isArray(item.tags) ? item.tags : [];
   }
   state.editing = { col, index, item, isNew, imgs };
-  const titles: Record<string, string> = { packages: 'Package', destinations: 'Destination', hotels: 'Hotel', vehicles: 'Vehicle' };
+  const titles: Record<string, string> = { packages: 'Package', destinations: 'Destination', hotels: 'Hotel', vehicles: 'Vehicle', testimonials: 'Testimonial', faqs: 'FAQ', blogPosts: 'Blog Article' };
   const body = editorBodyHtml(col, item, imgs);
   openModal(
     `${isNew ? 'Add New' : 'Edit'} ${titles[col] || 'Item'}`,
@@ -300,6 +327,89 @@ function editorBodyHtml(col: string, item: any, imgs: Record<string, string[]>):
     `;
   }
 
+  if (col === 'testimonials') {
+    return `
+      ${toggleHtml('Show this testimonial on the website', 'enabled', item.enabled !== false, 'Turn off to hide it from the homepage without deleting it.')}
+      ${toggleHtml('Highlight this testimonial', 'featured', !!item.featured)}
+      <div class="box">
+        <h4>Guest Review Details</h4>
+        <div class="grid-2">
+          ${fieldHtml('Guest Name', 'name', item.name, { required: true, ph: 'e.g. Rahul & Ananya Sharma' })}
+          ${fieldHtml('City / Location', 'location', item.location, { ph: 'e.g. Mumbai' })}
+        </div>
+        <div class="grid-2">
+          ${fieldHtml('Trip Taken (optional)', 'trip', item.trip, { ph: 'e.g. Honeymoon Package' })}
+          ${fieldHtml('Rating (1 to 5 stars)', 'rating', item.rating || 5, { type: 'number', step: '1', help: 'Number from 1 to 5.' })}
+        </div>
+        ${fieldHtml('Review / Experience Text', 'review', item.review, { type: 'textarea', required: true, ph: 'Write what the guest shared about their Kashmir trip…' })}
+        ${fieldHtml('Display Order (smaller number shows first)', 'sortOrder', item.sortOrder, { type: 'number' })}
+      </div>
+      ${singleImageHtml('Guest Photo (optional — leave blank for initial letter)', 'image', item.image || '', 'test-img', 'A small circular photo shows beside their name.')}
+    `;
+  }
+
+  if (col === 'faqs') {
+    return `
+      ${toggleHtml('Show this question on the website', 'enabled', item.enabled !== false, 'Hidden questions disappear from the homepage FAQ list.')}
+      <div class="box">
+        <h4>Question &amp; Answer</h4>
+        ${fieldHtml('Question', 'question', item.question, { type: 'textarea', required: true, ph: 'e.g. What is the best time to visit Kashmir?' })}
+        ${fieldHtml('Answer', 'answer', item.answer, { type: 'textarea', required: true, ph: 'Write a clear, honest answer…' })}
+        <div class="grid-2">
+          ${fieldHtml('Category / Group Label', 'category', item.category || 'General', { ph: 'General, Packages, Weather, Gondola…' })}
+          ${fieldHtml('Display Order (smaller shows first)', 'sortOrder', item.sortOrder, { type: 'number' })}
+        </div>
+        <small class="help">The homepage shows up to 8 visible questions in this order.</small>
+      </div>
+    `;
+  }
+
+  if (col === 'blogPosts') {
+    const cats = Array.from(new Set((state.content.blogPosts || []).map((x: any) => String(x.category || '')).concat(['Itineraries & Planning', 'Season & Weather', 'Food & Culture', 'Travel Stories', 'Offbeat Kashmir']).filter(Boolean)));
+    return `
+      ${toggleHtml('Publish this article on the website', 'enabled', item.enabled !== false, 'Turn off to hide from the blog page and article links without deleting your writing.')}
+      ${toggleHtml('Featured article', 'featured', !!item.featured)}
+      <div class="box">
+        <h4>Article Title &amp; Summary</h4>
+        ${fieldHtml('Article Title', 'title', item.title, { required: true, ph: 'e.g. Best Time to Visit Gulmarg for Snow' })}
+        <div class="grid-2">
+          ${fieldHtml('URL Slug (link name)', 'slug', item.slug, { ph: 'Auto-made from title if left blank', help: 'Lowercase letters, numbers and hyphens.' })}
+          <div class="field">
+            <label>Category</label>
+            <input list="blog-cat-list" name="category" value="${esc(item.category)}"/>
+            <datalist id="blog-cat-list">${cats.map((c) => `<option value="${esc(c)}"></option>`).join('')}</datalist>
+          </div>
+        </div>
+        ${fieldHtml('Short Summary (shown on blog cards & Google)', 'excerpt', item.excerpt, { type: 'textarea', ph: '2–3 short sentences summarising what the reader will learn…' })}
+        ${fieldHtml('Opening Introduction (shown larger at top of article)', 'intro', item.intro, { type: 'textarea', ph: 'A warm opening paragraph introducing the topic…' })}
+        <div class="grid-3">
+          ${fieldHtml('Publish Date', 'publishedDate', item.publishedDate, { type: 'date' })}
+          ${fieldHtml('Reading Time (minutes)', 'readMinutes', item.readMinutes || 5, { type: 'number' })}
+          ${fieldHtml('Author Name', 'author', item.author, { ph: 'Sameer Kashmiri Tour & Travels' })}
+        </div>
+      </div>
+      ${singleImageHtml('Cover Photo', 'coverImage', item.coverImage || '', 'blog-cover', 'Shown at the top of the article and on blog cards. Landscape photos work best.', '/images/hero/dal-sunset.webp or https://...')}
+      <div class="box">
+        <div class="box-head">
+          <div><h4>Article Sections (Heading + Paragraphs)</h4><p>Add as many sections as you like. Separate paragraphs with an empty line.</p></div>
+          <button type="button" class="btn btn-outline btn-sm" data-action="add-blog-section">+ Add Section</button>
+        </div>
+        <div id="blog-sections-box">${blogSectionsRowsHtml(item.sections)}</div>
+      </div>
+      <div class="box">
+        ${fieldHtml('Insider Tips (one tip per line, optional)', 'tips', linesText(item.tips), { type: 'textarea', ph: 'Carry warm layers even in summer for high passes\nBook Gondola tickets online in advance' })}
+        ${fieldHtml('Search Tags (comma separated, e.g. gulmarg, snow, winter)', 'tags', (item.tags || []).join(', '))}
+      </div>
+      <div class="box">
+        <div class="box-head">
+          <div><h4>Quick Questions in This Article (optional)</h4><p>Small question-and-answer boxes at the bottom of this specific article.</p></div>
+          <button type="button" class="btn btn-outline btn-sm" data-action="add-blog-faq">+ Add FAQ</button>
+        </div>
+        <div id="blog-faqs-box">${blogFaqsRowsHtml(item.faqs)}</div>
+      </div>
+    `;
+  }
+
   // Vehicles
   return `
     ${toggleHtml('Show this vehicle on the website', 'enabled', item.enabled !== false)}
@@ -374,6 +484,61 @@ function readItineraryFromDom(): any[] {
   })).filter((r) => r.title || r.description);
 }
 
+function blogSectionsRowsHtml(rows: any[]): string {
+  const list = Array.isArray(rows) ? rows : [];
+  if (!list.length) return '<p class="muted-sm" style="padding:6px 0 12px">No sections added yet — click "+ Add Section" above to write the body of your article.</p>';
+  return list.map((r: any, i: number) => {
+    const paras = r.paragraphsText !== undefined ? String(r.paragraphsText) : (Array.isArray(r.paragraphs) ? r.paragraphs.join('\n\n') : String(r.paragraphs || ''));
+    return `<div class="it-day-card" data-blog-sec="1">
+      <div class="it-day-head">
+        <span class="it-day-num">Section ${i + 1}</span>
+        <div class="btn-row">
+          ${i > 0 ? `<button type="button" class="btn-mini" data-action="move-blog-section" data-index="${i}" data-dir="-1">↑ Move Up</button>` : ''}
+          <button type="button" class="btn-mini danger" data-action="remove-blog-section" data-index="${i}">Remove</button>
+        </div>
+      </div>
+      <div class="field"><label>Section Heading</label><input type="text" name="sec_heading" value="${esc(r.heading)}" placeholder="e.g. Day 1: Arriving in Srinagar &amp; First Glimpse of Dal Lake"/></div>
+      <div class="field"><label>Paragraphs (leave an empty line between paragraphs)</label><textarea name="sec_paragraphs" rows="5" placeholder="Write the first paragraph here…&#10;&#10;Write the next paragraph here…">${esc(paras)}</textarea></div>
+      <div class="blog-sec-photo">${singleImageHtml('Section Photo (optional)', `sec_img_${i}`, r.image || '', `blogsec-${i}`, '', '/images/... or https://...')}</div>
+    </div>`;
+  }).join('');
+}
+
+function blogFaqsRowsHtml(rows: any[]): string {
+  const list = Array.isArray(rows) ? rows : [];
+  if (!list.length) return '<p class="muted-sm" style="padding:4px 0">Optional — no extra Q&amp;A added yet.</p>';
+  return list.map((f: any, i: number) => `
+    <div class="it-day-card" data-blog-faq="1">
+      <div class="it-day-head">
+        <span class="it-day-num">Question ${i + 1}</span>
+        <button type="button" class="btn-mini danger" data-action="remove-blog-faq" data-index="${i}">Remove</button>
+      </div>
+      <input type="text" name="bf_q" value="${esc(f.q)}" placeholder="Question"/>
+      <textarea name="bf_a" rows="2" placeholder="Short answer">${esc(f.a)}</textarea>
+    </div>`).join('');
+}
+
+function readBlogSectionsRawFromDom(): any[] {
+  const rows = Array.prototype.slice.call(document.querySelectorAll('[data-blog-sec]')) as HTMLElement[];
+  return rows.map((row) => ({
+    heading: String((row.querySelector('[name="sec_heading"]') as HTMLInputElement)?.value || ''),
+    paragraphsText: String((row.querySelector('[name="sec_paragraphs"]') as HTMLTextAreaElement)?.value || ''),
+    image: String((row.querySelector('input[name^="sec_img_"]') as HTMLInputElement)?.value || '')
+  }));
+}
+
+function readBlogFaqsRawFromDom(): any[] {
+  const rows = Array.prototype.slice.call(document.querySelectorAll('[data-blog-faq]')) as HTMLElement[];
+  return rows.map((row) => ({
+    q: String((row.querySelector('[name="bf_q"]') as HTMLInputElement)?.value || ''),
+    a: String((row.querySelector('[name="bf_a"]') as HTMLTextAreaElement)?.value || '')
+  }));
+}
+
+function paragraphsFromText(text: string): string[] {
+  return String(text || '').split(/\r?\n\s*\r?\n/).map((s) => s.replace(/\s*\r?\n\s*/g, ' ').trim()).filter(Boolean);
+}
+
 function readRoomsFromDom(): any[] {
   const rows = Array.prototype.slice.call(document.querySelectorAll('[data-room-row]')) as HTMLElement[];
   return rows.map((row) => ({
@@ -402,7 +567,7 @@ async function readEditorForm(form: HTMLFormElement): Promise<void> {
   };
   const checked = (k: string) => fd.get(k) === 'on';
 
-  if (!str('name') && col !== 'hotels') {
+  if (!str('name') && col !== 'hotels' && col !== 'faqs' && col !== 'blogPosts') {
     pushToast('Please enter a name before saving.', 'err');
     return;
   }
@@ -502,24 +667,77 @@ async function readEditorForm(form: HTMLFormElement): Promise<void> {
       enabled: checked('enabled'),
       sortOrder: num('sortOrder', index + 1)
     };
+  } else if (col === 'testimonials') {
+    if (!str('review')) { pushToast('Please enter the guest review text.', 'err'); return; }
+    updated = {
+      ...updated,
+      name: str('name'),
+      location: str('location'),
+      trip: str('trip'),
+      review: str('review'),
+      image: str('image'),
+      rating: Math.max(1, Math.min(5, Math.round(num('rating', 5)))),
+      featured: checked('featured'),
+      enabled: checked('enabled'),
+      sortOrder: num('sortOrder', index + 1)
+    };
+  } else if (col === 'faqs') {
+    if (!str('question') || !str('answer')) { pushToast('Please enter both a question and an answer.', 'err'); return; }
+    updated = {
+      id: item.id,
+      question: str('question'),
+      answer: str('answer'),
+      category: str('category') || 'General',
+      enabled: checked('enabled'),
+      sortOrder: num('sortOrder', index + 1)
+    };
+  } else if (col === 'blogPosts') {
+    const title = str('title');
+    if (!title) { pushToast('Please enter an article title.', 'err'); return; }
+    const slug = slugify(str('slug') || title) || ('story-' + nextId(state.content.blogPosts));
+    const sections = readBlogSectionsRawFromDom()
+      .map((r) => ({ heading: r.heading.trim(), paragraphs: paragraphsFromText(r.paragraphsText), image: r.image.trim(), imageAlt: r.heading.trim() }))
+      .filter((s) => s.heading || s.paragraphs.length);
+    updated = {
+      ...updated,
+      title,
+      slug,
+      category: str('category') || 'Travel Stories',
+      excerpt: str('excerpt'),
+      coverImage: str('coverImage') || item.coverImage || '/images/hero/dal-sunset.webp',
+      readMinutes: Math.max(1, Math.min(120, Math.round(num('readMinutes', 5)))),
+      publishedDate: str('publishedDate') || new Date().toISOString().slice(0, 10),
+      author: str('author') || 'Sameer Kashmiri Tour & Travels',
+      intro: str('intro'),
+      sections,
+      tips: splitLines(str('tips')),
+      faqs: readBlogFaqsRawFromDom().map((f) => ({ q: f.q.trim(), a: f.a.trim() })).filter((f) => f.q || f.a),
+      tags: str('tags').split(',').map((t) => t.trim()).filter(Boolean),
+      featured: checked('featured'),
+      enabled: checked('enabled')
+    };
   }
 
-  const arr = state.content[col];
-  if (isNew) {
-    // Ensure unique numeric id and non-clashing slug for new items
-    let candidateSlug = updated.slug;
+  const arr = state.content[col] || (state.content[col] = []);
+  if (typeof updated.slug === 'string' && updated.slug) {
+    const baseSlug = updated.slug;
+    let candidateSlug = baseSlug;
     let n = 2;
-    while (arr.some((x: any, i: number) => i !== index && x.slug === candidateSlug)) {
-      candidateSlug = `${updated.slug}-${n++}`;
+    while (arr.some((x: any, i: number) => i !== index && x && x.slug === candidateSlug)) {
+      candidateSlug = `${baseSlug}-${n++}`;
     }
-    updated.id = nextId(arr);
     updated.slug = candidateSlug;
+  }
+  if (isNew) {
+    updated.id = nextId(arr);
     arr.unshift(updated);
   } else {
+    updated.id = Number(updated.id ?? item.id) || nextId(arr);
     arr[index] = updated;
   }
 
-  const ok = await persistContent(isNew ? `${updated.name} added! Live website updates in ~15 seconds.` : `${updated.name} updated! Live website updates in ~15 seconds.`);
+  const titleLabel = itemDisplayTitle(updated);
+  const ok = await persistContent(isNew ? `${titleLabel} added! Live website updates in ~15 seconds.` : `${titleLabel} updated! Live website updates in ~15 seconds.`);
   if (ok) {
     state.editing = null;
     closeModal();

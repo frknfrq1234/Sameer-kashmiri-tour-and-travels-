@@ -95,11 +95,32 @@ create table if not exists public.skt_enquiries (
   children integer not null default 0 check (children between 0 and 50),
   hotel_category text not null default '',
   message text not null default '',
-  status text not null default 'new' check (status in ('new', 'contacted', 'booked', 'closed')),
+  status text not null default 'new' constraint skt_enquiries_status_check check (status in ('new', 'contacted', 'confirmed', 'completed', 'cancelled')),
   notes text not null default ''
 );
 
 alter table public.skt_enquiries enable row level security;
+
+-- Idempotent upgrade from earlier 4 statuses (booked -> confirmed, closed -> completed) without losing rows:
+do $$
+declare r record;
+begin
+  for r in
+    select conname from pg_constraint
+    where conrelid = 'public.skt_enquiries'::regclass
+      and contype = 'c'
+      and (conname = 'skt_enquiries_status_check' or pg_get_constraintdef(oid) ilike '%booked%')
+  loop
+    execute format('alter table public.skt_enquiries drop constraint %I', r.conname);
+  end loop;
+end $$;
+
+update public.skt_enquiries set status = 'confirmed' where status = 'booked';
+update public.skt_enquiries set status = 'completed' where status = 'closed';
+
+alter table public.skt_enquiries drop constraint if exists skt_enquiries_status_check;
+alter table public.skt_enquiries add constraint skt_enquiries_status_check
+  check (status in ('new', 'contacted', 'confirmed', 'completed', 'cancelled'));
 
 -- 6. Explicit table grants (revoke Supabase's default wide grants on new public tables first!)
 revoke all on public.skt_admins from anon, authenticated;
