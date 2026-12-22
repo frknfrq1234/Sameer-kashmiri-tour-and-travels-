@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Plane, Compass, Mountain, ShieldCheck, Clock, Users, Route, ArrowRight } from 'lucide-react';
 import { getPublicSettings, getEnabledVehicles } from '@/lib/queries';
 import { PageHero, SectionHeading } from '@/components/site/section';
+import { LiveSettingField } from '@/components/site/live-text';
 import { formatINR } from '@/lib/site-utils';
 import { TransportExplorer } from './transport-explorer';
 
@@ -33,7 +34,7 @@ export default function TransportationPage() {
       <PageHero
         kicker="Journey in Comfort & Safety"
         title="Private Cabs, Mountain-Ready SUVs & Group Coaches"
-        subtitle={s.transportIntro || 'Explore Kashmir’s mountains comfortably with clean, well-maintained vehicles and courteous local drivers.'}
+        subtitle={<LiveSettingField field="transportIntro" fallback={s.transportIntro || 'Explore Kashmir’s mountains comfortably with clean, well-maintained vehicles and courteous local drivers.'} />}
         image="/images/banners/transport-banner.webp"
         breadcrumbs={[{ label: 'Transportation' }]}
       />

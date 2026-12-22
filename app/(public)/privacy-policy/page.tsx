@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { getPublicSettings } from '@/lib/queries';
 import { PageHero } from '@/components/site/section';
-import { MarkdownLite } from '@/components/markdown-lite';
+import { LivePolicyHeroSubtitle, LivePolicyMetaLine, LivePolicyMarkdown } from '@/components/site/live-text';
 import { ShieldCheck } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
@@ -23,7 +23,7 @@ export default function PrivacyPolicyPage() {
       <PageHero
         kicker="Your Privacy Matters"
         title="Privacy Policy"
-        subtitle={`How ${s.siteName} collects, uses and safeguards your information.`}
+        subtitle={<LivePolicyHeroSubtitle />}
         image="/images/hero/dal-night-blue.webp"
         breadcrumbs={[{ label: 'Privacy Policy' }]}
       />
@@ -32,9 +32,9 @@ export default function PrivacyPolicyPage() {
           <div className="rounded-3xl border border-emerald-900/10 bg-white p-7 shadow-card sm:p-12">
             <div className="mb-8 flex items-center gap-3 rounded-2xl bg-emerald-50/80 p-4 text-xs font-semibold text-brand">
               <ShieldCheck className="h-6 w-6 shrink-0 text-gold" />
-              <span>Published by {s.siteName} · {s.tagline}</span>
+              <span><LivePolicyMetaLine kind="privacy" /></span>
             </div>
-            <MarkdownLite text={s.privacyPolicy} />
+            <LivePolicyMarkdown kind="privacy" initialText={s.privacyPolicy} />
           </div>
         </div>
       </section>

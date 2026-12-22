@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Building2, Waves, Flame, CheckCircle2 } from 'lucide-react';
 import { getPublicSettings, getEnabledHotels } from '@/lib/queries';
 import { PageHero, SectionHeading } from '@/components/site/section';
+import { LiveSettingField } from '@/components/site/live-text';
 import { HotelsExplorer } from './hotels-explorer';
 
 export const dynamic = 'force-dynamic';
@@ -31,7 +32,7 @@ export default function HotelsPage() {
       <PageHero
         kicker="Handpicked Stays & Houseboats"
         title="Sleep Amid Himalayan Beauty and Warm Kashmiri Hospitality"
-        subtitle={s.hotelsIntro || 'From carved houseboats on Dal Lake to snow-view resorts in Gulmarg and pine cottages in Pahalgam.'}
+        subtitle={<LiveSettingField field="hotelsIntro" fallback={s.hotelsIntro || 'From carved houseboats on Dal Lake to snow-view resorts in Gulmarg and pine cottages in Pahalgam.'} />}
         image="/images/hotels/houseboat-dal.webp"
         breadcrumbs={[{ label: 'Hotels' }]}
       />

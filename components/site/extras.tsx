@@ -95,7 +95,8 @@ export function AutoRefreshOnFocus() {
 export function IntroLoader() {
   const [visible, setVisible] = useState(false);
   const [fading, setFading] = useState(false);
-  const siteName = 'SAMEER KASHMIRI TOUR & TRAVELS';
+  const { settings } = useSiteSettings();
+  const siteName = settings.siteName || 'SAMEER KASHMIRI TOUR & TRAVELS';
 
   useEffect(() => {
     try {
@@ -122,7 +123,7 @@ export function IntroLoader() {
         <BrandMark className="h-20 w-20" />
       </div>
       <div className="mt-6 font-serif text-2xl font-semibold tracking-wide text-gold sm:text-3xl">{siteName}</div>
-      <div className="mt-2 text-xs uppercase tracking-[0.35em] text-white/75">Discover Kashmir – Paradise on Earth.</div>
+      <div className="mt-2 text-xs uppercase tracking-[0.35em] text-white/75">{settings.tagline || 'Discover Kashmir – Paradise on Earth.'}</div>
       <div className="mt-8 h-[2px] w-40 overflow-hidden rounded-full bg-white/10">
         <div className="h-full w-full origin-left animate-shimmer bg-gradient-to-r from-transparent via-gold to-transparent bg-[length:200%_100%]" />
       </div>

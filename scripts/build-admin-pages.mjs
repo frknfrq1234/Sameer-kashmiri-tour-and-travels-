@@ -11,6 +11,7 @@
  *   node scripts/build-admin-pages.mjs [PAGES_OUT_DIR] [BASE_PATH]
  */
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 import path from 'node:path';
 import os from 'node:os';
 import { execFileSync } from 'node:child_process';
@@ -64,6 +65,7 @@ try {
   const adminDir = path.join(pagesOut, 'admin');
   fs.mkdirSync(adminDir, { recursive: true });
   fs.writeFileSync(path.join(adminDir, 'app.js'), appJs, 'utf8');
+  const appJsHash = crypto.createHash('sha256').update(appJs).digest('hex').slice(0, 12);
 
   const html = `<!DOCTYPE html>
 <html lang="en">
@@ -88,7 +90,7 @@ try {
     window.__SKT_CONFIG__ = ${safeJson(publicCfg)};
     window.__SKT_SEED__ = ${safeJson(seed)};
   </script>
-  <script src="${BASE_PATH}/admin/app.js" defer></script>
+  <script src="${BASE_PATH}/admin/app.js?v=${appJsHash}" defer></script>
 </body>
 </html>`;
   fs.writeFileSync(path.join(adminDir, 'index.html'), html, 'utf8');

@@ -54,9 +54,9 @@ export function PageHero({
   image,
   breadcrumbs = []
 }: {
-  kicker: string;
+  kicker: React.ReactNode;
   title: string;
-  subtitle?: string;
+  subtitle?: React.ReactNode;
   image: string;
   breadcrumbs?: { label: string; href?: string }[];
 }) {

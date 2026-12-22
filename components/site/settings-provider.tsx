@@ -2,9 +2,9 @@
 
 import { IS_STATIC_SITE } from '@/lib/site-utils';
 
-import { imgSrc } from '@/lib/site-utils';
+import { imgSrc, replaceBrandInText } from '@/lib/site-utils';
 
-import React, { createContext, useContext, useEffect, useState, useMemo } from 'react';
+import React, { createContext, useContext, useEffect, useState, useMemo, useRef } from 'react';
 import type { SiteSettings } from '@/lib/site-utils';
 import { buildWhatsAppUrl } from '@/lib/site-utils';
 import { usePublicLiveData } from './use-pages-live';
@@ -22,7 +22,16 @@ const SiteSettingsContext = createContext<SiteSettingsContextValue>({
 export function SiteSettingsProvider({ initialSettings, children }: { initialSettings: SiteSettings; children: React.ReactNode }) {
   const [stateSettings, setSettings] = useState<SiteSettings>(initialSettings);
   const liveData = usePublicLiveData();
-  const settings: SiteSettings = liveData?.settings ? { ...stateSettings, ...liveData.settings } : stateSettings;
+  const settings: SiteSettings = useMemo(() => {
+    if (!liveData || !liveData.settings) return stateSettings;
+    const merged: SiteSettings = { ...stateSettings };
+    (Object.keys(liveData.settings) as (keyof SiteSettings)[]).forEach((k) => {
+      const v = liveData.settings![k];
+      if (v !== undefined && v !== null) (merged as unknown as Record<string, unknown>)[k] = v;
+    });
+    merged.siteName = String(merged.siteName || '').trim() || stateSettings.siteName;
+    return merged;
+  }, [liveData, stateSettings]);
 
   useEffect(() => {
     setSettings(initialSettings);
@@ -66,13 +75,34 @@ export function SiteSettingsProvider({ initialSettings, children }: { initialSet
     };
   }, []);
 
+  // On static GitHub Pages, keep browser-tab title and favicon in sync when business name or favicon changes in admin.
+  const baseTitleRef = useRef<string>('');
+  useEffect(() => {
+    if (!IS_STATIC_SITE || typeof document === 'undefined') return;
+    const name = String(settings.siteName || '').trim();
+    if (name) {
+      if (!baseTitleRef.current) baseTitleRef.current = document.title || '';
+      const initialName = initialSettings.siteName || 'SAMEER KASHMIRI TOUR & TRAVELS';
+      const base = baseTitleRef.current;
+      let nextTitle = base.split(initialName).join(name);
+      if (initialName !== 'Sameer Kashmiri Tour & Travels') {
+        nextTitle = nextTitle.split('Sameer Kashmiri Tour & Travels').join(name);
+      }
+      if (nextTitle !== document.title) document.title = nextTitle;
+    }
+    const fav = String(settings.faviconUrl || '').trim();
+    if (fav) {
+      document.querySelectorAll('link[rel~="icon"]').forEach((el) => el.setAttribute('href', imgSrc(fav)));
+    }
+  }, [settings.siteName, settings.faviconUrl, initialSettings.siteName]);
+
   const value = useMemo<SiteSettingsContextValue>(() => ({
     settings,
     whatsappUrl: (customMessage?: string) => buildWhatsAppUrl({
       whatsapp_enabled: settings.whatsappEnabled,
       whatsapp_country_code: settings.whatsappCountryCode,
       whatsapp_number: settings.whatsappNumber,
-      whatsapp_default_message: settings.whatsappDefaultMessage
+      whatsapp_default_message: replaceBrandInText(settings.whatsappDefaultMessage, settings.siteName)
     }, customMessage)
   }), [settings]);
 

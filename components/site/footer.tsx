@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { MapPin, Phone, Mail, Clock, ArrowUpRight } from 'lucide-react';
 import { useSiteSettings, BrandMark } from './settings-provider';
 import { WhatsappIcon, InstagramIcon, FacebookIcon, YoutubeIcon, LinkedinIcon, TwitterXIcon } from '@/components/social-icons';
-import { buildPhoneTelHref } from '@/lib/site-utils';
+import { buildPhoneTelHref, replaceBrandInText } from '@/lib/site-utils';
 
 export function SiteFooter() {
   const { settings, whatsappUrl } = useSiteSettings();
@@ -30,7 +30,7 @@ export function SiteFooter() {
                 <div className="text-[11px] font-semibold uppercase tracking-widest text-gold">{settings.tagline}</div>
               </div>
             </div>
-            <p className="text-sm leading-relaxed text-white/70">{settings.footerAbout || settings.introText.slice(0, 180)}</p>
+            <p className="text-sm leading-relaxed text-white/70">{replaceBrandInText(settings.footerAbout || (settings.introText || '').slice(0, 180), settings.siteName)}</p>
             {socials.length > 0 && (
               <div className="flex items-center gap-2.5 pt-1">
                 {socials.map((s) => (

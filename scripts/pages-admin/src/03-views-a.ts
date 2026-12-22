@@ -248,6 +248,7 @@ function overviewHtml(): string {
           <button type="button" class="quick-btn" data-action="add-item" data-col="packages">＋ Add New Package</button>
           <button type="button" class="quick-btn" data-action="add-item" data-col="blogPosts">✍ Write Blog Post</button>
           <button type="button" class="quick-btn" data-action="add-item" data-col="faqs">❓ Add FAQ</button>
+          <button type="button" class="quick-btn" data-action="goto-settings" data-sub="brand">🏢 Change Business Name</button>
           <button type="button" class="quick-btn" data-action="goto-settings" data-sub="contact">📱 Update Phone / WhatsApp</button>
           <button type="button" class="quick-btn" data-action="goto-settings" data-sub="hero">🖼 Change Homepage Banner</button>
           <button type="button" class="quick-btn" data-action="nav" data-tab="enquiries">📬 Check Guest Enquiries</button>
@@ -492,18 +493,36 @@ function collectionCardsHtml(col: string): string {
 
 /* ----------------------------- Settings & Security ----------------------------- */
 
+function settingsStatusText(): string {
+  if (state.saving) return 'Saving to your database…';
+  if (state.settingsDirty) return 'You have unsaved changes — press Save Settings Live';
+  if (state.settingsLastSavedAt) return `Saved! (${state.settingsLastSavedAt}) Live site updates in ~15s`;
+  return 'Press Save Settings Live to publish your changes';
+}
+
+function settingsSaveButtonsHtml(extraClass: string): string {
+  return `<div class="${extraClass}" data-settings-bar="1">
+    <span data-settings-dirty-badge="1">${esc(settingsStatusText())}</span>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <button type="submit" class="btn btn-gold btn-lg" ${state.saving ? 'disabled' : ''}>${state.saving ? 'Saving…' : 'Save Settings Live'}</button>
+    </div>
+  </div>`;
+}
+
 function settingsViewHtml(): string {
   const sub = SETTINGS_SUBS.find((s) => s.id === state.settingsSub) || SETTINGS_SUBS[0];
+  const errBanner = state.settingsSaveError
+    ? `<div class="error-banner" style="margin-bottom:14px">${esc(state.settingsSaveError)}</div>`
+    : '';
   return `
     <div class="settings-tabs">
-      ${SETTINGS_SUBS.map((s) => `<button type="button" class="s-tab ${s.id === sub.id ? 'active' : ''}" data-action="settings-sub" data-sub="${s.id}">${esc(s.label)}</button>`).join('')}
+      ${SETTINGS_SUBS.map((s) => `<button type="button" class="s-tab ${s.id === sub.id ? 'active' : ''}" data-action="settings-sub" data-sub="${esc(s.id)}">${esc(s.label)}</button>`).join('')}
     </div>
     <form data-form="settings" data-sub="${esc(sub.id)}">
+      ${settingsSaveButtonsHtml('save-bar-sticky save-bar-top')}
+      ${errBanner}
       ${settingsFormHtml(sub.id)}
-      <div class="save-bar-sticky">
-        <span>Changes only appear on your website after you press Save.</span>
-        <button type="submit" class="btn btn-gold btn-lg" ${state.saving ? 'disabled' : ''}>${state.saving ? 'Saving…' : 'Save Settings Live'}</button>
-      </div>
+      ${settingsSaveButtonsHtml('save-bar-sticky')}
     </form>
   `;
 }
