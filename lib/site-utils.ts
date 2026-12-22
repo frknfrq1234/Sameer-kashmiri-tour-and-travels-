@@ -163,6 +163,27 @@ export interface SiteSettings {
 
 export const IS_STATIC_SITE = process.env.NEXT_PUBLIC_STATIC_SITE === 'true';
 
+import BUNDLED_SLUGS from './pages-bundled-slugs.json';
+
+/** Link target for packages/destinations on static GitHub Pages:
+ * slugs pre-rendered at build time keep their clean SEO URL; packages added later
+ * via the Supabase dashboard use the universal /package/view/?slug=... page. */
+export function packageDetailHref(slug: string): string {
+  const s = String(slug || '').trim();
+  if (IS_STATIC_SITE && s && !(BUNDLED_SLUGS.packages as string[]).includes(s)) {
+    return `/package/view/?slug=${encodeURIComponent(s)}`;
+  }
+  return `/package/${encodeURIComponent(s)}`;
+}
+
+export function destinationDetailHref(slug: string): string {
+  const s = String(slug || '').trim();
+  if (IS_STATIC_SITE && s && !(BUNDLED_SLUGS.destinations as string[]).includes(s)) {
+    return `/destination/view/?slug=${encodeURIComponent(s)}`;
+  }
+  return `/destination/${encodeURIComponent(s)}`;
+}
+
 /** Prefixes internal root-relative image paths with basePath when exported under a subpath (GitHub Pages). */
 export function imgSrc(src?: string | null): string {
   const val = String(src || '');

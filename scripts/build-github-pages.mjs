@@ -24,6 +24,14 @@ const BASE_PATH = '/' + rawBase.replace(/^\/+|\/+$/g, '');
 const ORIGIN = (process.env.SITE_ORIGIN || 'https://frknfrq1234.github.io').replace(/\/+$/, '');
 const PUBLIC_URL = `${ORIGIN}${BASE_PATH}`;
 
+// Public Supabase connection for live content overlay on GitHub Pages (safe public keys only).
+const pagesSupabaseFile = path.join(ROOT, 'pages-supabase.json');
+const rawSbCfg = fs.existsSync(pagesSupabaseFile) ? JSON.parse(fs.readFileSync(pagesSupabaseFile, 'utf8')) : {};
+const pagesSupabaseCfg = {
+  url: String(rawSbCfg.url || '').trim().replace(/\/+$/, ''),
+  anonKey: String(rawSbCfg.anonKey || '').trim()
+};
+
 const require = createRequire(path.join(ROOT, 'package.json'));
 // Use node:sqlite directly to write sitemap/robots from the freshly seeded staging database.
 const { DatabaseSync } = require('node:sqlite');
@@ -135,6 +143,8 @@ execFileSync(process.execPath, [nextBin, 'build'], {
     NEXT_PUBLIC_STATIC_SITE: 'true',
     NEXT_PUBLIC_BASE_PATH: BASE_PATH,
     NEXT_PUBLIC_SITE_URL: PUBLIC_URL,
+    NEXT_PUBLIC_SUPABASE_URL: pagesSupabaseCfg.url,
+    NEXT_PUBLIC_SUPABASE_ANON_KEY: pagesSupabaseCfg.anonKey,
     DATABASE_PATH: dbPath,
     UPLOAD_DIR: uploadDir
   }
@@ -177,7 +187,14 @@ const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://w
   .map((loc) => `  <url><loc>${esc(loc)}</loc></url>`)
   .join('\n')}\n</urlset>\n`;
 fs.writeFileSync(path.join(OUT, 'sitemap.xml'), sitemap);
-fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${PUBLIC_URL}/sitemap.xml\n`);
+fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: ${BASE_PATH}/admin/\n\nSitemap: ${PUBLIC_URL}/sitemap.xml\n`);
+
+// Build the standalone Admin Panel into pages-out/admin/ (signs in with real Supabase Auth).
+execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'build-admin-pages.mjs'), OUT, BASE_PATH], {
+  cwd: ROOT,
+  stdio: 'inherit',
+  env: { ...process.env, SITE_ORIGIN: ORIGIN }
+});
 
 // Count generated HTML pages & remove temporary staging directory
 const htmlCount = walkFiles(OUT).filter((f) => f.endsWith('.html')).length;

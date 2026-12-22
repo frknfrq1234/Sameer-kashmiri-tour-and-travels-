@@ -8,17 +8,21 @@ import { Clock, MapPin, Star, Users, Luggage, ArrowUpRight, Check, Snowflake, He
 import type { TourPackage, Destination, Vehicle, Hotel } from '@/lib/queries';
 import { formatINR } from '@/lib/site-utils';
 import { useSiteSettings } from './settings-provider';
+import { useLivePackage, useLiveDestination } from './use-pages-live';
+import { packageDetailHref, destinationDetailHref } from '@/lib/site-utils';
 import { WhatsappIcon } from '@/components/social-icons';
 
-export function DestinationCard({ dest }: { dest: Destination }) {
+export function DestinationCard({ dest: propDest }: { dest: Destination }) {
   const { whatsappUrl, settings } = useSiteSettings();
+  const dest = useLiveDestination(propDest);
+  if (!dest) return null;
   const wa = whatsappUrl(
     `Assalam-o-Alaikum ${settings.siteName}! I am interested in visiting ${dest.name} in Kashmir. Please share suggested stays, best season and a custom tour plan.`
   );
 
   return (
     <article className="lux-card group flex flex-col transition duration-300 hover:-translate-y-1.5 hover:shadow-luxury">
-      <Link href={`/destination/${dest.slug}`} className="relative block aspect-[4/3] overflow-hidden bg-brand/10">
+      <Link href={destinationDetailHref(dest.slug)} className="relative block aspect-[4/3] overflow-hidden bg-brand/10">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={imgSrc(dest.image)}
@@ -57,7 +61,7 @@ export function DestinationCard({ dest }: { dest: Destination }) {
         </div>
 
         <div className="mt-5 flex flex-wrap items-center gap-2 pt-1">
-          <Link href={`/destination/${dest.slug}`} className="btn-primary flex-1 px-4 py-2.5 text-xs">
+          <Link href={destinationDetailHref(dest.slug)} className="btn-primary flex-1 px-4 py-2.5 text-xs">
             Explore {dest.name}
           </Link>
           {wa && (
@@ -77,8 +81,10 @@ export function DestinationCard({ dest }: { dest: Destination }) {
   );
 }
 
-export function PackageCard({ pkg }: { pkg: TourPackage }) {
+export function PackageCard({ pkg: propPkg }: { pkg: TourPackage }) {
   const { whatsappUrl, settings } = useSiteSettings();
+  const pkg = useLivePackage(propPkg);
+  if (!pkg) return null;
   const wa = whatsappUrl(
     `Assalam-o-Alaikum ${settings.siteName}! I am interested in the package "${pkg.name}" (${pkg.nights}N/${pkg.days}D, starting ${formatINR(pkg.price)}). Please share availability, itinerary and total quote.`
   );
@@ -88,7 +94,7 @@ export function PackageCard({ pkg }: { pkg: TourPackage }) {
   return (
     <article className="lux-card group flex flex-col transition duration-300 hover:-translate-y-1.5 hover:shadow-luxury">
       <div className="relative aspect-[16/11] overflow-hidden bg-brand/10">
-        <Link href={`/package/${pkg.slug}`} className="block h-full w-full">
+        <Link href={packageDetailHref(pkg.slug)} className="block h-full w-full">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={imgSrc(pkg.image)} alt={pkg.name} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
         </Link>
@@ -114,7 +120,7 @@ export function PackageCard({ pkg }: { pkg: TourPackage }) {
       </div>
 
       <div className="flex flex-1 flex-col p-5 sm:p-6">
-        <Link href={`/package/${pkg.slug}`} className="font-serif text-2xl font-bold leading-snug text-brand transition group-hover:text-[#9A7123]">
+        <Link href={packageDetailHref(pkg.slug)} className="font-serif text-2xl font-bold leading-snug text-brand transition group-hover:text-[#9A7123]">
           {pkg.name}
         </Link>
         {pkg.route && (
@@ -148,7 +154,7 @@ export function PackageCard({ pkg }: { pkg: TourPackage }) {
 
         <div className="mt-5 space-y-2">
           <div className="grid grid-cols-2 gap-2">
-            <Link href={`/package/${pkg.slug}`} className="btn-outline px-3 py-2.5 text-xs">
+            <Link href={packageDetailHref(pkg.slug)} className="btn-outline px-3 py-2.5 text-xs">
               View Details
             </Link>
             <Link href={bookingHref} className="btn-gold px-3 py-2.5 text-xs">
