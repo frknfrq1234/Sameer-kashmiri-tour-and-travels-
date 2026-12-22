@@ -16,6 +16,9 @@ const TABS = [
     { id: 'destinations', label: 'Destinations', icon: 'map', sub: 'Manage Kashmir destination guides, photos and highlights.' },
     { id: 'hotels', label: 'Hotels', icon: 'bed', sub: 'Manage sample hotel showcase categories and nightly tariffs.' },
     { id: 'vehicles', label: 'Vehicles', icon: 'car', sub: 'Manage transport options, seats, and per-day cab rates.' },
+    { id: 'testimonials', label: 'Testimonials', icon: 'star', sub: 'Manage guest testimonials shown on your homepage.' },
+    { id: 'faqs', label: 'FAQs', icon: 'help', sub: 'Add, edit or reorder frequently asked questions on your homepage.' },
+    { id: 'blogPosts', label: 'Blog Posts', icon: 'file', sub: 'Write, edit and publish Kashmir travel articles and tips.' },
     { id: 'settings', label: 'Site Settings', icon: 'sliders', sub: 'Phone, WhatsApp, homepage hero, offers, colours and footer text.' },
     { id: 'security', label: 'Security & Backup', icon: 'shield', sub: 'Change your password, download backups and manage access.' }
 ];
@@ -148,7 +151,9 @@ function iconSvg(name) {
         phone: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>',
         upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
         refresh: '<polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>',
-        star: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>'
+        star: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+        help: '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+        file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>'
     };
     return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${paths[name] || paths.grid}</svg>`;
 }
@@ -344,7 +349,10 @@ function normalizeContent(raw) {
         packages: Array.isArray(base.packages) ? base.packages : [],
         destinations: Array.isArray(base.destinations) ? base.destinations : [],
         hotels: Array.isArray(base.hotels) ? base.hotels : [],
-        vehicles: Array.isArray(base.vehicles) ? base.vehicles : []
+        vehicles: Array.isArray(base.vehicles) ? base.vehicles : [],
+        testimonials: Array.isArray(base.testimonials) ? base.testimonials : (Array.isArray(def.testimonials) ? def.testimonials : []),
+        faqs: Array.isArray(base.faqs) ? base.faqs : (Array.isArray(def.faqs) ? def.faqs : []),
+        blogPosts: Array.isArray(base.blogPosts) ? base.blogPosts : (Array.isArray(def.blogPosts) ? def.blogPosts : [])
     };
 }
 async function fetchAndInitContent() {
@@ -621,12 +629,28 @@ function makeNewItem(col) {
             images: [], description: '', address: '', featured: false, enabled: true
         };
     }
-    // vehicles
+    if (col === 'vehicles') {
+        return {
+            id, name: '', category: 'Sedan', description: '', image: '',
+            seats: 4, luggage: 2, pricePerDay: 2800, airportPickupPrice: 1200,
+            features: ['Air-conditioned', 'Experienced local driver'], enabled: true, sortOrder: order
+        };
+    }
+    if (col === 'testimonials') {
+        return { id, name: '', location: '', rating: 5, review: '', trip: '', image: '', enabled: true, featured: false, sortOrder: order };
+    }
+    if (col === 'faqs') {
+        return { id, question: '', answer: '', category: 'General', enabled: true, sortOrder: order };
+    }
+    const today = new Date().toISOString().slice(0, 10);
     return {
-        id, name: '', category: 'Sedan', description: '', image: '',
-        seats: 4, luggage: 2, pricePerDay: 2800, airportPickupPrice: 1200,
-        features: ['Air-conditioned', 'Experienced local driver'], enabled: true, sortOrder: order
+        id, title: '', slug: '', category: 'Itineraries & Planning', excerpt: '', coverImage: '/images/hero/dal-sunset.webp',
+        readMinutes: 5, publishedDate: today, author: 'Sameer Kashmiri Tour & Travels', intro: '',
+        sections: [{ heading: '', paragraphs: [''], image: '', imageAlt: '' }], tips: [], faqs: [], tags: [], featured: false, enabled: true
     };
+}
+function itemDisplayTitle(item) {
+    return (item && (item.name || item.title || item.question)) || 'Item';
 }
 function fieldHtml(label, name, value, opts = {}) {
     const id = 'f-' + name.replace(/[^a-zA-Z0-9_-]/g, '-') + '-' + Math.floor(Math.random() * 9999);
@@ -733,8 +757,19 @@ function openEditor(col, index) {
         item.roomCategories = Array.isArray(item.roomCategories) ? item.roomCategories : [];
         imgs.images = item.images.slice();
     }
+    else if (col === 'blogPosts') {
+        item.sections = Array.isArray(item.sections) ? item.sections.map((s) => ({
+            heading: String(s?.heading || ''),
+            paragraphs: Array.isArray(s?.paragraphs) ? s.paragraphs : [],
+            image: String(s?.image || ''),
+            imageAlt: String(s?.imageAlt || '')
+        })) : [];
+        item.tips = Array.isArray(item.tips) ? item.tips : [];
+        item.faqs = Array.isArray(item.faqs) ? item.faqs : [];
+        item.tags = Array.isArray(item.tags) ? item.tags : [];
+    }
     state.editing = { col, index, item, isNew, imgs };
-    const titles = { packages: 'Package', destinations: 'Destination', hotels: 'Hotel', vehicles: 'Vehicle' };
+    const titles = { packages: 'Package', destinations: 'Destination', hotels: 'Hotel', vehicles: 'Vehicle', testimonials: 'Testimonial', faqs: 'FAQ', blogPosts: 'Blog Article' };
     const body = editorBodyHtml(col, item, imgs);
     openModal(`${isNew ? 'Add New' : 'Edit'} ${titles[col] || 'Item'}`, `<form id="item-editor-form" data-form="item-editor" novalidate>${body}</form>`, `<button type="button" class="btn btn-ghost" data-action="close-modal">Cancel</button>
      <button type="submit" form="item-editor-form" class="btn btn-gold btn-lg">${isNew ? 'Add & Publish Live' : 'Save Changes'}</button>`, true);
@@ -867,6 +902,86 @@ function editorBodyHtml(col, item, imgs) {
       </div>
     `;
     }
+    if (col === 'testimonials') {
+        return `
+      ${toggleHtml('Show this testimonial on the website', 'enabled', item.enabled !== false, 'Turn off to hide it from the homepage without deleting it.')}
+      ${toggleHtml('Highlight this testimonial', 'featured', !!item.featured)}
+      <div class="box">
+        <h4>Guest Review Details</h4>
+        <div class="grid-2">
+          ${fieldHtml('Guest Name', 'name', item.name, { required: true, ph: 'e.g. Rahul & Ananya Sharma' })}
+          ${fieldHtml('City / Location', 'location', item.location, { ph: 'e.g. Mumbai' })}
+        </div>
+        <div class="grid-2">
+          ${fieldHtml('Trip Taken (optional)', 'trip', item.trip, { ph: 'e.g. Honeymoon Package' })}
+          ${fieldHtml('Rating (1 to 5 stars)', 'rating', item.rating || 5, { type: 'number', step: '1', help: 'Number from 1 to 5.' })}
+        </div>
+        ${fieldHtml('Review / Experience Text', 'review', item.review, { type: 'textarea', required: true, ph: 'Write what the guest shared about their Kashmir trip…' })}
+        ${fieldHtml('Display Order (smaller number shows first)', 'sortOrder', item.sortOrder, { type: 'number' })}
+      </div>
+      ${singleImageHtml('Guest Photo (optional — leave blank for initial letter)', 'image', item.image || '', 'test-img', 'A small circular photo shows beside their name.')}
+    `;
+    }
+    if (col === 'faqs') {
+        return `
+      ${toggleHtml('Show this question on the website', 'enabled', item.enabled !== false, 'Hidden questions disappear from the homepage FAQ list.')}
+      <div class="box">
+        <h4>Question &amp; Answer</h4>
+        ${fieldHtml('Question', 'question', item.question, { type: 'textarea', required: true, ph: 'e.g. What is the best time to visit Kashmir?' })}
+        ${fieldHtml('Answer', 'answer', item.answer, { type: 'textarea', required: true, ph: 'Write a clear, honest answer…' })}
+        <div class="grid-2">
+          ${fieldHtml('Category / Group Label', 'category', item.category || 'General', { ph: 'General, Packages, Weather, Gondola…' })}
+          ${fieldHtml('Display Order (smaller shows first)', 'sortOrder', item.sortOrder, { type: 'number' })}
+        </div>
+        <small class="help">The homepage shows up to 8 visible questions in this order.</small>
+      </div>
+    `;
+    }
+    if (col === 'blogPosts') {
+        const cats = Array.from(new Set((state.content.blogPosts || []).map((x) => String(x.category || '')).concat(['Itineraries & Planning', 'Season & Weather', 'Food & Culture', 'Travel Stories', 'Offbeat Kashmir']).filter(Boolean)));
+        return `
+      ${toggleHtml('Publish this article on the website', 'enabled', item.enabled !== false, 'Turn off to hide from the blog page and article links without deleting your writing.')}
+      ${toggleHtml('Featured article', 'featured', !!item.featured)}
+      <div class="box">
+        <h4>Article Title &amp; Summary</h4>
+        ${fieldHtml('Article Title', 'title', item.title, { required: true, ph: 'e.g. Best Time to Visit Gulmarg for Snow' })}
+        <div class="grid-2">
+          ${fieldHtml('URL Slug (link name)', 'slug', item.slug, { ph: 'Auto-made from title if left blank', help: 'Lowercase letters, numbers and hyphens.' })}
+          <div class="field">
+            <label>Category</label>
+            <input list="blog-cat-list" name="category" value="${esc(item.category)}"/>
+            <datalist id="blog-cat-list">${cats.map((c) => `<option value="${esc(c)}"></option>`).join('')}</datalist>
+          </div>
+        </div>
+        ${fieldHtml('Short Summary (shown on blog cards & Google)', 'excerpt', item.excerpt, { type: 'textarea', ph: '2–3 short sentences summarising what the reader will learn…' })}
+        ${fieldHtml('Opening Introduction (shown larger at top of article)', 'intro', item.intro, { type: 'textarea', ph: 'A warm opening paragraph introducing the topic…' })}
+        <div class="grid-3">
+          ${fieldHtml('Publish Date', 'publishedDate', item.publishedDate, { type: 'date' })}
+          ${fieldHtml('Reading Time (minutes)', 'readMinutes', item.readMinutes || 5, { type: 'number' })}
+          ${fieldHtml('Author Name', 'author', item.author, { ph: 'Sameer Kashmiri Tour & Travels' })}
+        </div>
+      </div>
+      ${singleImageHtml('Cover Photo', 'coverImage', item.coverImage || '', 'blog-cover', 'Shown at the top of the article and on blog cards. Landscape photos work best.', '/images/hero/dal-sunset.webp or https://...')}
+      <div class="box">
+        <div class="box-head">
+          <div><h4>Article Sections (Heading + Paragraphs)</h4><p>Add as many sections as you like. Separate paragraphs with an empty line.</p></div>
+          <button type="button" class="btn btn-outline btn-sm" data-action="add-blog-section">+ Add Section</button>
+        </div>
+        <div id="blog-sections-box">${blogSectionsRowsHtml(item.sections)}</div>
+      </div>
+      <div class="box">
+        ${fieldHtml('Insider Tips (one tip per line, optional)', 'tips', linesText(item.tips), { type: 'textarea', ph: 'Carry warm layers even in summer for high passes\nBook Gondola tickets online in advance' })}
+        ${fieldHtml('Search Tags (comma separated, e.g. gulmarg, snow, winter)', 'tags', (item.tags || []).join(', '))}
+      </div>
+      <div class="box">
+        <div class="box-head">
+          <div><h4>Quick Questions in This Article (optional)</h4><p>Small question-and-answer boxes at the bottom of this specific article.</p></div>
+          <button type="button" class="btn btn-outline btn-sm" data-action="add-blog-faq">+ Add FAQ</button>
+        </div>
+        <div id="blog-faqs-box">${blogFaqsRowsHtml(item.faqs)}</div>
+      </div>
+    `;
+    }
     // Vehicles
     return `
     ${toggleHtml('Show this vehicle on the website', 'enabled', item.enabled !== false)}
@@ -937,6 +1052,58 @@ function readItineraryFromDom() {
         description: String(row.querySelector('[name="it_desc"]')?.value || '').trim()
     })).filter((r) => r.title || r.description);
 }
+function blogSectionsRowsHtml(rows) {
+    const list = Array.isArray(rows) ? rows : [];
+    if (!list.length)
+        return '<p class="muted-sm" style="padding:6px 0 12px">No sections added yet — click "+ Add Section" above to write the body of your article.</p>';
+    return list.map((r, i) => {
+        const paras = r.paragraphsText !== undefined ? String(r.paragraphsText) : (Array.isArray(r.paragraphs) ? r.paragraphs.join('\n\n') : String(r.paragraphs || ''));
+        return `<div class="it-day-card" data-blog-sec="1">
+      <div class="it-day-head">
+        <span class="it-day-num">Section ${i + 1}</span>
+        <div class="btn-row">
+          ${i > 0 ? `<button type="button" class="btn-mini" data-action="move-blog-section" data-index="${i}" data-dir="-1">↑ Move Up</button>` : ''}
+          <button type="button" class="btn-mini danger" data-action="remove-blog-section" data-index="${i}">Remove</button>
+        </div>
+      </div>
+      <div class="field"><label>Section Heading</label><input type="text" name="sec_heading" value="${esc(r.heading)}" placeholder="e.g. Day 1: Arriving in Srinagar &amp; First Glimpse of Dal Lake"/></div>
+      <div class="field"><label>Paragraphs (leave an empty line between paragraphs)</label><textarea name="sec_paragraphs" rows="5" placeholder="Write the first paragraph here…&#10;&#10;Write the next paragraph here…">${esc(paras)}</textarea></div>
+      <div class="blog-sec-photo">${singleImageHtml('Section Photo (optional)', `sec_img_${i}`, r.image || '', `blogsec-${i}`, '', '/images/... or https://...')}</div>
+    </div>`;
+    }).join('');
+}
+function blogFaqsRowsHtml(rows) {
+    const list = Array.isArray(rows) ? rows : [];
+    if (!list.length)
+        return '<p class="muted-sm" style="padding:4px 0">Optional — no extra Q&amp;A added yet.</p>';
+    return list.map((f, i) => `
+    <div class="it-day-card" data-blog-faq="1">
+      <div class="it-day-head">
+        <span class="it-day-num">Question ${i + 1}</span>
+        <button type="button" class="btn-mini danger" data-action="remove-blog-faq" data-index="${i}">Remove</button>
+      </div>
+      <input type="text" name="bf_q" value="${esc(f.q)}" placeholder="Question"/>
+      <textarea name="bf_a" rows="2" placeholder="Short answer">${esc(f.a)}</textarea>
+    </div>`).join('');
+}
+function readBlogSectionsRawFromDom() {
+    const rows = Array.prototype.slice.call(document.querySelectorAll('[data-blog-sec]'));
+    return rows.map((row) => ({
+        heading: String(row.querySelector('[name="sec_heading"]')?.value || ''),
+        paragraphsText: String(row.querySelector('[name="sec_paragraphs"]')?.value || ''),
+        image: String(row.querySelector('input[name^="sec_img_"]')?.value || '')
+    }));
+}
+function readBlogFaqsRawFromDom() {
+    const rows = Array.prototype.slice.call(document.querySelectorAll('[data-blog-faq]'));
+    return rows.map((row) => ({
+        q: String(row.querySelector('[name="bf_q"]')?.value || ''),
+        a: String(row.querySelector('[name="bf_a"]')?.value || '')
+    }));
+}
+function paragraphsFromText(text) {
+    return String(text || '').split(/\r?\n\s*\r?\n/).map((s) => s.replace(/\s*\r?\n\s*/g, ' ').trim()).filter(Boolean);
+}
 function readRoomsFromDom() {
     const rows = Array.prototype.slice.call(document.querySelectorAll('[data-room-row]'));
     return rows.map((row) => ({
@@ -966,7 +1133,7 @@ async function readEditorForm(form) {
         return Number.isFinite(n) ? n : fallback;
     };
     const checked = (k) => fd.get(k) === 'on';
-    if (!str('name') && col !== 'hotels') {
+    if (!str('name') && col !== 'hotels' && col !== 'faqs' && col !== 'blogPosts') {
         pushToast('Please enter a name before saving.', 'err');
         return;
     }
@@ -1073,22 +1240,87 @@ async function readEditorForm(form) {
             sortOrder: num('sortOrder', index + 1)
         };
     }
-    const arr = state.content[col];
-    if (isNew) {
-        // Ensure unique numeric id and non-clashing slug for new items
-        let candidateSlug = updated.slug;
-        let n = 2;
-        while (arr.some((x, i) => i !== index && x.slug === candidateSlug)) {
-            candidateSlug = `${updated.slug}-${n++}`;
+    else if (col === 'testimonials') {
+        if (!str('review')) {
+            pushToast('Please enter the guest review text.', 'err');
+            return;
         }
-        updated.id = nextId(arr);
+        updated = {
+            ...updated,
+            name: str('name'),
+            location: str('location'),
+            trip: str('trip'),
+            review: str('review'),
+            image: str('image'),
+            rating: Math.max(1, Math.min(5, Math.round(num('rating', 5)))),
+            featured: checked('featured'),
+            enabled: checked('enabled'),
+            sortOrder: num('sortOrder', index + 1)
+        };
+    }
+    else if (col === 'faqs') {
+        if (!str('question') || !str('answer')) {
+            pushToast('Please enter both a question and an answer.', 'err');
+            return;
+        }
+        updated = {
+            id: item.id,
+            question: str('question'),
+            answer: str('answer'),
+            category: str('category') || 'General',
+            enabled: checked('enabled'),
+            sortOrder: num('sortOrder', index + 1)
+        };
+    }
+    else if (col === 'blogPosts') {
+        const title = str('title');
+        if (!title) {
+            pushToast('Please enter an article title.', 'err');
+            return;
+        }
+        const slug = slugify(str('slug') || title) || ('story-' + nextId(state.content.blogPosts));
+        const sections = readBlogSectionsRawFromDom()
+            .map((r) => ({ heading: r.heading.trim(), paragraphs: paragraphsFromText(r.paragraphsText), image: r.image.trim(), imageAlt: r.heading.trim() }))
+            .filter((s) => s.heading || s.paragraphs.length);
+        updated = {
+            ...updated,
+            title,
+            slug,
+            category: str('category') || 'Travel Stories',
+            excerpt: str('excerpt'),
+            coverImage: str('coverImage') || item.coverImage || '/images/hero/dal-sunset.webp',
+            readMinutes: Math.max(1, Math.min(120, Math.round(num('readMinutes', 5)))),
+            publishedDate: str('publishedDate') || new Date().toISOString().slice(0, 10),
+            author: str('author') || 'Sameer Kashmiri Tour & Travels',
+            intro: str('intro'),
+            sections,
+            tips: splitLines(str('tips')),
+            faqs: readBlogFaqsRawFromDom().map((f) => ({ q: f.q.trim(), a: f.a.trim() })).filter((f) => f.q || f.a),
+            tags: str('tags').split(',').map((t) => t.trim()).filter(Boolean),
+            featured: checked('featured'),
+            enabled: checked('enabled')
+        };
+    }
+    const arr = state.content[col] || (state.content[col] = []);
+    if (typeof updated.slug === 'string' && updated.slug) {
+        const baseSlug = updated.slug;
+        let candidateSlug = baseSlug;
+        let n = 2;
+        while (arr.some((x, i) => i !== index && x && x.slug === candidateSlug)) {
+            candidateSlug = `${baseSlug}-${n++}`;
+        }
         updated.slug = candidateSlug;
+    }
+    if (isNew) {
+        updated.id = nextId(arr);
         arr.unshift(updated);
     }
     else {
+        updated.id = Number(updated.id ?? item.id) || nextId(arr);
         arr[index] = updated;
     }
-    const ok = await persistContent(isNew ? `${updated.name} added! Live website updates in ~15 seconds.` : `${updated.name} updated! Live website updates in ~15 seconds.`);
+    const titleLabel = itemDisplayTitle(updated);
+    const ok = await persistContent(isNew ? `${titleLabel} added! Live website updates in ~15 seconds.` : `${titleLabel} updated! Live website updates in ~15 seconds.`);
     if (ok) {
         state.editing = null;
         closeModal();
@@ -1384,12 +1616,25 @@ function renderAuthScreen() {
         inner = `
       <div class="tag-pill">Password Help</div>
       <h1>Reset Password</h1>
-      <p class="sub">Enter your admin email and we'll request a secure reset link from Supabase.</p>
+      <p class="sub">Forgot your admin password? Here is the honest way back in.</p>
+      <div class="info-banner" style="text-align:left;line-height:1.6">
+        <strong>Please know:</strong> Free Supabase projects do <strong>not</strong> always deliver password-reset emails to inboxes (built-in email has strict limits and no custom mail service is connected).<br/><br/>
+        <strong>Fastest guaranteed way for the owner:</strong>
+        <ol style="margin:8px 0 0 18px;padding:0">
+          <li>Open your <strong>Supabase Dashboard</strong> and select your website project.</li>
+          <li>Go to <strong>Authentication → Users</strong> and click your admin user's email.</li>
+          <li>Click the <strong>⋯ (three dots)</strong> menu or <strong>Edit / Update password</strong>, type a new password you choose, and save.</li>
+          <li>Come back here and sign in with your new password.</li>
+        </ol>
+      </div>
       ${state.recoveryNotice ? `<div class="info-banner">${esc(state.recoveryNotice)}</div>` : ''}
-      <form data-form="forgot" class="auth-form">
-        <div class="field"><label>Admin Email</label><input type="email" name="email" required value="${emailDefault}" placeholder="you@example.com" autocomplete="email"/></div>
-        <button type="submit" class="btn btn-emerald btn-block btn-lg">Request Reset Link</button>
-      </form>
+      <details class="notes-box" style="margin-top:14px;text-align:left">
+        <summary>Or try requesting an email link anyway</summary>
+        <form data-form="forgot" class="auth-form" style="margin-top:12px">
+          <div class="field"><label>Admin Email</label><input type="email" name="email" required value="${emailDefault}" placeholder="you@example.com" autocomplete="email"/></div>
+          <button type="submit" class="btn btn-emerald btn-block">Send Recovery Request to Supabase</button>
+        </form>
+      </details>
       <p class="switch-auth"><button type="button" class="link-btn" data-action="auth-mode" data-mode="login">← Back to Sign In</button></p>`;
     }
     else {
@@ -1492,7 +1737,7 @@ function renderMainOnly() {
         root.innerHTML = overviewHtml();
     else if (state.tab === 'enquiries')
         root.innerHTML = enquiriesViewHtml();
-    else if (state.tab === 'packages' || state.tab === 'destinations' || state.tab === 'hotels' || state.tab === 'vehicles') {
+    else if (COL_META[state.tab]) {
         root.innerHTML = collectionViewHtml(state.tab);
     }
     else if (state.tab === 'settings') {
@@ -1511,7 +1756,11 @@ function overviewHtml() {
         { label: 'Packages Live', val: (c.packages || []).filter((p) => p.enabled !== false).length, sub: `${(c.packages || []).length} total packages`, tab: 'packages', color: 'emerald' },
         { label: 'Destinations Live', val: (c.destinations || []).filter((d) => d.enabled !== false).length, sub: `${(c.destinations || []).length} total destinations`, tab: 'destinations', color: 'gold' },
         { label: 'Hotel Listings', val: (c.hotels || []).filter((h) => h.enabled !== false).length, sub: `${(c.hotels || []).length} in hotel showcase`, tab: 'hotels', color: 'blue' },
-        { label: 'Vehicles Active', val: (c.vehicles || []).filter((v) => v.enabled !== false).length, sub: `${(c.vehicles || []).length} transport options`, tab: 'vehicles', color: 'purple' }
+        { label: 'Vehicles Active', val: (c.vehicles || []).filter((v) => v.enabled !== false).length, sub: `${(c.vehicles || []).length} transport options`, tab: 'vehicles', color: 'purple' },
+        { label: 'Testimonials Live', val: (c.testimonials || []).filter((t) => t.enabled !== false).length, sub: `${(c.testimonials || []).length} on file`, tab: 'testimonials', color: 'gold' },
+        { label: 'FAQs Live', val: (c.faqs || []).filter((f) => f.enabled !== false).length, sub: `${(c.faqs || []).length} questions saved`, tab: 'faqs', color: 'emerald' },
+        { label: 'Articles Published', val: (c.blogPosts || []).filter((b) => b.enabled !== false).length, sub: `${(c.blogPosts || []).length} posts in editor`, tab: 'blogPosts', color: 'blue' },
+        { label: 'New Enquiries', val: state.enquiries.filter((e) => e.status === 'new').length, sub: 'waiting for reply', tab: 'enquiries', color: 'purple' }
     ];
     const newEnqs = state.enquiries.filter((e) => e.status === 'new').length;
     const recent = state.enquiries.slice(0, 4);
@@ -1556,6 +1805,8 @@ function overviewHtml() {
         <h3 style="margin-bottom:12px">Quick Shortcuts</h3>
         <div class="quick-grid">
           <button type="button" class="quick-btn" data-action="add-item" data-col="packages">＋ Add New Package</button>
+          <button type="button" class="quick-btn" data-action="add-item" data-col="blogPosts">✍ Write Blog Post</button>
+          <button type="button" class="quick-btn" data-action="add-item" data-col="faqs">❓ Add FAQ</button>
           <button type="button" class="quick-btn" data-action="goto-settings" data-sub="contact">📱 Update Phone / WhatsApp</button>
           <button type="button" class="quick-btn" data-action="goto-settings" data-sub="hero">🖼 Change Homepage Banner</button>
           <button type="button" class="quick-btn" data-action="nav" data-tab="enquiries">📬 Check Guest Enquiries</button>
@@ -1582,9 +1833,15 @@ function enqRowCompactHtml(e) {
   </div>`;
 }
 /* -------------------------------- Enquiries -------------------------------- */
+const ENQUIRY_STATUSES = ['new', 'contacted', 'confirmed', 'completed', 'cancelled'];
 function statusLabel(st) {
-    const map = { new: 'New', contacted: 'Contacted', booked: 'Booked', closed: 'Closed' };
+    const map = { new: 'New', contacted: 'Contacted', confirmed: 'Confirmed', completed: 'Completed', cancelled: 'Cancelled', booked: 'Confirmed', closed: 'Completed' };
     return map[st] || 'New';
+}
+function statusOptionsHtml(current) {
+    const cur = current || 'new';
+    const list = ENQUIRY_STATUSES.indexOf(cur) >= 0 ? ENQUIRY_STATUSES : ENQUIRY_STATUSES.concat([cur]);
+    return list.map((s) => `<option value="${s}" ${cur === s ? 'selected' : ''}>${statusLabel(s)}</option>`).join('');
 }
 function enquiryWaLink(e) {
     let digits = String(e.phone || '').replace(/\D/g, '');
@@ -1600,8 +1857,9 @@ function enquiriesViewHtml() {
         { id: 'all', label: 'All' },
         { id: 'new', label: 'New' },
         { id: 'contacted', label: 'Contacted' },
-        { id: 'booked', label: 'Booked' },
-        { id: 'closed', label: 'Closed' }
+        { id: 'confirmed', label: 'Confirmed' },
+        { id: 'completed', label: 'Completed' },
+        { id: 'cancelled', label: 'Cancelled' }
     ];
     const countFor = (f) => f === 'all' ? state.enquiries.length : state.enquiries.filter((e) => e.status === f).length;
     return `
@@ -1667,7 +1925,7 @@ function enquiryCardsHtml() {
         <div class="enq-side">
           <label class="muted-sm" style="display:block;margin-bottom:4px">Update Status</label>
           <select class="status-select" data-enq-id="${esc(e.id)}">
-            ${['new', 'contacted', 'booked', 'closed'].map((s) => `<option value="${s}" ${(e.status || 'new') === s ? 'selected' : ''}>${statusLabel(s)}</option>`).join('')}
+            ${statusOptionsHtml(e.status || 'new')}
           </select>
           <button type="button" class="btn btn-danger-ghost btn-sm" style="margin-top:10px;width:100%" data-action="delete-enquiry" data-id="${esc(e.id)}">${iconSvg('trash')} Delete</button>
         </div>
@@ -1680,7 +1938,10 @@ const COL_META = {
     packages: { noun: 'Package', plural: 'Packages', btn: 'Add New Package' },
     destinations: { noun: 'Destination', plural: 'Destinations', btn: 'Add New Destination' },
     hotels: { noun: 'Hotel', plural: 'Hotels', btn: 'Add New Hotel' },
-    vehicles: { noun: 'Vehicle', plural: 'Vehicles', btn: 'Add New Vehicle' }
+    vehicles: { noun: 'Vehicle', plural: 'Vehicles', btn: 'Add New Vehicle' },
+    testimonials: { noun: 'Testimonial', plural: 'Testimonials', btn: 'Add New Testimonial' },
+    faqs: { noun: 'FAQ', plural: 'FAQs', btn: 'Add New FAQ' },
+    blogPosts: { noun: 'Blog Post', plural: 'Blog Posts', btn: 'Write New Post' }
 };
 function collectionViewHtml(col) {
     const meta = COL_META[col];
@@ -1689,7 +1950,7 @@ function collectionViewHtml(col) {
     return `
     <div class="col-toolbar">
       <div class="toolbar-row">
-        <input type="text" class="search-input" id="list-search" placeholder="Search ${esc(meta.plural.toLowerCase())} by name, place…" value="${esc(state.search)}" data-search-col="${esc(col)}"/>
+        <input type="text" class="search-input" id="list-search" placeholder="Search ${esc(meta.plural.toLowerCase())}…" value="${esc(state.search)}" data-search-col="${esc(col)}"/>
         <div class="btn-row">
           <button type="button" class="btn btn-gold" data-action="add-item" data-col="${esc(col)}">${iconSvg('plus')} ${esc(meta.btn)}</button>
         </div>
@@ -1700,7 +1961,7 @@ function collectionViewHtml(col) {
           <button type="button" class="fpill ${state.listFilter === 'enabled' ? 'active' : ''}" data-action="list-filter" data-filter="enabled">Visible on site</button>
           <button type="button" class="fpill ${state.listFilter === 'disabled' ? 'active' : ''}" data-action="list-filter" data-filter="disabled">Hidden</button>
         </div>
-        ${col === 'packages' || col === 'vehicles' || col === 'hotels' ? `
+        ${col !== 'testimonials' ? `
           <select class="cat-select" id="list-cat-select" data-cat-col="${esc(col)}">
             <option value="all">All categories</option>
             ${cats.map((c) => `<option value="${esc(c)}" ${state.catFilter === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
@@ -1733,27 +1994,36 @@ function collectionCardsHtml(col) {
     }
     return `<div class="item-grid">${indices.map((idx) => {
         const item = arr[idx];
-        const title = item.name || 'Untitled';
-        const img = col === 'packages' || col === 'destinations' || col === 'hotels' ? (col === 'destinations' ? (item.image || (item.gallery || [])[0]) : (item.image || (item.images || [])[0])) : item.image;
+        const title = itemDisplayTitle(item);
+        const img = col === 'faqs' ? '' : col === 'blogPosts' ? item.coverImage : col === 'packages' || col === 'destinations' || col === 'hotels' ? (col === 'destinations' ? (item.image || (item.gallery || [])[0]) : (item.image || (item.images || [])[0])) : item.image;
         const enabled = item.enabled !== false;
         const priceText = col === 'packages' ? `${formatINR(item.price)} <span class="muted-sm">/ ${esc(item.nights)}N ${esc(item.days)}D</span>` + (item.originalPrice ? ` <s class="old-price">${formatINR(item.originalPrice)}</s>` : '')
             : col === 'hotels' ? `${formatINR(item.pricePerNight)} <span class="muted-sm">/ night</span>`
                 : col === 'vehicles' ? `${formatINR(item.pricePerDay)} <span class="muted-sm">/ day</span>` : '';
+        const subText = col === 'destinations' ? (item.region || item.tagline || '')
+            : col === 'hotels' ? (item.location || '')
+                : col === 'vehicles' ? `${item.seats} seats · ${item.luggage} bags`
+                    : col === 'testimonials' ? [item.location, item.trip].filter(Boolean).join(' · ')
+                        : col === 'faqs' ? String(item.answer || '').slice(0, 115)
+                            : col === 'blogPosts' ? String(item.excerpt || '').slice(0, 110)
+                                : String(item.route || '').slice(0, 90);
+        const metaLine = col === 'blogPosts' ? `<div class="muted-sm" style="margin-bottom:8px">${esc(item.readMinutes || 5)} min read · ${esc(item.publishedDate || '')}</div>` : '';
         return `<div class="item-card ${enabled ? '' : 'item-hidden'}">
-      <div class="item-img">
-        ${img ? `<img src="${esc(imgUrl(img))}" alt="" loading="lazy" onerror="this.style.opacity='0.25'"/>` : `<div class="img-placeholder">No photo</div>`}
-        ${item.featured ? `<span class="feat-pill">★ Featured</span>` : ''}
-        ${item.category ? `<span class="cat-pill">${esc(item.category)}</span>` : ''}
+      <div class="item-img" ${col === 'faqs' ? 'style="aspect-ratio:auto;height:70px;background:#0E3B2E;display:flex;align-items:center;justify-content:center"' : ''}>
+        ${img ? `<img src="${esc(imgUrl(img))}" alt="" loading="lazy" onerror="this.style.opacity='0.25'"/>` : col === 'faqs' ? `<span style="color:#C99A3B;font-weight:700;font-size:20px;letter-spacing:0.06em">Q &amp; A</span>` : `<div class="img-placeholder">No photo</div>`}
+        ${item.featured && col !== 'faqs' ? `<span class="feat-pill">★ Featured</span>` : ''}
+        ${item.category && col !== 'faqs' ? `<span class="cat-pill">${esc(item.category)}</span>` : ''}
       </div>
       <div class="item-body">
         <h4 class="item-title">${esc(title)}</h4>
-        <div class="item-sub">${esc(col === 'destinations' ? (item.region || item.tagline || '') : col === 'hotels' ? item.location || '' : col === 'vehicles' ? `${item.seats} seats · ${item.luggage} bags` : (item.route || '').slice(0, 90))}</div>
+        <div class="item-sub">${esc(subText)}</div>
         ${priceText ? `<div class="item-price">${priceText}</div>` : ''}
+        ${metaLine}
         <div class="item-toggles">
           <button type="button" class="mini-toggle ${enabled ? 'on' : 'off'}" data-action="quick-toggle" data-col="${esc(col)}" data-index="${idx}" data-field="enabled">
             ${enabled ? '● Visible on site' : '○ Hidden from site'}
           </button>
-          ${col === 'packages' || col === 'destinations' || col === 'hotels' ? `
+          ${col === 'packages' || col === 'destinations' || col === 'hotels' || col === 'testimonials' || col === 'blogPosts' ? `
             <button type="button" class="mini-toggle ${item.featured ? 'feat-on' : 'off'}" data-action="quick-toggle" data-col="${esc(col)}" data-index="${idx}" data-field="featured">
               ${item.featured ? '★ Featured' : '☆ Feature'}
             </button>` : ''}
@@ -1763,6 +2033,7 @@ function collectionCardsHtml(col) {
         <button type="button" class="btn btn-emerald btn-sm" data-action="edit-item" data-col="${esc(col)}" data-index="${idx}">${iconSvg('edit')} Edit</button>
         ${col === 'packages' && item.slug ? `<a class="btn btn-outline btn-sm" href="${esc(CONFIG.siteUrl)}/package/view/?slug=${encodeURIComponent(item.slug)}" target="_blank" rel="noopener">View ↗</a>` : ''}
         ${col === 'destinations' && item.slug ? `<a class="btn btn-outline btn-sm" href="${esc(CONFIG.siteUrl)}/destination/view/?slug=${encodeURIComponent(item.slug)}" target="_blank" rel="noopener">View ↗</a>` : ''}
+        ${col === 'blogPosts' && item.slug ? `<a class="btn btn-outline btn-sm" href="${esc(CONFIG.siteUrl)}/blog/view/?slug=${encodeURIComponent(item.slug)}" target="_blank" rel="noopener">View ↗</a>` : ''}
         <button type="button" class="btn btn-danger-ghost btn-sm" title="Delete" data-action="delete-item" data-col="${esc(col)}" data-index="${idx}">${iconSvg('trash')}</button>
       </div>
     </div>`;
@@ -1820,7 +2091,7 @@ function securityHtml() {
       <ul class="info-list">
         <li><strong>Real sign-in protection:</strong> Your admin dashboard uses Supabase Auth email &amp; password. Only accounts listed in your secure <code>skt_admins</code> table can edit the website or read guest enquiries.</li>
         <li><strong>Guest privacy:</strong> Phone numbers and trip details sent by travellers are protected by database security rules (RLS) — visitors on your public website cannot read them.</li>
-        <li><strong>Photos:</strong> Uploaded photos go into your private Supabase Storage bucket <code>skt-media</code> (public viewing links for your website, uploads restricted to logged-in admins only).</li>
+        <li><strong>Photos:</strong> Uploaded photos go into your Supabase Storage bucket <code>skt-media</code> (public viewing links so your website can show photos, uploads restricted to logged-in admins only).</li>
       </ul>
       <details class="notes-box" style="margin-top:16px">
         <summary>How to give another trusted team member admin access (optional)</summary>
@@ -2027,7 +2298,7 @@ document.addEventListener('click', async (ev) => {
             const prev = !!item[field];
             item[field] = !prev;
             refreshCollectionListDom();
-            const ok = await persistContent(`${item.name || 'Item'}: ${field === 'enabled' ? (item[field] ? 'now visible on site' : 'now hidden from site') : (item[field] ? 'featured on homepage' : 'removed from featured')}.`);
+            const ok = await persistContent(`${itemDisplayTitle(item)}: ${field === 'enabled' ? (item[field] ? 'now visible on site' : 'now hidden from site') : (item[field] ? 'featured' : 'removed from featured')}.`);
             if (!ok) {
                 item[field] = prev;
                 refreshCollectionListDom();
@@ -2040,11 +2311,11 @@ document.addEventListener('click', async (ev) => {
             const item = state.content[col] && state.content[col][idx];
             if (!item)
                 break;
-            confirmAction(`Delete "${item.name}"?`, `This removes it from your website. You can add a new one later, or untick "Show on site" instead of deleting if you just want to hide it temporarily.`, 'Yes, Delete', async () => {
+            confirmAction(`Delete "${itemDisplayTitle(item)}"?`, `This removes it from your website. You can add a new one later, or untick "Show on site" instead of deleting if you just want to hide it temporarily.`, 'Yes, Delete', async () => {
                 const backup = state.content[col].slice();
                 state.content[col].splice(idx, 1);
                 renderMainOnly();
-                const ok = await persistContent(`${item.name || 'Item'} deleted from your website.`);
+                const ok = await persistContent(`${itemDisplayTitle(item)} deleted from your website.`);
                 if (!ok) {
                     state.content[col] = backup;
                     renderMainOnly();
@@ -2223,6 +2494,55 @@ document.addEventListener('click', async (ev) => {
                 box.innerHTML = roomCatRowsHtml(list);
             break;
         }
+        case 'add-blog-section': {
+            const list = readBlogSectionsRawFromDom();
+            list.push({ heading: '', paragraphsText: '', image: '' });
+            const box = document.getElementById('blog-sections-box');
+            if (box)
+                box.innerHTML = blogSectionsRowsHtml(list);
+            break;
+        }
+        case 'remove-blog-section': {
+            const idx = Number(el.getAttribute('data-index') || 0);
+            const list = readBlogSectionsRawFromDom();
+            list.splice(idx, 1);
+            const box = document.getElementById('blog-sections-box');
+            if (box)
+                box.innerHTML = blogSectionsRowsHtml(list);
+            break;
+        }
+        case 'move-blog-section': {
+            const idx = Number(el.getAttribute('data-index') || 0);
+            const dir = Number(el.getAttribute('data-dir') || '-1');
+            const list = readBlogSectionsRawFromDom();
+            const to = idx + dir;
+            if (to < 0 || to >= list.length)
+                break;
+            const tmp = list[idx];
+            list[idx] = list[to];
+            list[to] = tmp;
+            const box = document.getElementById('blog-sections-box');
+            if (box)
+                box.innerHTML = blogSectionsRowsHtml(list);
+            break;
+        }
+        case 'add-blog-faq': {
+            const list = readBlogFaqsRawFromDom();
+            list.push({ q: '', a: '' });
+            const box = document.getElementById('blog-faqs-box');
+            if (box)
+                box.innerHTML = blogFaqsRowsHtml(list);
+            break;
+        }
+        case 'remove-blog-faq': {
+            const idx = Number(el.getAttribute('data-index') || 0);
+            const list = readBlogFaqsRawFromDom();
+            list.splice(idx, 1);
+            const box = document.getElementById('blog-faqs-box');
+            if (box)
+                box.innerHTML = blogFaqsRowsHtml(list);
+            break;
+        }
         /* Backup / Security */
         case 'download-backup': {
             const payload = JSON.stringify(state.content, null, 2);
@@ -2371,11 +2691,11 @@ document.addEventListener('change', async (ev) => {
         try {
             const txt = await file.text();
             const parsed = JSON.parse(txt);
-            if (!parsed || typeof parsed !== 'object' || !parsed.settings || !Array.isArray(parsed.packages) || !Array.isArray(parsed.destinations)) {
+            if (!parsed || typeof parsed !== 'object' || !parsed.settings || !Array.isArray(parsed.packages)) {
                 pushToast('This file does not look like a valid website backup JSON.', 'err');
                 return;
             }
-            confirmAction('Restore Website Backup?', `This replaces your current packages, destinations, hotels, vehicles and settings with the backup from "${file.name}".`, 'Yes, Restore Backup', async () => {
+            confirmAction('Restore Website Backup?', `This replaces your website's current packages, destinations, hotels, vehicles, testimonials, FAQs, blog posts and settings with the backup from "${file.name}".`, 'Yes, Restore Backup', async () => {
                 state.content = normalizeContent(parsed);
                 const ok = await persistContent('Backup restored! Your live website updates within ~15 seconds.');
                 if (ok)
@@ -2436,10 +2756,10 @@ document.addEventListener('submit', async (ev) => {
                 body: JSON.stringify({ email })
             });
             if (!res.ok) {
-                state.recoveryNotice = 'Could not send reset email right now. If you are the site owner, you can also set a new password in Supabase → Authentication → Users → click your user → Send password recovery or change password.';
+                state.recoveryNotice = 'Supabase could not accept a reset request for that email right now. Please use the guaranteed steps above (Supabase Dashboard → Authentication → Users → click your user → update password).';
             }
             else {
-                state.recoveryNotice = `Password reset requested for ${email}. Please check your email inbox (and spam folder) for a reset link.`;
+                state.recoveryNotice = `Recovery request sent to Supabase for ${email}. Honest note: free Supabase projects often do NOT deliver reset emails to inboxes. If no email arrives within 2 minutes, please use the guaranteed Supabase Dashboard → Authentication → Users steps above instead — no email is needed there.`;
             }
             state.authMode = 'forgot';
             render();
