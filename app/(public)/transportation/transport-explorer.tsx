@@ -5,13 +5,15 @@ import { Search } from 'lucide-react';
 import type { Vehicle } from '@/lib/queries';
 import { VehicleCard } from '@/components/site/cards';
 import { VEHICLE_CORE_CATEGORIES } from '@/lib/permissions';
+import { useLiveVehiclesList } from '@/components/site/use-pages-live';
 
 export function TransportExplorer({ initialVehicles }: { initialVehicles: Vehicle[] }) {
-  const [vehicles, setVehicles] = useState(initialVehicles);
+  const liveVehicles = useLiveVehiclesList(initialVehicles);
+  const [vehicles, setVehicles] = useState(liveVehicles);
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('All');
 
-  useEffect(() => setVehicles(initialVehicles), [initialVehicles]);
+  useEffect(() => setVehicles(liveVehicles), [liveVehicles]);
 
   const cats = useMemo(() => {
     const present = new Set(vehicles.map((v) => v.category));

@@ -1,0 +1,771 @@
+/* ============================================================================
+ * SKT Online Admin — Forms & Modal Editors (Packages, Destinations, Hotels, Vehicles, Settings)
+ * ============================================================================ */
+
+const PKG_CATEGORIES = [
+  'Kashmir family packages', 'Honeymoon packages', 'Luxury Kashmir tours', 'Budget-friendly tours',
+  'Adventure tours', 'Group tours', 'Customized tours', 'Weekend packages'
+];
+
+function makeNewItem(col: string): any {
+  const list = (state.content && state.content[col]) || [];
+  const id = nextId(list);
+  const order = list.length + 1;
+  if (col === 'packages') {
+    return {
+      id, name: '', slug: '', category: PKG_CATEGORIES[0], price: 25000, originalPrice: null,
+      nights: 4, days: 5, route: '', shortDescription: '', description: '',
+      image: '', images: [], hotelCategory: '3★ Comfort Hotels', hotelInfo: '', transportDetails: '',
+      meals: 'Breakfast & Dinner', itinerary: [{ day: 1, title: 'Arrival in Srinagar', description: '', meals: 'Dinner', stay: 'Srinagar' }],
+      activities: [], inclusions: ['Airport pickup and drop in private vehicle', 'Accommodation in hotels as per itinerary', 'Daily breakfast and dinner'],
+      exclusions: ['Airfare / train tickets', 'Personal expenses, tips and pony/horse rides', 'Gulmarg Gondola tickets (as per availability)'],
+      terms: 'Prices are indicative starting rates and can change with season and hotel availability.',
+      badge: 'New', rating: 4.8, featured: false, enabled: true
+    };
+  }
+  if (col === 'destinations') {
+    return {
+      id, name: '', slug: '', region: 'Kashmir Valley', tagline: '', shortDescription: '', description: '',
+      image: '', gallery: [], bestTime: 'March to October', duration: '1–2 days', distanceInfo: '', altitude: '',
+      attractions: [], activities: [], featured: false, enabled: true, sortOrder: order
+    };
+  }
+  if (col === 'hotels') {
+    return {
+      id, name: '', slug: '', location: 'Srinagar', category: '3★ Deluxe', stars: 3, rating: 0, reviewsCount: 0,
+      pricePerNight: 3500,
+      roomCategories: [{ name: 'Deluxe Room', price: 3500, occupancy: '2 Adults' }],
+      facilities: ['Wi-Fi', 'Room Service', 'Power Backup', 'Clean En-suite Bath'],
+      images: [], description: '', address: '', featured: false, enabled: true
+    };
+  }
+  // vehicles
+  return {
+    id, name: '', category: 'Sedan', description: '', image: '',
+    seats: 4, luggage: 2, pricePerDay: 2800, airportPickupPrice: 1200,
+    features: ['Air-conditioned', 'Experienced local driver'], enabled: true, sortOrder: order
+  };
+}
+
+function fieldHtml(label: string, name: string, value: unknown, opts: { type?: string; ph?: string; help?: string; step?: string; required?: boolean } = {}): string {
+  const id = 'f-' + name.replace(/[^a-zA-Z0-9_-]/g, '-') + '-' + Math.floor(Math.random() * 9999);
+  const req = opts.required ? 'required' : '';
+  if (opts.type === 'textarea') {
+    return `<div class="field">
+      <label for="${id}">${esc(label)}</label>
+      <textarea id="${id}" name="${esc(name)}" rows="3" placeholder="${esc(opts.ph || '')}" ${req}>${esc(value)}</textarea>
+      ${opts.help ? `<small class="help">${esc(opts.help)}</small>` : ''}
+    </div>`;
+  }
+  const step = opts.step ? `step="${esc(opts.step)}"` : '';
+  return `<div class="field">
+    <label for="${id}">${esc(label)}</label>
+    <input id="${id}" type="${esc(opts.type || 'text')}" name="${esc(name)}" value="${esc(value)}" placeholder="${esc(opts.ph || '')}" ${step} ${req}/>
+    ${opts.help ? `<small class="help">${esc(opts.help)}</small>` : ''}
+  </div>`;
+}
+
+function toggleHtml(label: string, name: string, checked: boolean, help = ''): string {
+  return `<label class="toggle-row">
+    <div>
+      <div class="toggle-label">${esc(label)}</div>
+      ${help ? `<div class="help">${esc(help)}</div>` : ''}
+    </div>
+    <span class="switch-wrap">
+      <input type="checkbox" name="${esc(name)}" ${checked ? 'checked' : ''}/>
+      <span class="switch"></span>
+    </span>
+  </label>`;
+}
+
+/* --------- Multi-image gallery manager (works inside editor modal) --------- */
+
+const GALLERY_FIELD_LABEL: Record<string, { title: string; help: string }> = {
+  images: { title: 'Package / Hotel Photos', help: 'Upload photos from your phone/computer or paste image links. The first photo (marked ★ Main) is the cover photo.' },
+  gallery: { title: 'Destination Photos', help: 'Add beautiful photos of this place. The first photo (marked ★ Main) is the main cover photo on cards and banners.' }
+};
+
+function galleryHtml(field: string): string {
+  const images: string[] = (state.editing && state.editing.imgs && state.editing.imgs[field]) || [];
+  const meta = GALLERY_FIELD_LABEL[field] || { title: 'Photos', help: '' };
+  return `<div class="box">
+    <div class="box-head">
+      <div>
+        <h4>${esc(meta.title)}</h4>
+        <p>${esc(meta.help)}</p>
+      </div>
+      <span class="count-chip">${images.length} photo${images.length === 1 ? '' : 's'}</span>
+    </div>
+    <div id="gallery-status" class="upload-status"></div>
+    ${images.length ? `<div class="img-grid">${images.map((src, i) => `
+      <div class="img-card">
+        <div class="img-thumb"><img src="${esc(imgUrl(src))}" alt="" loading="lazy" onerror="this.src='data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'120\' height=\'80\'><rect width=\'100%\' height=\'100%\' fill=\'#e6ebe7\'/><text x=\'10\' y=\'45\' font-size=\'12\' fill=\'#567\'>Image</text></svg>')}'"/></div>
+        ${i === 0
+          ? `<div class="img-main-badge">★ Main Photo</div>`
+          : `<button type="button" class="img-make-main" data-action="make-main-image" data-field="${esc(field)}" data-index="${i}">Set as Main</button>`}
+        <button type="button" class="img-remove" title="Remove photo" data-action="remove-image" data-field="${esc(field)}" data-index="${i}">×</button>
+      </div>`).join('')}</div>` : `<div class="empty-mini">No photos yet — upload some below or paste a link.</div>`}
+    <div class="btn-row" style="margin-top:12px">
+      <button type="button" class="btn btn-emerald" data-action="pick-multi-upload" data-field="${esc(field)}">${iconSvg('upload')} Upload Photos</button>
+      <span class="muted-sm">JPG, PNG or WebP — auto-compressed &amp; stored in Supabase</span>
+    </div>
+    <div class="url-add-row">
+      <input type="url" id="gallery-url-${esc(field)}" placeholder="Or paste photo link here — https://..."/>
+      <button type="button" class="btn btn-outline" data-action="add-image-url" data-field="${esc(field)}">Add Link</button>
+    </div>
+  </div>`;
+}
+
+/* --------------------- Single image picker for forms --------------------- */
+
+function singleImageHtml(label: string, inputName: string, currentUrl: string, idSuffix: string, help = '', ph = 'https://... or /images/...'): string {
+  const inpId = 'single-inp-' + idSuffix;
+  const pvId = 'single-pv-' + idSuffix;
+  return `<div class="field">
+    <label for="${inpId}">${esc(label)}</label>
+    <div class="single-img-wrap">
+      <div class="single-pv">${currentUrl ? `<img id="${pvId}" src="${esc(imgUrl(currentUrl))}" alt="" onerror="this.style.display='none'"/>` : `<img id="${pvId}" src="${esc(imgUrl(currentUrl))}" alt="" style="display:none"/>`}</div>
+      <div style="flex:1;min-width:200px">
+        <input type="text" id="${inpId}" name="${esc(inputName)}" value="${esc(currentUrl || '')}" placeholder="${esc(ph)}" data-pv-id="${pvId}"/>
+        <div class="btn-row" style="margin-top:8px">
+          <button type="button" class="btn btn-outline btn-sm" data-action="upload-single-for" data-inp-id="${inpId}" data-pv-id="${pvId}">${iconSvg('upload')} Upload Photo</button>
+        </div>
+        ${help ? `<small class="help">${esc(help)}</small>` : ''}
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ------------------------------ Package editor ------------------------------ */
+
+function openEditor(col: string, index: number) {
+  const arr = (state.content && state.content[col]) || [];
+  const isNew = index < 0;
+  const raw = isNew ? makeNewItem(col) : arr[index];
+  if (!raw) return;
+  const item = JSON.parse(JSON.stringify(raw));
+  const imgs: Record<string, string[]> = {};
+  if (col === 'packages') {
+    item.images = Array.isArray(item.images) && item.images.length ? item.images : (item.image ? [item.image] : []);
+    item.itinerary = Array.isArray(item.itinerary) && item.itinerary.length ? item.itinerary : [{ day: 1, title: '', description: '', meals: '', stay: '' }];
+    imgs.images = item.images.slice();
+  } else if (col === 'destinations') {
+    item.gallery = Array.isArray(item.gallery) ? item.gallery : [];
+    imgs.gallery = item.gallery.length ? item.gallery.slice() : (item.image ? [item.image] : []);
+  } else if (col === 'hotels') {
+    item.images = Array.isArray(item.images) && item.images.length ? item.images : (item.image ? [item.image] : []);
+    item.roomCategories = Array.isArray(item.roomCategories) ? item.roomCategories : [];
+    imgs.images = item.images.slice();
+  }
+  state.editing = { col, index, item, isNew, imgs };
+  const titles: Record<string, string> = { packages: 'Package', destinations: 'Destination', hotels: 'Hotel', vehicles: 'Vehicle' };
+  const body = editorBodyHtml(col, item, imgs);
+  openModal(
+    `${isNew ? 'Add New' : 'Edit'} ${titles[col] || 'Item'}`,
+    `<form id="item-editor-form" data-form="item-editor" novalidate>${body}</form>`,
+    `<button type="button" class="btn btn-ghost" data-action="close-modal">Cancel</button>
+     <button type="submit" form="item-editor-form" class="btn btn-gold btn-lg">${isNew ? 'Add & Publish Live' : 'Save Changes'}</button>`,
+    true
+  );
+}
+
+function editorBodyHtml(col: string, item: any, imgs: Record<string, string[]>): string {
+  if (col === 'packages') {
+    return `
+      ${toggleHtml('Show this package on the website', 'enabled', item.enabled !== false, 'Turn off to hide it from the website without deleting it.')}
+      ${toggleHtml('Featured on Home page', 'featured', !!item.featured, 'Featured packages appear in the main homepage section.')}
+      <div class="box">
+        <h4>Basic Details</h4>
+        <div class="grid-2">
+          ${fieldHtml('Package Name', 'name', item.name, { required: true, ph: 'e.g. Kashmir Honeymoon Special 6N/7D' })}
+          ${fieldHtml('URL Slug (link name)', 'slug', item.slug, { ph: 'Auto-made from name if left blank', help: 'Lowercase letters and hyphens, e.g. kashmir-honeymoon-6n-7d' })}
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="pkg-cat-inp">Category</label>
+            <input id="pkg-cat-inp" list="pkg-cat-list" name="category" value="${esc(item.category)}"/>
+            <datalist id="pkg-cat-list">${PKG_CATEGORIES.map((c) => `<option value="${esc(c)}"></option>`).join('')}</datalist>
+          </div>
+          ${fieldHtml('Badge / Tag (small label on card)', 'badge', item.badge, { ph: 'e.g. Bestseller, Honeymoon Favourite (optional)' })}
+        </div>
+        ${fieldHtml('Tour Route', 'route', item.route, { ph: 'e.g. Srinagar → Gulmarg → Pahalgam → Srinagar' })}
+        ${fieldHtml('Short Description (shown on cards)', 'shortDescription', item.shortDescription, { type: 'textarea', ph: '2–3 sentences that make travellers want to book.' })}
+        ${fieldHtml('Full Description (shown on package page)', 'description', item.description, { type: 'textarea', ph: 'Detailed description of the experience…' })}
+      </div>
+      <div class="box">
+        <h4>Pricing &amp; Duration</h4>
+        <div class="grid-4">
+          ${fieldHtml('Price (₹ per person)', 'price', item.price, { type: 'number', ph: '28500' })}
+          ${fieldHtml('Old Price (₹ strike-through)', 'originalPrice', item.originalPrice === null || item.originalPrice === undefined ? '' : item.originalPrice, { type: 'number', ph: 'Leave blank if no discount' })}
+          ${fieldHtml('Nights', 'nights', item.nights, { type: 'number' })}
+          ${fieldHtml('Days', 'days', item.days, { type: 'number' })}
+        </div>
+        ${fieldHtml('Hotel Category Label', 'hotelCategory', item.hotelCategory, { ph: 'e.g. 3★ Deluxe / Houseboat' })}
+        <small class="help">Leaving Old Price blank removes the discount strike-through.</small>
+      </div>
+      <div id="gallery-box-images">${galleryHtml('images')}</div>
+      <div class="box">
+        <div class="box-head">
+          <div><h4>Day-by-Day Itinerary</h4><p>Shown day-by-day on the package page.</p></div>
+          <button type="button" class="btn btn-outline btn-sm" data-action="add-itinerary-day">+ Add Day</button>
+        </div>
+        <div id="itinerary-list-box">${itineraryRowsHtml(item.itinerary)}</div>
+      </div>
+      <div class="box">
+        <h4>Inclusions, Exclusions &amp; Highlights</h4>
+        <div class="grid-2">
+          ${fieldHtml('What is Included (one per line)', 'inclusions', linesText(item.inclusions), { type: 'textarea', ph: 'Airport transfers\nBreakfast & dinner\nPrivate cab for sightseeing' })}
+          ${fieldHtml('What is Not Included (one per line)', 'exclusions', linesText(item.exclusions), { type: 'textarea', ph: 'Airfare\nLunch and personal expenses' })}
+        </div>
+        ${fieldHtml('Activities / Highlights (one per line)', 'activities', linesText(item.activities), { type: 'textarea', ph: 'Shikara ride on Dal Lake\nGondola visit (own ticket)\nBetaab Valley visit' })}
+        <div class="grid-2">
+          ${fieldHtml('Meals Summary', 'meals', item.meals, { ph: 'e.g. Breakfast & Dinner (MAP)' })}
+          ${fieldHtml('Transport Details', 'transportDetails', item.transportDetails, { ph: 'e.g. Private Sedan / SUV for entire tour' })}
+        </div>
+        ${fieldHtml('Hotel / Stay Details', 'hotelInfo', item.hotelInfo, { type: 'textarea', ph: 'e.g. 2 nights Deluxe Houseboat in Srinagar + 3 nights Hotel in Gulmarg/Pahalgam' })}
+        ${fieldHtml('Important Terms / Cancellation Notes', 'terms', item.terms, { type: 'textarea' })}
+        <div class="grid-2">
+          ${fieldHtml('Display Rating (1–5)', 'rating', item.rating, { type: 'number', step: '0.1' })}
+        </div>
+      </div>
+    `;
+  }
+
+  if (col === 'destinations') {
+    return `
+      ${toggleHtml('Show this destination on the website', 'enabled', item.enabled !== false, 'Hidden destinations are removed from destination pages and lists.')}
+      ${toggleHtml('Featured Destination (Homepage)', 'featured', !!item.featured, 'Featured destinations show in the Popular Destinations section on Home.')}
+      <div class="box">
+        <h4>Destination Details</h4>
+        <div class="grid-2">
+          ${fieldHtml('Destination Name', 'name', item.name, { required: true, ph: 'e.g. Doodhpathri' })}
+          ${fieldHtml('URL Slug', 'slug', item.slug, { ph: 'Auto-made from name if left blank' })}
+        </div>
+        <div class="grid-2">
+          ${fieldHtml('Region', 'region', item.region, { ph: 'e.g. Budgam · Central Kashmir' })}
+          ${fieldHtml('Tagline', 'tagline', item.tagline, { ph: 'e.g. Valley of Milk & Meadows' })}
+        </div>
+        ${fieldHtml('Short Description (for cards)', 'shortDescription', item.shortDescription, { type: 'textarea' })}
+        ${fieldHtml('Full Description (travel guide)', 'description', item.description, { type: 'textarea', ph: 'Write about the scenery, nature, and what travellers can enjoy here…' })}
+      </div>
+      <div id="gallery-box-gallery">${galleryHtml('gallery')}</div>
+      <div class="box">
+        <h4>Travel Facts &amp; Highlights</h4>
+        <div class="grid-2">
+          ${fieldHtml('Best Time to Visit', 'bestTime', item.bestTime, { ph: 'e.g. April to October' })}
+          ${fieldHtml('Suggested Duration', 'duration', item.duration, { ph: 'e.g. Full-day excursion (1 day)' })}
+          ${fieldHtml('Distance / Access', 'distanceInfo', item.distanceInfo, { ph: 'e.g. ~42 km (1.5 hours drive) from Srinagar' })}
+          ${fieldHtml('Altitude', 'altitude', item.altitude, { ph: 'e.g. 2,730 metres (8,957 ft)' })}
+        </div>
+        <div class="grid-2">
+          ${fieldHtml('Top Attractions (one per line)', 'attractions', linesText(item.attractions), { type: 'textarea' })}
+          ${fieldHtml('Activities (one per line)', 'activities', linesText(item.activities), { type: 'textarea' })}
+        </div>
+        ${fieldHtml('Sort Order (smaller shows first)', 'sortOrder', item.sortOrder, { type: 'number' })}
+      </div>
+    `;
+  }
+
+  if (col === 'hotels') {
+    return `
+      <div class="notice-bar">Honest showcase rule: hotel names stay clearly marked <strong>(Sample Listing)</strong> on the public website so travellers know these are example room categories.</div>
+      ${toggleHtml('Show this hotel on the website', 'enabled', item.enabled !== false)}
+      ${toggleHtml('Featured Hotel', 'featured', !!item.featured)}
+      <div class="box">
+        <h4>Hotel Basics</h4>
+        ${fieldHtml('Hotel / Property Name (without Sample Listing tag — tag is added automatically)', 'nameClean', String(item.name || '').replace(/\s*\(Sample Listing\)\s*/gi, '').trim(), { required: true, ph: 'e.g. Valley Pine Retreat' })}
+        <div class="grid-2">
+          ${fieldHtml('Location / Town', 'location', item.location, { ph: 'e.g. Srinagar, Dal Lake Boulevard' })}
+          ${fieldHtml('Category Label', 'category', item.category, { ph: 'e.g. 3★ Deluxe, 4★ Premium, Houseboat, 5★ Luxury' })}
+        </div>
+        <div class="grid-3">
+          ${fieldHtml('Stars (1–5)', 'stars', item.stars, { type: 'number' })}
+          ${fieldHtml('Price Per Night (₹)', 'pricePerNight', item.pricePerNight, { type: 'number' })}
+          ${fieldHtml('Rating (1.0–5.0, 0 if not rated)', 'rating', item.rating, { type: 'number', step: '0.1' })}
+        </div>
+        ${fieldHtml('Short Description', 'description', item.description, { type: 'textarea' })}
+        ${fieldHtml('Address / Area Note', 'address', item.address, { ph: 'e.g. Near Boulevard Road, Srinagar (indicative location)' })}
+      </div>
+      <div id="gallery-box-images">${galleryHtml('images')}</div>
+      <div class="box">
+        <div class="box-head">
+          <div><h4>Room Types &amp; Indicative Tariffs</h4><p>Each room type shows its price per night on the card.</p></div>
+          <button type="button" class="btn btn-outline btn-sm" data-action="add-room-type">+ Add Room Type</button>
+        </div>
+        <div id="roomcat-list-box">${roomCatRowsHtml(item.roomCategories)}</div>
+      </div>
+      <div class="box">
+        ${fieldHtml('Hotel Facilities (one per line)', 'facilities', linesText(item.facilities), { type: 'textarea', ph: 'Free Wi-Fi\nBreakfast included\nRoom service\nParking' })}
+      </div>
+    `;
+  }
+
+  // Vehicles
+  return `
+    ${toggleHtml('Show this vehicle on the website', 'enabled', item.enabled !== false)}
+    <div class="box">
+      <h4>Vehicle Details</h4>
+      ${fieldHtml('Vehicle Name', 'name', item.name, { required: true, ph: 'e.g. Toyota Innova Crysta' })}
+      <div class="grid-2">
+        <div class="field">
+          <label>Vehicle Type / Category</label>
+          <input list="veh-cat-list" name="category" value="${esc(item.category)}"/>
+          <datalist id="veh-cat-list"><option value="Sedan"></option><option value="SUV"></option><option value="Innova Crysta"></option><option value="Tempo Traveller"></option><option value="Luxury Coach"></option></datalist>
+        </div>
+        ${fieldHtml('Sort Order', 'sortOrder', item.sortOrder, { type: 'number' })}
+      </div>
+      <div class="grid-4">
+        ${fieldHtml('Seats (passengers)', 'seats', item.seats, { type: 'number' })}
+        ${fieldHtml('Luggage Bags', 'luggage', item.luggage, { type: 'number' })}
+        ${fieldHtml('Price Per Day (₹)', 'pricePerDay', item.pricePerDay, { type: 'number' })}
+        ${fieldHtml('Airport Pickup/Drop (₹)', 'airportPickupPrice', item.airportPickupPrice, { type: 'number' })}
+      </div>
+      ${fieldHtml('Description', 'description', item.description, { type: 'textarea' })}
+      ${fieldHtml('Features (one per line)', 'features', linesText(item.features), { type: 'textarea', ph: 'Pushback seats\nAmple luggage space\nExperienced hill driver' })}
+    </div>
+    ${singleImageHtml('Vehicle Photo', 'image', item.image || '', 'veh-img', 'Upload a clear side/front photo of the vehicle.')}
+  `;
+}
+
+function itineraryRowsHtml(rows: any[]): string {
+  const list = rows && rows.length ? rows : [{ day: 1, title: '', description: '', meals: '', stay: '' }];
+  return list.map((r: any, i: number) => `
+    <div class="it-day-card" data-it-row="1">
+      <div class="it-day-head">
+        <span class="it-day-num">Day ${i + 1}</span>
+        <div class="btn-row">
+          ${i > 0 ? `<button type="button" class="btn-mini" data-action="move-itinerary" data-index="${i}" data-dir="-1">↑ Move Up</button>` : ''}
+          <button type="button" class="btn-mini danger" data-action="remove-itinerary" data-index="${i}">Remove</button>
+        </div>
+      </div>
+      <input type="hidden" name="it_day_num" value="${i + 1}"/>
+      <div class="grid-2">
+        <input type="text" name="it_title" value="${esc(r.title)}" placeholder="Day title — e.g. Arrival in Srinagar & Shikara Ride"/>
+        <div class="grid-2" style="gap:8px">
+          <input type="text" name="it_stay" value="${esc(r.stay)}" placeholder="Overnight stay (e.g. Srinagar)"/>
+          <input type="text" name="it_meals" value="${esc(r.meals)}" placeholder="Meals (e.g. Dinner)"/>
+        </div>
+      </div>
+      <textarea name="it_desc" rows="2" placeholder="What will guests do and see on this day?">${esc(r.description)}</textarea>
+    </div>
+  `).join('');
+}
+
+function roomCatRowsHtml(rows: any[]): string {
+  const list = rows && rows.length ? rows : [{ name: 'Standard Room', price: 0, occupancy: '2 Adults' }];
+  return list.map((r: any, i: number) => `
+    <div class="room-row" data-room-row="1">
+      <input type="text" name="room_name" value="${esc(r.name)}" placeholder="Room name (e.g. Deluxe Room)"/>
+      <input type="number" name="room_price" value="${esc(r.price)}" placeholder="Price per night (₹)" min="0"/>
+      <input type="text" name="room_occ" value="${esc(r.occupancy)}" placeholder="e.g. 2 Adults"/>
+      <button type="button" class="btn-mini danger" data-action="remove-room" data-index="${i}">×</button>
+    </div>
+  `).join('');
+}
+
+function readItineraryFromDom(): any[] {
+  const rows = Array.prototype.slice.call(document.querySelectorAll('[data-it-row]')) as HTMLElement[];
+  return rows.map((row, i) => ({
+    day: i + 1,
+    title: String((row.querySelector('[name="it_title"]') as HTMLInputElement)?.value || '').trim(),
+    stay: String((row.querySelector('[name="it_stay"]') as HTMLInputElement)?.value || '').trim(),
+    meals: String((row.querySelector('[name="it_meals"]') as HTMLInputElement)?.value || '').trim(),
+    description: String((row.querySelector('[name="it_desc"]') as HTMLTextAreaElement)?.value || '').trim()
+  })).filter((r) => r.title || r.description);
+}
+
+function readRoomsFromDom(): any[] {
+  const rows = Array.prototype.slice.call(document.querySelectorAll('[data-room-row]')) as HTMLElement[];
+  return rows.map((row) => ({
+    name: String((row.querySelector('[name="room_name"]') as HTMLInputElement)?.value || '').trim(),
+    price: Number((row.querySelector('[name="room_price"]') as HTMLInputElement)?.value || 0),
+    occupancy: String((row.querySelector('[name="room_occ"]') as HTMLInputElement)?.value || '').trim() || '2 Adults'
+  })).filter((r) => r.name);
+}
+
+function refreshEditorGalleryDom(field: string) {
+  if (!state.editing) return;
+  const box = document.getElementById('gallery-box-' + field);
+  if (box) box.innerHTML = galleryHtml(field);
+}
+
+async function readEditorForm(form: HTMLFormElement): Promise<void> {
+  if (!state.editing) return;
+  const { col, index, item, isNew } = state.editing;
+  const fd = new FormData(form);
+  const str = (k: string) => String(fd.get(k) || '').trim();
+  const num = (k: string, fallback = 0) => {
+    const v = fd.get(k);
+    if (v === null || String(v).trim() === '') return fallback;
+    const n = Number(v);
+    return Number.isFinite(n) ? n : fallback;
+  };
+  const checked = (k: string) => fd.get(k) === 'on';
+
+  if (!str('name') && col !== 'hotels') {
+    pushToast('Please enter a name before saving.', 'err');
+    return;
+  }
+
+  let updated: any = { ...item };
+  if (col === 'packages') {
+    const imgs = (state.editing.imgs && state.editing.imgs.images) || [];
+    const nights = Math.max(1, num('nights', item.nights || 1));
+    let days = Math.max(1, num('days', item.days || nights + 1));
+    if (!days) days = nights + 1;
+    const slug = slugify(str('slug') || str('name')) || ('package-' + nextId(state.content.packages));
+    updated = {
+      ...updated,
+      name: str('name'),
+      slug,
+      category: str('category') || PKG_CATEGORIES[0],
+      badge: str('badge'),
+      route: str('route'),
+      shortDescription: str('shortDescription'),
+      description: str('description'),
+      price: num('price', 0),
+      originalPrice: String(fd.get('originalPrice') || '').trim() === '' ? null : num('originalPrice', 0),
+      nights,
+      days,
+      hotelCategory: str('hotelCategory'),
+      images: imgs.slice(),
+      image: imgs[0] || item.image || '/images/hero/dal-sunset.webp',
+      itinerary: readItineraryFromDom(),
+      inclusions: splitLines(str('inclusions')),
+      exclusions: splitLines(str('exclusions')),
+      activities: splitLines(str('activities')),
+      meals: str('meals'),
+      transportDetails: str('transportDetails'),
+      hotelInfo: str('hotelInfo'),
+      terms: str('terms'),
+      rating: Math.max(0, Math.min(5, num('rating', 4.8))),
+      featured: checked('featured'),
+      enabled: checked('enabled')
+    };
+  } else if (col === 'destinations') {
+    const gallery = (state.editing.imgs && state.editing.imgs.gallery) || [];
+    const slug = slugify(str('slug') || str('name')) || ('destination-' + nextId(state.content.destinations));
+    updated = {
+      ...updated,
+      name: str('name'),
+      slug,
+      region: str('region'),
+      tagline: str('tagline'),
+      shortDescription: str('shortDescription'),
+      description: str('description'),
+      gallery: gallery.slice(),
+      image: gallery[0] || item.image || '/images/hero/dal-sunset.webp',
+      bestTime: str('bestTime'),
+      duration: str('duration'),
+      distanceInfo: str('distanceInfo'),
+      altitude: str('altitude'),
+      attractions: splitLines(str('attractions')),
+      activities: splitLines(str('activities')),
+      featured: checked('featured'),
+      enabled: checked('enabled'),
+      sortOrder: num('sortOrder', index + 1)
+    };
+  } else if (col === 'hotels') {
+    const cleanName = String(fd.get('nameClean') || '').trim();
+    if (!cleanName) { pushToast('Please enter a hotel name.', 'err'); return; }
+    const imgs = (state.editing.imgs && state.editing.imgs.images) || [];
+    updated = {
+      ...updated,
+      name: cleanName.replace(/\s*\(Sample Listing\)\s*/gi, '') + ' (Sample Listing)',
+      slug: slugify(cleanName) || ('hotel-' + nextId(state.content.hotels)),
+      location: str('location'),
+      category: str('category'),
+      stars: Math.max(1, Math.min(5, Math.round(num('stars', 3)))),
+      pricePerNight: num('pricePerNight', 0),
+      rating: Math.max(0, Math.min(5, num('rating', 0))),
+      reviewsCount: Number(updated.reviewsCount || 0),
+      description: str('description'),
+      address: str('address'),
+      images: imgs.slice(),
+      roomCategories: readRoomsFromDom(),
+      facilities: splitLines(str('facilities')),
+      featured: checked('featured'),
+      enabled: checked('enabled')
+    };
+  } else if (col === 'vehicles') {
+    updated = {
+      ...updated,
+      name: str('name'),
+      category: str('category') || 'Sedan',
+      description: str('description'),
+      seats: Math.max(1, Math.round(num('seats', 4))),
+      luggage: Math.max(0, Math.round(num('luggage', 2))),
+      pricePerDay: num('pricePerDay', 0),
+      airportPickupPrice: num('airportPickupPrice', 0),
+      features: splitLines(str('features')),
+      image: str('image') || item.image || '/images/vehicles/sedan.webp',
+      enabled: checked('enabled'),
+      sortOrder: num('sortOrder', index + 1)
+    };
+  }
+
+  const arr = state.content[col];
+  if (isNew) {
+    // Ensure unique numeric id and non-clashing slug for new items
+    let candidateSlug = updated.slug;
+    let n = 2;
+    while (arr.some((x: any, i: number) => i !== index && x.slug === candidateSlug)) {
+      candidateSlug = `${updated.slug}-${n++}`;
+    }
+    updated.id = nextId(arr);
+    updated.slug = candidateSlug;
+    arr.unshift(updated);
+  } else {
+    arr[index] = updated;
+  }
+
+  const ok = await persistContent(isNew ? `${updated.name} added! Live website updates in ~15 seconds.` : `${updated.name} updated! Live website updates in ~15 seconds.`);
+  if (ok) {
+    state.editing = null;
+    closeModal();
+    renderMainOnly();
+  } else {
+    // Revert local array change so UI matches Supabase truth until save succeeds
+    if (isNew) arr.shift();
+  }
+}
+
+/* =========================== Site Settings Forms =========================== */
+
+const SETTINGS_SUBS = [
+  { id: 'contact', label: 'Contact & WhatsApp' },
+  { id: 'hero', label: 'Homepage & Hero Slides' },
+  { id: 'brand', label: 'Logo & Brand Colours' },
+  { id: 'offers', label: 'Offers, Stats & About' },
+  { id: 'footer', label: 'Footer & Links' }
+];
+
+let currentHeroSlidesDraft: any[] | null = null;
+
+function heroSlidesRowsHtml(rows: any[]): string {
+  return rows.map((r: any, i: number) => {
+    const sid = `hero-${i}`;
+    return `<div class="hero-edit-card" data-hero-row="1">
+      <div class="it-day-head">
+        <span class="it-day-num">Slide ${i + 1}</span>
+        <button type="button" class="btn-mini danger" data-action="remove-hero-slide" data-index="${i}">Remove Slide</button>
+      </div>
+      ${singleImageHtml('Slide Background Photo', `hero_image_${i}`, r.image || '', sid, 'Tip: Wide landscape photos look best (1600px+ wide). Upload your own Kashmir photos!')}
+      <div class="grid-2">
+        ${fieldHtml('Location Label', `hero_location_${i}`, r.location || '', { ph: 'e.g. Gulmarg, Kashmir' })}
+        ${fieldHtml('Short Caption', `hero_caption_${i}`, r.caption || '', { ph: 'One poetic line about the view' })}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function readHeroSlidesFromDom(): any[] {
+  const rows = Array.prototype.slice.call(document.querySelectorAll('[data-hero-row]')) as HTMLElement[];
+  const prevSlides = Array.isArray(state.content.settings.heroSlides) ? state.content.settings.heroSlides : [];
+  return rows.map((row, i) => {
+    const t = Array.prototype.slice.call(row.querySelectorAll('input[type="text"]')) as HTMLInputElement[];
+    return {
+      id: String((prevSlides[i] || {}).id || `slide-${Date.now()}-${i}`),
+      image: String((t[0] || {}).value || '').trim(),
+      location: String((t[1] || {}).value || '').trim(),
+      caption: String((t[2] || {}).value || '').trim()
+    };
+  });
+}
+
+function settingsFormHtml(sub: string): string {
+  const s = state.content.settings || {};
+
+  if (sub === 'contact') {
+    return `
+      <div class="notice-bar">These details appear in the header, footer, contact page, floating WhatsApp button, and booking form. Once you enter your real phone number and WhatsApp number here and save, <strong>the live website starts using them automatically within ~15 seconds</strong>.</div>
+      <div class="box">
+        <h4>Phone, WhatsApp &amp; Email</h4>
+        <div class="grid-2">
+          ${fieldHtml('Phone Number Shown to Visitors', 'contactPhone', s.contactPhone, { ph: '+91 98765 43210', help: 'Shown on Contact page, header and "Call Now" links.' })}
+          ${fieldHtml('Public Enquiry Email', 'contactEmail', s.contactEmail, { ph: 'bookings@yourdomain.com', help: 'Used for mailto enquiry links and shown on Contact page.' })}
+        </div>
+        <div class="grid-2">
+          ${fieldHtml('WhatsApp Number (without + is fine)', 'whatsappNumber', s.whatsappNumber, { ph: 'e.g. 9876543210', help: 'Enter 10-digit Indian mobile number, or full number with country code like 919876543210. Spaces and +91 are handled automatically.' })}
+          ${fieldHtml('Country Code (digits only)', 'whatsappCountryCode', s.whatsappCountryCode || '91', { ph: '91', help: '91 for India. Leave as 91 for Indian numbers.' })}
+        </div>
+        ${toggleHtml('Enable WhatsApp Buttons', 'whatsappEnabled', s.whatsappEnabled !== false, 'Turn this on so floating WhatsApp button and "Enquire on WhatsApp" buttons work.')}
+        ${fieldHtml('Default WhatsApp Greeting Message', 'whatsappDefaultMessage', s.whatsappDefaultMessage, { type: 'textarea', ph: 'Assalam-o-Alaikum! I would like to enquire about Kashmir tour packages.' })}
+      </div>
+      <div class="box">
+        <h4>Office Address, Hours &amp; Map</h4>
+        ${fieldHtml('Office / Business Address', 'businessAddress', s.businessAddress, { type: 'textarea' })}
+        <div class="grid-2">
+          ${fieldHtml('Business Hours Text', 'businessHours', s.businessHours, { ph: 'Mon–Sun, 9:00 AM – 8:00 PM' })}
+          ${fieldHtml('Google Maps Share Link', 'mapsLink', s.mapsLink)}
+        </div>
+      </div>
+    `;
+  }
+
+  if (sub === 'hero') {
+    const slides = Array.isArray(s.heroSlides) ? s.heroSlides.slice() : [];
+    currentHeroSlidesDraft = slides;
+    return `
+      <div class="box">
+        <h4>Homepage Big Heading</h4>
+        ${fieldHtml('Hero Kicker (small top line)', 'heroKicker', s.heroKicker, { ph: 'e.g. Handcrafted Kashmir Holidays' })}
+        ${fieldHtml('Main Hero Heading (big title)', 'homepageHeading', s.homepageHeading)}
+        ${fieldHtml('Hero Description', 'homepageDescription', s.homepageDescription, { type: 'textarea' })}
+      </div>
+      <div class="box">
+        <div class="box-head">
+          <div><h4>Hero Slideshow Photos</h4><p>Large full-screen banner photos at the top of your homepage.</p></div>
+          <button type="button" class="btn btn-outline btn-sm" data-action="add-hero-slide">+ Add Slide</button>
+        </div>
+        <div id="hero-slides-box">${heroSlidesRowsHtml(slides)}</div>
+      </div>
+      <div class="box">
+        <h4>Intro Section ("Why Choose Us")</h4>
+        ${fieldHtml('Intro Heading', 'introHeading', s.introHeading)}
+        ${fieldHtml('Intro Text (separate paragraphs with an empty line)', 'introText', s.introText, { type: 'textarea' })}
+      </div>
+    `;
+  }
+
+  if (sub === 'brand') {
+    return `
+      <div class="box">
+        <h4>Brand Name &amp; Tagline</h4>
+        <div class="grid-2">
+          ${fieldHtml('Business / Site Name', 'siteName', s.siteName)}
+          ${fieldHtml('Short Name', 'companyShort', s.companyShort)}
+        </div>
+        ${fieldHtml('Tagline', 'tagline', s.tagline)}
+        ${singleImageHtml('Logo Image (optional — leave blank for built-in mountain crest)', 'logoUrl', s.logoUrl || '', 'brand-logo', 'Recommended: square PNG/WebP with transparent background.')}
+        ${singleImageHtml('Favicon (browser tab icon — optional)', 'faviconUrl', s.faviconUrl || '', 'brand-fav', '', 'https://...')}
+      </div>
+      <div class="box">
+        <h4>Brand Colours</h4>
+        <p class="muted-sm" style="margin-bottom:12px">Used for buttons, headers and highlights across the public website.</p>
+        <div class="color-grid">
+          ${colorInputHtml('Main Emerald Colour', 'brandPrimary', s.brandPrimary || '#0E3B2E')}
+          ${colorInputHtml('Gold Accent Colour', 'brandGold', s.brandGold || '#C99A3B')}
+          ${colorInputHtml('Mountain Accent Colour', 'brandMountain', s.brandMountain || '#2D5D7C')}
+          ${colorInputHtml('Ivory Background Tint', 'brandIvory', s.brandIvory || '#F7F5EF')}
+        </div>
+      </div>
+    `;
+  }
+
+  if (sub === 'offers') {
+    const trustText = Array.isArray(s.aboutTrust) ? s.aboutTrust.join('\n') : String(s.aboutTrust || '');
+    return `
+      <div class="box">
+        <h4>Special Offers Banner (Homepage)</h4>
+        ${fieldHtml('Offer Badge Label', 'offerBadge', s.offerBadge)}
+        ${fieldHtml('Offer Title (leave blank to hide offer banner on homepage)', 'offerTitle', s.offerTitle)}
+        ${fieldHtml('Offer Details', 'offerText', s.offerText, { type: 'textarea' })}
+        ${fieldHtml('Offer Small Note', 'offerNote', s.offerNote)}
+        ${singleImageHtml('Offer Photo', 'offerImage', s.offerImage || '', 'offer-img')}
+      </div>
+      <div class="box">
+        <h4>Stats Bar (4 numbers on homepage)</h4>
+        <div class="grid-4">
+          ${fieldHtml('Travellers', 'statsTravellers', s.statsTravellers)}
+          ${fieldHtml('Rating', 'statsRating', s.statsRating)}
+          ${fieldHtml('Experience', 'statsExperience', s.statsExperience)}
+          ${fieldHtml('Support', 'statsSupport', s.statsSupport)}
+        </div>
+      </div>
+      <div class="box">
+        <h4>Promise Cards ("Why Choose Us" — 5 lines, Title — Description)</h4>
+        ${fieldHtml('Trust Points (one per line, e.g. Title — Details)', 'aboutTrustLines', trustText, { type: 'textarea', help: 'Format: Title — Short explanation (use a dash — between title and text). One promise per line.' })}
+      </div>
+    `;
+  }
+
+  // footer
+  return `
+    <div class="box">
+      <h4>Bottom Call-to-Action Section</h4>
+      ${fieldHtml('CTA Heading', 'ctaTitle', s.ctaTitle)}
+      ${fieldHtml('CTA Text', 'ctaText', s.ctaText, { type: 'textarea' })}
+    </div>
+    <div class="box">
+      <h4>Footer Text &amp; Social Media Links</h4>
+      ${fieldHtml('Footer About Paragraph', 'footerAbout', s.footerAbout, { type: 'textarea' })}
+      ${fieldHtml('Footer Bottom Small Note', 'footerNote', s.footerNote)}
+      <div class="grid-2">
+        ${fieldHtml('Instagram Link', 'socialInstagram', s.socialInstagram, { ph: 'https://instagram.com/yourpage' })}
+        ${fieldHtml('Facebook Link', 'socialFacebook', s.socialFacebook, { ph: 'https://facebook.com/yourpage' })}
+        ${fieldHtml('YouTube Link', 'socialYoutube', s.socialYoutube, { ph: 'https://youtube.com/@...' })}
+        ${fieldHtml('Pinterest / Other Social Link', 'socialPinterest', s.socialPinterest)}
+      </div>
+    </div>
+  `;
+}
+
+function colorInputHtml(label: string, name: string, val: string): string {
+  return `<div class="color-field">
+    <label>${esc(label)}</label>
+    <div class="color-row">
+      <input type="color" class="color-swatch" value="${esc(/^#[0-9a-fA-F]{6}$/.test(val) ? val : '#0E3B2E')}" aria-label="${esc(label)} colour picker"/>
+      <input type="text" name="${esc(name)}" value="${esc(val)}"/>
+    </div>
+  </div>`;
+}
+
+async function saveSettingsForm(sub: string, form: HTMLFormElement): Promise<void> {
+  const fd = new FormData(form);
+  const str = (k: string) => String(fd.get(k) || '').trim();
+  const next = { ...state.content.settings };
+
+  if (sub === 'contact') {
+    next.contactPhone = str('contactPhone');
+    next.contactEmail = str('contactEmail');
+    next.whatsappNumber = str('whatsappNumber');
+    next.whatsappCountryCode = str('whatsappCountryCode') || '91';
+    next.whatsappEnabled = fd.get('whatsappEnabled') === 'on';
+    next.whatsappDefaultMessage = str('whatsappDefaultMessage');
+    next.businessAddress = str('businessAddress');
+    next.businessHours = str('businessHours');
+    next.mapsLink = str('mapsLink');
+  } else if (sub === 'hero') {
+    next.heroKicker = str('heroKicker');
+    next.homepageHeading = str('homepageHeading');
+    next.homepageDescription = str('homepageDescription');
+    next.heroSlides = readHeroSlidesFromDom().filter((s: any) => s.image);
+    next.introHeading = str('introHeading');
+    next.introText = str('introText');
+  } else if (sub === 'brand') {
+    next.siteName = str('siteName') || next.siteName;
+    next.companyShort = str('companyShort');
+    next.tagline = str('tagline');
+    next.logoUrl = str('logoUrl');
+    next.faviconUrl = str('faviconUrl');
+    next.brandPrimary = str('brandPrimary') || '#0E3B2E';
+    next.brandGold = str('brandGold') || '#C99A3B';
+    next.brandMountain = str('brandMountain') || '#2D5D7C';
+    next.brandIvory = str('brandIvory') || '#F7F5EF';
+  } else if (sub === 'offers') {
+    next.offerBadge = str('offerBadge');
+    next.offerTitle = str('offerTitle');
+    next.offerText = str('offerText');
+    next.offerNote = str('offerNote');
+    next.offerImage = str('offerImage');
+    next.statsTravellers = str('statsTravellers');
+    next.statsRating = str('statsRating');
+    next.statsExperience = str('statsExperience');
+    next.statsSupport = str('statsSupport');
+    next.aboutTrust = splitLines(str('aboutTrustLines'));
+  } else if (sub === 'footer') {
+    next.ctaTitle = str('ctaTitle');
+    next.ctaText = str('ctaText');
+    next.footerAbout = str('footerAbout');
+    next.footerNote = str('footerNote');
+    next.socialInstagram = str('socialInstagram');
+    next.socialFacebook = str('socialFacebook');
+    next.socialYoutube = str('socialYoutube');
+    next.socialPinterest = str('socialPinterest');
+  }
+
+  state.content.settings = next;
+  const ok = await persistContent('Settings saved! Your live website will update in ~15 seconds.');
+  if (!ok) renderMainOnly();
+}

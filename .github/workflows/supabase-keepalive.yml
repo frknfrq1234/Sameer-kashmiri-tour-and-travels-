@@ -1,0 +1,58 @@
+name: Supabase Free Plan Keep-Alive
+
+# Supabase Free projects pause after ~1 week without activity.
+# This lightweight scheduled job makes one tiny public read of skt_content
+# every 3 days using the PUBLIC publishable/anon key from pages-supabase.json.
+# It never touches service_role keys and skips cleanly until Supabase is linked.
+
+on:
+  schedule:
+    - cron: '30 3 */3 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping-supabase:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out pages-supabase.json
+        uses: actions/checkout@v4
+
+      - name: Ping skt_content via public REST API
+        run: |
+          node -e '
+            const fs = require("fs");
+            const cfg = JSON.parse(fs.readFileSync("pages-supabase.json", "utf8"));
+            const url = String(cfg.url || "").trim().replace(/\/+$/, "");
+            const key = String(cfg.anonKey || "").trim();
+            if (!url || !key) {
+              console.log("Supabase is not linked in pages-supabase.json yet — skipping keep-alive ping.");
+              process.exit(0);
+            }
+            const headers = { apikey: key };
+            if (key.startsWith("eyJ")) headers.Authorization = "Bearer " + key;
+            const endpoint = url + "/rest/v1/skt_content?select=id&limit=1";
+            const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+            (async () => {
+              for (let attempt = 1; attempt <= 3; attempt++) {
+                try {
+                  const res = await fetch(endpoint, { headers, signal: AbortSignal.timeout(25000) });
+                  if (res.ok) {
+                    console.log("Supabase keep-alive OK (HTTP " + res.status + ")");
+                    process.exit(0);
+                  }
+                  console.warn("Attempt " + attempt + ": HTTP " + res.status + " from Supabase REST");
+                } catch (err) {
+                  console.warn("Attempt " + attempt + " network/timeout error: " + err.message);
+                }
+                if (attempt < 3) {
+                  console.log("Waiting 25s before retry (in case the free project is waking from pause)…");
+                  await sleep(25000);
+                }
+              }
+              console.error("Supabase did not respond after 3 attempts. Check the Supabase dashboard to resume the project.");
+              process.exit(1);
+            })();
+          '

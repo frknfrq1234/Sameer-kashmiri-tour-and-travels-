@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { getPublicSettings } from '@/lib/queries';
 import { SiteSettingsProvider } from '@/components/site/settings-provider';
+import { BrandVarsScope } from '@/components/site/brand-vars-scope';
 import { SiteHeader } from '@/components/site/header';
 import { SiteFooter } from '@/components/site/footer';
 import { FloatingActions, PageViewBeacon, AutoRefreshOnFocus, IntroLoader } from '@/components/site/extras';
@@ -69,20 +70,8 @@ export default function PublicSiteLayout({ children }: { children: React.ReactNo
   return (
     <SiteSettingsProvider initialSettings={{ ...settings, privacyPolicy: '', termsContent: '' }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(travelAgencyJsonLd).replace(/</g, '\\u003c') }} />
-      <div
-        className="flex min-h-screen flex-col bg-ivory"
-        style={{
-          '--brand-primary': settings.brandPrimary,
-          '--brand-primary-rgb': hexToRgbTriplet(settings.brandPrimary, '14 59 46'),
-          '--brand-gold': settings.brandGold,
-          '--brand-gold-rgb': hexToRgbTriplet(settings.brandGold, '201 154 59'),
-          '--brand-mountain': settings.brandMountain,
-          '--brand-mountain-rgb': hexToRgbTriplet(settings.brandMountain, '45 93 124'),
-          '--brand-ivory': settings.brandIvory,
-          '--brand-ivory-rgb': hexToRgbTriplet(settings.brandIvory, '247 245 239')
-        } as React.CSSProperties}
-      >
-        <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[110] focus:rounded-xl focus:bg-brand focus:px-5 focus:py-3 focus:text-white">
+      <BrandVarsScope fallback={{}}>
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[110] focus:rounded-xl focus:bg-brand focus:px-5 focus:py-3 focus:text-white">
           Skip to main content
         </a>
         <IntroLoader />
@@ -94,7 +83,7 @@ export default function PublicSiteLayout({ children }: { children: React.ReactNo
         </main>
         <SiteFooter />
         <FloatingActions />
-      </div>
+      </BrandVarsScope>
     </SiteSettingsProvider>
   );
 }

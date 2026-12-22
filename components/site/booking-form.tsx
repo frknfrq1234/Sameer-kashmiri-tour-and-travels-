@@ -1,6 +1,8 @@
 'use client';
 
 import { imgSrc, IS_STATIC_SITE, formatDateReadable, buildPhoneTelHref } from '@/lib/site-utils';
+import { submitPagesEnquiry } from '@/lib/pages-live';
+import { useLivePackagesList, useLiveDestinationsList } from './use-pages-live';
 
 
 import React, { useEffect, useMemo, useState } from 'react';
@@ -43,8 +45,8 @@ interface EnquiryResult {
 }
 
 export function BookingForm({
-  packages: initialPackages,
-  destinations: initialDestinations,
+  packages: initialPackagesProp,
+  destinations: initialDestinationsProp,
   prefill = {},
   mode = 'booking'
 }: {
@@ -55,6 +57,9 @@ export function BookingForm({
 }) {
   const { settings, whatsappUrl } = useSiteSettings();
   const isContact = mode === 'contact';
+  const initialPackages = useLivePackagesList(initialPackagesProp);
+  const initialDestinations = useLiveDestinationsList(initialDestinationsProp);
+  const [liveSaved, setLiveSaved] = useState(false);
 
   const findInitialPkg = useMemo(() => {
     const byId = prefill.packageId ? initialPackages.find((p) => String(p.id) === String(prefill.packageId)) : undefined;
@@ -216,6 +221,21 @@ export function BookingForm({
       const mailto = settings.contactEmail
         ? `mailto:${settings.contactEmail}?subject=${encodeURIComponent(isContact ? `Website enquiry from ${form.name.trim()}` : `Kashmir trip enquiry from ${form.name.trim()}`)}&body=${encodeURIComponent(message)}`
         : '';
+      const savedOk = await submitPagesEnquiry({
+        kind: isContact ? 'contact' : 'booking',
+        name: form.name.trim(),
+        phone: form.phone.trim(),
+        email: form.email.trim(),
+        package_name: isContact ? '' : form.package_name,
+        destination: form.preferred_destination,
+        arrival_date: isContact ? '' : form.arrival_date,
+        departure_date: isContact ? '' : form.departure_date,
+        adults: Number(form.adults || 2),
+        children: Number(form.children || 0),
+        hotel_category: form.hotel_category,
+        message: extraMsg || message
+      });
+      setLiveSaved(savedOk);
       setStaticWa(waUrl);
       setStaticMailto(mailto);
       setStaticSent(true);
@@ -271,6 +291,7 @@ export function BookingForm({
 
   const reset = () => {
     setStaticSent(false);
+    setLiveSaved(false);
     setStaticWa('');
     setResult(null);
     setError('');
@@ -308,7 +329,9 @@ export function BookingForm({
                 : 'Please tap the button below to send your enquiry directly to us by email, and our Kashmir travel specialist will reply to you personally.'}
             </p>
             <p className="mt-3 rounded-xl bg-ivory px-4 py-3 text-xs leading-relaxed text-slate-500">
-              Note: This website runs on static GitHub Pages hosting, so enquiries are sent straight to the business team via WhatsApp or email rather than saved in an online booking database.
+              {liveSaved
+                ? 'Your enquiry has been recorded in our team\'s online enquiries list, and WhatsApp has been prepared with your details. For the fastest personal reply, press Send in WhatsApp now.'
+                : 'Note: This website runs on static GitHub Pages hosting, so enquiries are sent straight to the business team via WhatsApp or email rather than saved in an online booking database.'}
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               {staticWa && (

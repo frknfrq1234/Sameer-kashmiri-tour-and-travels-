@@ -8,6 +8,7 @@ import { Search, RotateCcw, Compass, X, Sparkles } from 'lucide-react';
 import type { TourPackage } from '@/lib/queries';
 import { PACKAGE_CATEGORIES } from '@/lib/permissions';
 import { PackageCard } from '@/components/site/cards';
+import { useLivePackagesList } from '@/components/site/use-pages-live';
 
 const SHORT_MAP: Record<string, string> = {
   family: 'Kashmir family packages',
@@ -34,7 +35,8 @@ export function PackagesExplorer({ initialPackages, initialCategory = 'All' }: {
     return found || 'All';
   };
 
-  const [packages, setPackages] = useState(initialPackages);
+  const liveInitialPackages = useLivePackagesList(initialPackages);
+  const [packages, setPackages] = useState(liveInitialPackages);
   const [q, setQ] = useState('');
   const [category, setCategory] = useState(() => normaliseCat(initialCategory));
   const [budget, setBudget] = useState('all');
@@ -42,8 +44,8 @@ export function PackagesExplorer({ initialPackages, initialCategory = 'All' }: {
   const [sort, setSort] = useState('recommended');
 
   useEffect(() => {
-    setPackages(initialPackages);
-  }, [initialPackages]);
+    setPackages(liveInitialPackages);
+  }, [liveInitialPackages]);
 
   useEffect(() => {
     setCategory(normaliseCat(initialCategory));

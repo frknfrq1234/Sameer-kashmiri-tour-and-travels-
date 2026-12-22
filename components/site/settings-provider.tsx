@@ -7,6 +7,7 @@ import { imgSrc } from '@/lib/site-utils';
 import React, { createContext, useContext, useEffect, useState, useMemo } from 'react';
 import type { SiteSettings } from '@/lib/site-utils';
 import { buildWhatsAppUrl } from '@/lib/site-utils';
+import { usePublicLiveData } from './use-pages-live';
 
 interface SiteSettingsContextValue {
   settings: SiteSettings;
@@ -19,7 +20,9 @@ const SiteSettingsContext = createContext<SiteSettingsContextValue>({
 });
 
 export function SiteSettingsProvider({ initialSettings, children }: { initialSettings: SiteSettings; children: React.ReactNode }) {
-  const [settings, setSettings] = useState<SiteSettings>(initialSettings);
+  const [stateSettings, setSettings] = useState<SiteSettings>(initialSettings);
+  const liveData = usePublicLiveData();
+  const settings: SiteSettings = liveData?.settings ? { ...stateSettings, ...liveData.settings } : stateSettings;
 
   useEffect(() => {
     setSettings(initialSettings);

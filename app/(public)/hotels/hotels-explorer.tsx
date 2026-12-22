@@ -6,14 +6,16 @@ import { useEffect, useMemo, useState } from 'react';
 import { Search, RotateCcw, Building2 } from 'lucide-react';
 import type { Hotel } from '@/lib/queries';
 import { HotelCard } from '@/components/site/cards';
+import { useLiveHotelsList } from '@/components/site/use-pages-live';
 
 export function HotelsExplorer({ initialHotels }: { initialHotels: Hotel[] }) {
-  const [hotels, setHotels] = useState(initialHotels);
+  const liveHotels = useLiveHotelsList(initialHotels);
+  const [hotels, setHotels] = useState(liveHotels);
   const [loc, setLoc] = useState('All');
   const [cat, setCat] = useState('All');
   const [q, setQ] = useState('');
 
-  useEffect(() => setHotels(initialHotels), [initialHotels]);
+  useEffect(() => setHotels(liveHotels), [liveHotels]);
 
   useEffect(() => {
     if (IS_STATIC_SITE) return;

@@ -7,6 +7,7 @@ import { Search, X, MapPin, RotateCcw } from 'lucide-react';
 import type { Destination, TourPackage, Vehicle, Hotel, Testimonial, Faq, Personality } from '@/lib/queries';
 import { DestinationCard } from '@/components/site/cards';
 import { useLiveCatalog } from '@/components/site/use-live-catalog';
+import { useLiveDestinationsList } from '@/components/site/use-pages-live';
 
 interface Props {
   initialDestinations: Destination[];
@@ -29,7 +30,7 @@ export function DestinationsExplorer(props: Props) {
     faqs: props.initialFaqs,
     personalities: props.initialPersonalities
   });
-  const destinations = live.destinations;
+  const destinations = useLiveDestinationsList(live.destinations);
 
   const [q, setQ] = useState('');
   const [region, setRegion] = useState(props.initialRegion || 'All');
