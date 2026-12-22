@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /Sameer-kashmiri-tour-and-travels-/admin/
 
 Sitemap: https://frknfrq1234.github.io/Sameer-kashmiri-tour-and-travels-/sitemap.xml
