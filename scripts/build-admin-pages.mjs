@@ -77,7 +77,13 @@ try {
   <style>${css}</style>
 </head>
 <body>
-  <noscript><p style="padding:32px;text-align:center;font-family:sans-serif;color:#0E3B2E">Please enable JavaScript to open the Admin Panel.</p></noscript>
+  <div class="boot-screen" style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0E3B2E;color:#F7F5EF;font-family:system-ui,sans-serif">
+    <div style="text-align:center">
+      <h1 style="color:#F7F5EF;font-size:22px;margin-bottom:8px">Sameer Kashmiri Tour &amp; Travels — Admin Panel</h1>
+      <p style="margin:0;opacity:0.85">Opening your secure dashboard…</p>
+    </div>
+  </div>
+  <noscript><p style="padding:32px;text-align:center;font-family:sans-serif;color:#0E3B2E;background:#F7F5EF">Please enable JavaScript to open the Admin Panel. Only authorized admins can sign in.</p></noscript>
   <script>
     window.__SKT_CONFIG__ = ${safeJson(publicCfg)};
     window.__SKT_SEED__ = ${safeJson(seed)};
