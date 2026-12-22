@@ -751,11 +751,12 @@ async function readEditorForm(form: HTMLFormElement): Promise<void> {
 /* =========================== Site Settings Forms =========================== */
 
 const SETTINGS_SUBS = [
+  { id: 'brand', label: 'Business Name & Logo' },
   { id: 'contact', label: 'Contact & WhatsApp' },
-  { id: 'hero', label: 'Homepage & Hero Slides' },
-  { id: 'brand', label: 'Logo & Brand Colours' },
-  { id: 'offers', label: 'Offers, Stats & About' },
-  { id: 'footer', label: 'Footer & Links' }
+  { id: 'hero', label: 'Homepage & Banner' },
+  { id: 'offers', label: 'Offers & Stats' },
+  { id: 'pages', label: 'About & Page Text' },
+  { id: 'footer', label: 'Footer & Social Links' }
 ];
 
 let currentHeroSlidesDraft: any[] | null = null;
@@ -777,16 +778,17 @@ function heroSlidesRowsHtml(rows: any[]): string {
   }).join('');
 }
 
-function readHeroSlidesFromDom(): any[] {
-  const rows = Array.prototype.slice.call(document.querySelectorAll('[data-hero-row]')) as HTMLElement[];
-  const prevSlides = Array.isArray(state.content.settings.heroSlides) ? state.content.settings.heroSlides : [];
-  return rows.map((row, i) => {
-    const t = Array.prototype.slice.call(row.querySelectorAll('input[type="text"]')) as HTMLInputElement[];
+function readHeroSlidesFromDom(scope?: ParentNode): any[] {
+  const root: ParentNode = scope || document;
+  const rows = Array.prototype.slice.call(root.querySelectorAll('[data-hero-row]')) as HTMLElement[];
+  const prevSlides = state.content && Array.isArray(state.content.settings.heroSlides) ? state.content.settings.heroSlides : [];
+  return rows.map((row: HTMLElement, i: number) => {
+    const val = (sel: string) => String((row.querySelector(sel) as HTMLInputElement | null)?.value || '').trim();
     return {
       id: String((prevSlides[i] || {}).id || `slide-${Date.now()}-${i}`),
-      image: String((t[0] || {}).value || '').trim(),
-      location: String((t[1] || {}).value || '').trim(),
-      caption: String((t[2] || {}).value || '').trim()
+      image: val('input[name^="hero_image_"]'),
+      location: val('input[name^="hero_location_"]'),
+      caption: val('input[name^="hero_caption_"]')
     };
   });
 }
@@ -794,9 +796,35 @@ function readHeroSlidesFromDom(): any[] {
 function settingsFormHtml(sub: string): string {
   const s = state.content.settings || {};
 
+  if (sub === 'brand') {
+    return `
+      <div class="notice-bar">Here you change your <strong>Business Name</strong>. After changing it, press the gold <strong>Save Settings Live</strong> button (top or bottom of this page) — your name updates in the top header, footer, opening screen, browser tab and website text within ~15 seconds.</div>
+      <div class="box">
+        <h4>Business Name &amp; Tagline</h4>
+        ${fieldHtml('Business / Website Name', 'siteName', s.siteName, { ph: 'e.g. My Kashmir Travels', help: 'Type your exact business name as you want visitors to read it.' })}
+        <div class="grid-2">
+          ${fieldHtml('Short Name (optional)', 'companyShort', s.companyShort, { ph: 'Leave blank to use Business Name' })}
+          ${fieldHtml('Tagline / Slogan', 'tagline', s.tagline, { ph: 'e.g. Discover Kashmir – Paradise on Earth.' })}
+        </div>
+        ${singleImageHtml('Logo Image (optional — leave blank for built-in mountain crest)', 'logoUrl', s.logoUrl || '', 'brand-logo', 'Recommended: square PNG/WebP with transparent background.')}
+        ${singleImageHtml('Favicon (browser tab icon — optional)', 'faviconUrl', s.faviconUrl || '', 'brand-fav', 'Shown in the browser tab icon.', '/favicon.svg or https://...')}
+      </div>
+      <div class="box">
+        <h4>Brand Colours</h4>
+        <p class="muted-sm" style="margin-bottom:12px">Used for buttons, headers and highlights across the public website.</p>
+        <div class="color-grid">
+          ${colorInputHtml('Main Emerald Colour', 'brandPrimary', s.brandPrimary || '#0E3B2E')}
+          ${colorInputHtml('Gold Accent Colour', 'brandGold', s.brandGold || '#C99A3B')}
+          ${colorInputHtml('Mountain Accent Colour', 'brandMountain', s.brandMountain || '#2D5D7C')}
+          ${colorInputHtml('Ivory Background Tint', 'brandIvory', s.brandIvory || '#F7F5EF')}
+        </div>
+      </div>
+    `;
+  }
+
   if (sub === 'contact') {
     return `
-      <div class="notice-bar">These details appear in the header, footer, contact page, floating WhatsApp button, and booking form. Once you enter your real phone number and WhatsApp number here and save, <strong>the live website starts using them automatically within ~15 seconds</strong>.</div>
+      <div class="notice-bar">These details appear in the header, footer, contact page, floating WhatsApp button, and booking form.</div>
       <div class="box">
         <h4>Phone, WhatsApp &amp; Email</h4>
         <div class="grid-2">
@@ -804,7 +832,7 @@ function settingsFormHtml(sub: string): string {
           ${fieldHtml('Public Enquiry Email', 'contactEmail', s.contactEmail, { ph: 'bookings@yourdomain.com', help: 'Used for mailto enquiry links and shown on Contact page.' })}
         </div>
         <div class="grid-2">
-          ${fieldHtml('WhatsApp Number (without + is fine)', 'whatsappNumber', s.whatsappNumber, { ph: 'e.g. 9876543210', help: 'Enter 10-digit Indian mobile number, or full number with country code like 919876543210. Spaces and +91 are handled automatically.' })}
+          ${fieldHtml('WhatsApp Number (without + is fine)', 'whatsappNumber', s.whatsappNumber, { ph: 'e.g. 9876543210', help: 'Enter 10-digit Indian mobile number, or full number with country code like 919876543210.' })}
           ${fieldHtml('Country Code (digits only)', 'whatsappCountryCode', s.whatsappCountryCode || '91', { ph: '91', help: '91 for India. Leave as 91 for Indian numbers.' })}
         </div>
         ${toggleHtml('Enable WhatsApp Buttons', 'whatsappEnabled', s.whatsappEnabled !== false, 'Turn this on so floating WhatsApp button and "Enquire on WhatsApp" buttons work.')}
@@ -815,8 +843,9 @@ function settingsFormHtml(sub: string): string {
         ${fieldHtml('Office / Business Address', 'businessAddress', s.businessAddress, { type: 'textarea' })}
         <div class="grid-2">
           ${fieldHtml('Business Hours Text', 'businessHours', s.businessHours, { ph: 'Mon–Sun, 9:00 AM – 8:00 PM' })}
-          ${fieldHtml('Google Maps Share Link', 'mapsLink', s.mapsLink)}
+          ${fieldHtml('Google Maps Directions Link', 'mapsLink', s.mapsLink, { help: 'Button link "Directions on Google Maps".' })}
         </div>
+        ${fieldHtml('Google Maps Embed Link (the map box on Contact page)', 'mapsEmbedUrl', s.mapsEmbedUrl || '', { ph: 'https://www.google.com/maps?q=...&output=embed', help: 'Interactive map on Contact page — keep the default or paste a link containing google.com/maps.' })}
       </div>
     `;
   }
@@ -846,33 +875,7 @@ function settingsFormHtml(sub: string): string {
     `;
   }
 
-  if (sub === 'brand') {
-    return `
-      <div class="box">
-        <h4>Brand Name &amp; Tagline</h4>
-        <div class="grid-2">
-          ${fieldHtml('Business / Site Name', 'siteName', s.siteName)}
-          ${fieldHtml('Short Name', 'companyShort', s.companyShort)}
-        </div>
-        ${fieldHtml('Tagline', 'tagline', s.tagline)}
-        ${singleImageHtml('Logo Image (optional — leave blank for built-in mountain crest)', 'logoUrl', s.logoUrl || '', 'brand-logo', 'Recommended: square PNG/WebP with transparent background.')}
-        ${singleImageHtml('Favicon (browser tab icon — optional)', 'faviconUrl', s.faviconUrl || '', 'brand-fav', '', 'https://...')}
-      </div>
-      <div class="box">
-        <h4>Brand Colours</h4>
-        <p class="muted-sm" style="margin-bottom:12px">Used for buttons, headers and highlights across the public website.</p>
-        <div class="color-grid">
-          ${colorInputHtml('Main Emerald Colour', 'brandPrimary', s.brandPrimary || '#0E3B2E')}
-          ${colorInputHtml('Gold Accent Colour', 'brandGold', s.brandGold || '#C99A3B')}
-          ${colorInputHtml('Mountain Accent Colour', 'brandMountain', s.brandMountain || '#2D5D7C')}
-          ${colorInputHtml('Ivory Background Tint', 'brandIvory', s.brandIvory || '#F7F5EF')}
-        </div>
-      </div>
-    `;
-  }
-
   if (sub === 'offers') {
-    const trustText = Array.isArray(s.aboutTrust) ? s.aboutTrust.join('\n') : String(s.aboutTrust || '');
     return `
       <div class="box">
         <h4>Special Offers Banner (Homepage)</h4>
@@ -883,7 +886,7 @@ function settingsFormHtml(sub: string): string {
         ${singleImageHtml('Offer Photo', 'offerImage', s.offerImage || '', 'offer-img')}
       </div>
       <div class="box">
-        <h4>Stats Bar (4 numbers on homepage)</h4>
+        <h4>Stats Bar (4 numbers on homepage &amp; About page)</h4>
         <div class="grid-4">
           ${fieldHtml('Travellers', 'statsTravellers', s.statsTravellers)}
           ${fieldHtml('Rating', 'statsRating', s.statsRating)}
@@ -891,10 +894,38 @@ function settingsFormHtml(sub: string): string {
           ${fieldHtml('Support', 'statsSupport', s.statsSupport)}
         </div>
       </div>
+    `;
+  }
+
+  if (sub === 'pages') {
+    const trustText = Array.isArray(s.aboutTrust) ? s.aboutTrust.join('\n') : String(s.aboutTrust || '');
+    const polFields = (
+      fieldHtml('Privacy Policy Content (use ## for headings)', 'privacyPolicy', s.privacyPolicy || '', { type: 'textarea' }) +
+      fieldHtml('Terms & Conditions Content', 'termsContent', s.termsContent || '', { type: 'textarea' })
+    ).replace(/rows="3"/g, 'rows="10"');
+    return `
       <div class="box">
-        <h4>Promise Cards ("Why Choose Us" — 5 lines, Title — Description)</h4>
-        ${fieldHtml('Trust Points (one per line, e.g. Title — Details)', 'aboutTrustLines', trustText, { type: 'textarea', help: 'Format: Title — Short explanation (use a dash — between title and text). One promise per line.' })}
+        <h4>About Page — Text &amp; Photos</h4>
+        ${fieldHtml('Who We Are / About Intro (separate paragraphs with an empty line)', 'aboutIntro', s.aboutIntro, { type: 'textarea' })}
+        <div class="grid-2">
+          ${singleImageHtml('About Photo 1 (portrait)', 'aboutImage1', s.aboutImage1 || '', 'about-img-1')}
+          ${singleImageHtml('About Photo 2 (landscape)', 'aboutImage2', s.aboutImage2 || '', 'about-img-2')}
+        </div>
+        ${fieldHtml('Our Mission Text', 'aboutMission', s.aboutMission, { type: 'textarea' })}
+        ${fieldHtml('Our Vision Text', 'aboutVision', s.aboutVision, { type: 'textarea' })}
+        ${fieldHtml('Promise / Trust Points (one per line — also shown on homepage Why Choose Us)', 'aboutTrustLines', trustText, { type: 'textarea', help: 'Format: Title — Short explanation (use a dash — between title and text). One promise per line.' })}
+        ${fieldHtml('Customer Satisfaction Commitment', 'aboutCommitment', s.aboutCommitment, { type: 'textarea' })}
+        ${fieldHtml('Local Tourism Expertise Text', 'aboutExpertise', s.aboutExpertise, { type: 'textarea' })}
       </div>
+      <div class="box">
+        <h4>Transportation &amp; Hotels Page Intros</h4>
+        ${fieldHtml('Transportation Page Intro (subtitle under banner)', 'transportIntro', s.transportIntro, { type: 'textarea' })}
+        ${fieldHtml('Hotels Page Intro (subtitle under banner)', 'hotelsIntro', s.hotelsIntro, { type: 'textarea' })}
+      </div>
+      <details class="box">
+        <summary style="cursor:pointer;font-weight:700;color:#0E3B2E;font-size:15px">Privacy Policy &amp; Terms &amp; Conditions Text (click to open and edit)</summary>
+        <div style="margin-top:14px">${polFields}</div>
+      </details>
     `;
   }
 
@@ -907,13 +938,14 @@ function settingsFormHtml(sub: string): string {
     </div>
     <div class="box">
       <h4>Footer Text &amp; Social Media Links</h4>
-      ${fieldHtml('Footer About Paragraph', 'footerAbout', s.footerAbout, { type: 'textarea' })}
+      ${fieldHtml('Footer About Paragraph (the Business Name inside it updates automatically)', 'footerAbout', s.footerAbout, { type: 'textarea' })}
       ${fieldHtml('Footer Bottom Small Note', 'footerNote', s.footerNote)}
       <div class="grid-2">
         ${fieldHtml('Instagram Link', 'socialInstagram', s.socialInstagram, { ph: 'https://instagram.com/yourpage' })}
         ${fieldHtml('Facebook Link', 'socialFacebook', s.socialFacebook, { ph: 'https://facebook.com/yourpage' })}
         ${fieldHtml('YouTube Link', 'socialYoutube', s.socialYoutube, { ph: 'https://youtube.com/@...' })}
-        ${fieldHtml('Pinterest / Other Social Link', 'socialPinterest', s.socialPinterest)}
+        ${fieldHtml('X / Twitter Link', 'socialTwitter', s.socialTwitter, { ph: 'https://x.com/...' })}
+        ${fieldHtml('LinkedIn Link', 'socialLinkedin', s.socialLinkedin, { ph: 'https://linkedin.com/...' })}
       </div>
     </div>
   `;
@@ -929,12 +961,24 @@ function colorInputHtml(label: string, name: string, val: string): string {
   </div>`;
 }
 
-async function saveSettingsForm(sub: string, form: HTMLFormElement): Promise<void> {
+function applySettingsFormToState(sub: string, form: HTMLFormElement): void {
+  if (!state.content) return;
+  if (!state.content.settings) state.content.settings = {};
   const fd = new FormData(form);
   const str = (k: string) => String(fd.get(k) || '').trim();
   const next = { ...state.content.settings };
 
-  if (sub === 'contact') {
+  if (sub === 'brand') {
+    next.siteName = str('siteName') || next.siteName || 'SAMEER KASHMIRI TOUR & TRAVELS';
+    next.companyShort = str('companyShort') || next.siteName;
+    next.tagline = str('tagline');
+    next.logoUrl = str('logoUrl');
+    next.faviconUrl = str('faviconUrl');
+    next.brandPrimary = str('brandPrimary') || '#0E3B2E';
+    next.brandGold = str('brandGold') || '#C99A3B';
+    next.brandMountain = str('brandMountain') || '#2D5D7C';
+    next.brandIvory = str('brandIvory') || '#F7F5EF';
+  } else if (sub === 'contact') {
     next.contactPhone = str('contactPhone');
     next.contactEmail = str('contactEmail');
     next.whatsappNumber = str('whatsappNumber');
@@ -944,23 +988,14 @@ async function saveSettingsForm(sub: string, form: HTMLFormElement): Promise<voi
     next.businessAddress = str('businessAddress');
     next.businessHours = str('businessHours');
     next.mapsLink = str('mapsLink');
+    next.mapsEmbedUrl = str('mapsEmbedUrl') || next.mapsEmbedUrl;
   } else if (sub === 'hero') {
     next.heroKicker = str('heroKicker');
     next.homepageHeading = str('homepageHeading');
     next.homepageDescription = str('homepageDescription');
-    next.heroSlides = readHeroSlidesFromDom().filter((s: any) => s.image);
+    next.heroSlides = readHeroSlidesFromDom(form).filter((s: any) => s.image);
     next.introHeading = str('introHeading');
     next.introText = str('introText');
-  } else if (sub === 'brand') {
-    next.siteName = str('siteName') || next.siteName;
-    next.companyShort = str('companyShort');
-    next.tagline = str('tagline');
-    next.logoUrl = str('logoUrl');
-    next.faviconUrl = str('faviconUrl');
-    next.brandPrimary = str('brandPrimary') || '#0E3B2E';
-    next.brandGold = str('brandGold') || '#C99A3B';
-    next.brandMountain = str('brandMountain') || '#2D5D7C';
-    next.brandIvory = str('brandIvory') || '#F7F5EF';
   } else if (sub === 'offers') {
     next.offerBadge = str('offerBadge');
     next.offerTitle = str('offerTitle');
@@ -971,7 +1006,19 @@ async function saveSettingsForm(sub: string, form: HTMLFormElement): Promise<voi
     next.statsRating = str('statsRating');
     next.statsExperience = str('statsExperience');
     next.statsSupport = str('statsSupport');
+  } else if (sub === 'pages') {
+    next.aboutIntro = str('aboutIntro');
+    next.aboutMission = str('aboutMission');
+    next.aboutVision = str('aboutVision');
     next.aboutTrust = splitLines(str('aboutTrustLines'));
+    next.aboutCommitment = str('aboutCommitment');
+    next.aboutExpertise = str('aboutExpertise');
+    next.aboutImage1 = str('aboutImage1');
+    next.aboutImage2 = str('aboutImage2');
+    next.transportIntro = str('transportIntro');
+    next.hotelsIntro = str('hotelsIntro');
+    next.privacyPolicy = String(fd.get('privacyPolicy') || '');
+    next.termsContent = String(fd.get('termsContent') || '');
   } else if (sub === 'footer') {
     next.ctaTitle = str('ctaTitle');
     next.ctaText = str('ctaText');
@@ -980,10 +1027,23 @@ async function saveSettingsForm(sub: string, form: HTMLFormElement): Promise<voi
     next.socialInstagram = str('socialInstagram');
     next.socialFacebook = str('socialFacebook');
     next.socialYoutube = str('socialYoutube');
-    next.socialPinterest = str('socialPinterest');
+    next.socialTwitter = str('socialTwitter');
+    next.socialLinkedin = str('socialLinkedin');
   }
 
   state.content.settings = next;
-  const ok = await persistContent('Settings saved! Your live website will update in ~15 seconds.');
-  if (!ok) renderMainOnly();
+}
+
+async function saveSettingsForm(sub: string, form: HTMLFormElement): Promise<boolean> {
+  if (state.saving) return false;
+  applySettingsFormToState(sub, form);
+  const ok = await persistContent('Settings saved! Your live website updates automatically in ~15 seconds.');
+  if (ok) {
+    state.settingsDirty = false;
+    state.settingsSaveError = '';
+    try { state.settingsLastSavedAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }); } catch { state.settingsLastSavedAt = ''; }
+  } else {
+    state.settingsSaveError = 'Saving failed — your changes were NOT saved to the database. Please check your internet connection and press Save Settings Live again.';
+  }
+  return ok;
 }

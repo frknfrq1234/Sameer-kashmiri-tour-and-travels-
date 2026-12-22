@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { getPublicSettings } from '@/lib/queries';
 import { PageHero } from '@/components/site/section';
-import { MarkdownLite } from '@/components/markdown-lite';
+import { LivePolicyMetaLine, LivePolicyMarkdown } from '@/components/site/live-text';
 import { FileText } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
@@ -32,9 +32,9 @@ export default function TermsPage() {
           <div className="rounded-3xl border border-emerald-900/10 bg-white p-7 shadow-card sm:p-12">
             <div className="mb-8 flex items-center gap-3 rounded-2xl bg-emerald-50/80 p-4 text-xs font-semibold text-brand">
               <FileText className="h-6 w-6 shrink-0 text-gold" />
-              <span>{s.siteName} · These terms work together with your personalised quotation and booking voucher.</span>
+              <span><LivePolicyMetaLine kind="terms" /></span>
             </div>
-            <MarkdownLite text={s.termsContent} />
+            <LivePolicyMarkdown kind="terms" initialText={s.termsContent} />
           </div>
         </div>
       </section>

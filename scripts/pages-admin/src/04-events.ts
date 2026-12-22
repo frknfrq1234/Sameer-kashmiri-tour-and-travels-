@@ -35,6 +35,18 @@ function refreshEnquiryListDom() {
   if (box) box.innerHTML = enquiryCardsHtml();
 }
 
+function captureVisibleSettingsForm(): void {
+  if (state.tab !== 'settings') return;
+  const f = document.querySelector('form[data-form="settings"]') as HTMLFormElement | null;
+  if (!f) return;
+  try { applySettingsFormToState(f.getAttribute('data-sub') || state.settingsSub, f); } catch { /* keep other settings safe */ }
+}
+
+function refreshSettingsDirtyBadge() {
+  const text = (typeof settingsStatusText === 'function') ? settingsStatusText() : 'Press Save Settings Live to publish your changes';
+  document.querySelectorAll('[data-settings-dirty-badge]').forEach((el) => { el.textContent = text; });
+}
+
 function readRoomsRawFromDom(): any[] {
   const rows = Array.prototype.slice.call(document.querySelectorAll('[data-room-row]')) as HTMLElement[];
   return rows.map((row) => ({
@@ -70,6 +82,7 @@ document.addEventListener('click', async (ev) => {
 
   switch (action) {
     case 'nav': {
+      captureVisibleSettingsForm();
       state.tab = (el.getAttribute('data-tab') as TabId) || 'overview';
       state.search = '';
       state.listFilter = 'all';
@@ -82,8 +95,9 @@ document.addEventListener('click', async (ev) => {
       break;
     }
     case 'goto-settings': {
+      captureVisibleSettingsForm();
       state.tab = 'settings';
-      state.settingsSub = el.getAttribute('data-sub') || 'contact';
+      state.settingsSub = el.getAttribute('data-sub') || 'brand';
       state.mobileNavOpen = false;
       renderDashboard();
       window.scrollTo(0, 0);
@@ -210,7 +224,8 @@ document.addEventListener('click', async (ev) => {
 
     /* Settings */
     case 'settings-sub':
-      state.settingsSub = el.getAttribute('data-sub') || 'contact';
+      captureVisibleSettingsForm();
+      state.settingsSub = el.getAttribute('data-sub') || 'brand';
       renderMainOnly();
       break;
     case 'add-hero-slide': {
@@ -399,6 +414,11 @@ document.addEventListener('click', async (ev) => {
 document.addEventListener('input', (ev) => {
   const el = ev.target as HTMLInputElement | null;
   if (!el) return;
+
+  if (typeof el.closest === 'function' && el.closest('form[data-form="settings"]')) {
+    state.settingsDirty = true;
+    refreshSettingsDirtyBadge();
+  }
 
   if (el.id === 'list-search') {
     state.search = el.value;
@@ -604,7 +624,13 @@ document.addEventListener('submit', async (ev) => {
 
   if (kind === 'settings') {
     const sub = form.getAttribute('data-sub') || state.settingsSub;
-    await saveSettingsForm(sub, form);
+    state.settingsSaveError = '';
+    try {
+      await saveSettingsForm(sub, form);
+    } catch (e: any) {
+      state.settingsSaveError = (e && e.message) ? String(e.message) : 'Could not save settings. Please check your internet and press Save Settings Live again.';
+      pushToast(state.settingsSaveError, 'err');
+    }
     if (state.tab === 'settings') renderMainOnly();
     return;
   }

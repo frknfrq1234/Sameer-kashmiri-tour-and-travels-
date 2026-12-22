@@ -40,13 +40,13 @@ const TABS: { id: TabId; label: string; icon: string; sub: string }[] = [
   { id: 'testimonials', label: 'Testimonials', icon: 'star', sub: 'Manage guest testimonials shown on your homepage.' },
   { id: 'faqs', label: 'FAQs', icon: 'help', sub: 'Add, edit or reorder frequently asked questions on your homepage.' },
   { id: 'blogPosts', label: 'Blog Posts', icon: 'file', sub: 'Write, edit and publish Kashmir travel articles and tips.' },
-  { id: 'settings', label: 'Site Settings', icon: 'sliders', sub: 'Phone, WhatsApp, homepage hero, offers, colours and footer text.' },
+  { id: 'settings', label: 'Site Settings', icon: 'sliders', sub: 'Business name, logo, phone, WhatsApp, homepage banner, offers, colours and footer text.' },
   { id: 'security', label: 'Security & Backup', icon: 'shield', sub: 'Change your password, download backups and manage access.' }
 ];
 
 const state = {
   tab: 'overview' as TabId,
-  settingsSub: 'contact' as string,
+  settingsSub: 'brand' as string,
   session: null as SessionData | null,
   user: null as { id: string; email?: string } | null,
   isAdmin: false,
@@ -58,6 +58,9 @@ const state = {
   loadingEnquiries: false,
   loadingInitial: false,
   saving: false,
+  settingsDirty: false,
+  settingsSaveError: '',
+  settingsLastSavedAt: '',
   booting: true,
   authMode: 'login' as 'login' | 'forgot' | 'recovery',
   loginError: '',

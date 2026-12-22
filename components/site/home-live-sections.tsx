@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { Award, MapPin, ShieldCheck, BadgeCheck, Snowflake, Heart, Sparkles, Compass } from 'lucide-react';
 import type { TourPackage, Destination, Testimonial, Faq } from '@/lib/queries';
-import { imgSrc } from '@/lib/site-utils';
+import { imgSrc, replaceBrandInText } from '@/lib/site-utils';
 import { DestinationCard, PackageCard } from '@/components/site/cards';
 import { SectionHeading } from '@/components/site/section';
 import { TestimonialsSection } from '@/components/site/testimonials';
@@ -106,7 +106,7 @@ export function HomeLivePackages({ initialPackages }: { initialPackages: TourPac
 export function HomeLiveWhyChooseUs() {
   const { settings: s } = useSiteSettings();
   const trustList = Array.isArray(s.aboutTrust) ? s.aboutTrust : [];
-  const introParagraphs = String(s.introText || '').split('\n\n').filter(Boolean);
+  const introParagraphs = replaceBrandInText(String(s.introText || ''), s.siteName).split('\n\n').filter(Boolean);
   return (
     <>
       {/* Why Choose Us + Stats (Admin editable via settings) */}
