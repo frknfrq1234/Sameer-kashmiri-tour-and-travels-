@@ -199,6 +199,12 @@ values (
 )
 on conflict (id) do update set public = true;
 
+-- Allows Supabase Storage API to look up bucket metadata for `skt-media` under a signed-in user's session.
+drop policy if exists "skt_buckets_read" on storage.buckets;
+create policy "skt_buckets_read"
+  on storage.buckets for select to anon, authenticated
+  using (id = 'skt-media');
+
 drop policy if exists "skt_media_public_read" on storage.objects;
 create policy "skt_media_public_read"
   on storage.objects for select to anon, authenticated
