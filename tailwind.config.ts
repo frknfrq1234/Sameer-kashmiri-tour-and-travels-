@@ -15,7 +15,7 @@ const config: Config = {
         gold: 'rgb(var(--brand-gold-rgb, 201 154 59) / <alpha-value>)',
         'gold-soft': '#F7EEDB',
         mountain: 'rgb(var(--brand-mountain-rgb, 45 93 124) / <alpha-value>)',
-        ivory: 'rgb(var(--brand-ivory-rgb, 135 206 235) / <alpha-value>)',
+        ivory: 'rgb(var(--brand-ivory-rgb, 14 53 94) / <alpha-value>)',
         snow: '#FCFDFC'
       },
       fontFamily: {

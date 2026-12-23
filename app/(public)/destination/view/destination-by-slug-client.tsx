@@ -20,8 +20,8 @@ export function DestinationBySlugClient({ initialDests, initialPackages }: { ini
   if (!found) {
     return (
       <section className="bg-ivory py-32 text-center px-4">
-        <h1 className="font-serif text-4xl font-bold text-brand">{!mounted && slug ? 'Loading destination…' : 'Destination Not Found'}</h1>
-        <p className="mx-auto mt-4 max-w-lg text-slate-600">This destination guide is not available right now. Explore other beautiful valleys of Kashmir.</p>
+        <h1 className="font-serif text-4xl font-bold text-white">{!mounted && slug ? 'Loading destination…' : 'Destination Not Found'}</h1>
+        <p className="mx-auto mt-4 max-w-lg text-white/80">This destination guide is not available right now. Explore other beautiful valleys of Kashmir.</p>
         <div className="mt-8"><Link href="/destinations" className="btn-primary">All Destinations</Link></div>
       </section>
     );

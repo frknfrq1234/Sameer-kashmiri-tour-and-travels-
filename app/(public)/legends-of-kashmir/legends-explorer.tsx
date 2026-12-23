@@ -118,7 +118,7 @@ export function LegendsExplorer({ initialPersonalities }: { initialPersonalities
                     type="button"
                     onClick={() => setCat(c)}
                     aria-pressed={cat === c}
-                    className={`rounded-full px-4 py-2 text-xs font-bold transition ${cat === c ? 'bg-brand text-white' : 'bg-ivory text-slate-700 hover:bg-brand/10'}`}
+                    className={`rounded-full px-4 py-2 text-xs font-bold transition ${cat === c ? 'bg-brand text-white' : 'bg-slate-100 text-slate-700 hover:bg-brand/10'}`}
                   >
                     {c}
                   </button>
@@ -163,10 +163,10 @@ export function LegendsExplorer({ initialPersonalities }: { initialPersonalities
                 <p className="font-serif text-xl font-bold text-brand sm:text-2xl">{selected.name}</p>
               </div>
               <div className="flex items-center gap-2">
-                <button type="button" onClick={() => goRelative(-1)} aria-label="Previous legend" className="flex h-10 w-10 items-center justify-center rounded-full bg-ivory text-brand hover:bg-brand hover:text-white">
+                <button type="button" onClick={() => goRelative(-1)} aria-label="Previous legend" className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-brand hover:bg-brand hover:text-white">
                   <ChevronLeft className="h-5 w-5" />
                 </button>
-                <button type="button" onClick={() => goRelative(1)} aria-label="Next legend" className="flex h-10 w-10 items-center justify-center rounded-full bg-ivory text-brand hover:bg-brand hover:text-white">
+                <button type="button" onClick={() => goRelative(1)} aria-label="Next legend" className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-brand hover:bg-brand hover:text-white">
                   <ChevronRight className="h-5 w-5" />
                 </button>
                 <button type="button" onClick={() => setSelected(null)} aria-label="Close biography" className="ml-1 flex h-10 w-10 items-center justify-center rounded-full bg-brand text-white hover:bg-gold">
@@ -188,7 +188,7 @@ export function LegendsExplorer({ initialPersonalities }: { initialPersonalities
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={imgSrc(selected.portraitImage)} alt={selected.portraitAlt} className="aspect-[4/5] w-full object-cover object-top" />
                     </div>
-                    <p className="mt-3 rounded-xl bg-ivory p-3 text-[11px] leading-relaxed text-slate-500">{LEGENDS_DISCLAIMER}</p>
+                    <p className="mt-3 rounded-xl bg-slate-50 p-3 text-[11px] leading-relaxed text-slate-600">{LEGENDS_DISCLAIMER}</p>
                     <div className="mt-4 rounded-2xl bg-brand p-5 text-white">
                       <p className="text-[11px] font-bold uppercase tracking-widest text-gold">Era</p>
                       <p className="mt-1 text-sm font-semibold">{selected.era}</p>
@@ -209,7 +209,7 @@ export function LegendsExplorer({ initialPersonalities }: { initialPersonalities
                   </section>
 
                   {selected.achievements.length > 0 && (
-                    <section className="rounded-2xl bg-ivory p-5 sm:p-6">
+                    <section className="rounded-2xl bg-slate-50 p-5 sm:p-6">
                       <h4 className="flex items-center gap-2 font-serif text-2xl font-bold text-brand"><Award className="h-5 w-5 text-gold" /> Key Achievements</h4>
                       <ul className="mt-4 space-y-3 text-sm leading-relaxed text-slate-700">
                         {selected.achievements.map((a, i) => (
@@ -260,7 +260,7 @@ export function LegendsExplorer({ initialPersonalities }: { initialPersonalities
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-ivory px-5 py-4 text-xs text-slate-600 sm:px-8">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-slate-50 px-5 py-4 text-xs text-slate-600 sm:px-8">
               <span>{settings.siteName} · {settings.tagline}</span>
               <button type="button" onClick={() => setSelected(null)} className="btn-primary px-5 py-2 text-xs">Close Biography</button>
             </div>

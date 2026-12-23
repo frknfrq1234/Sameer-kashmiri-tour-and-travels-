@@ -42,7 +42,7 @@ export function TransportExplorer({ initialVehicles }: { initialVehicles: Vehicl
                 type="button"
                 onClick={() => setCat(c)}
                 aria-pressed={cat === c}
-                className={`rounded-full px-4 py-2 text-xs font-bold transition ${cat === c ? 'bg-brand text-white' : 'bg-ivory text-slate-700 hover:bg-brand/10'}`}
+                className={`rounded-full px-4 py-2 text-xs font-bold transition ${cat === c ? 'bg-brand text-white' : 'bg-slate-100 text-slate-700 hover:bg-brand/10'}`}
               >
                 {c === 'All' ? `All Vehicles (${vehicles.length})` : c}
               </button>

@@ -44,7 +44,7 @@ export default function HotelsPage() {
             { icon: Building2, title: 'Family & Budget Hotels', text: 'Clean en-suite rooms, reliable water heaters, lift access and easy reach to markets & restaurants.' },
             { icon: Flame, title: 'Winter-Ready Heated Stays', text: 'Options with room heaters, bukharis or central heating so your winter trip stays cosy.' }
           ].map((item) => (
-            <div key={item.title} className="flex items-start gap-4 rounded-3xl bg-ivory p-6">
+            <div key={item.title} className="flex items-start gap-4 rounded-3xl bg-slate-50 p-6">
               <item.icon className="h-7 w-7 shrink-0 text-gold" />
               <div>
                 <h2 className="font-serif text-xl font-bold text-brand">{item.title}</h2>
