@@ -73,7 +73,7 @@ export function BrandingTab({ tagline, canWrite }: { tagline: string; canWrite: 
       <div className="mt-7 space-y-6 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200 sm:p-8">
         <div>
           <h2 className="font-serif text-2xl font-bold text-[#0E3B2E]">Logo &amp; Favicon</h2>
-          <p className="text-xs text-slate-500">Leave Logo URL empty to use the built-in mountain-and-sun monogram badge with “{vals.site_name || 'Sameer Kashmiri Tour & Travels'}”. Website name stays consistent across pages.</p>
+          <p className="text-xs text-slate-500">Leave Logo URL empty to use the built-in mountain-and-sun monogram badge with “{vals.site_name || 'Talib Tours and Travels'}”. Website name stays consistent across pages.</p>
           <div className="mt-4 space-y-5">
             <MediaField label="Custom Logo Image URL (leave blank for built-in brand badge)" value={vals.logo_url || ''} onChange={(u) => setVals({ ...vals, logo_url: u })} hint="Supports uploaded PNG/WebP (recommended transparent background) or /images/... path." />
             <Field label="Browser Favicon URL" hint="Small icon shown in browser tabs (e.g. /favicon.svg or a square PNG/WebP under 128×128px).">

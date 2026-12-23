@@ -1,4 +1,4 @@
-# SAMEER KASHMIRI TOUR & TRAVELS
+# Talib Tours and Travels
 
 **Discover Kashmir – Paradise on Earth.**
 
@@ -20,7 +20,7 @@ We included a pre-configured **`render.yaml` Blueprint** in this repository (reg
 
 1. Click this one-click deploy link (after merging `render.yaml` into `main`):
 
-   **[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/frknfrq1234/Sameer-kashmiri-tour-and-travels-)**
+   **[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/frknfrq1234/talib-s-tour-and-travels)**
 
 2. Sign in to Render with your GitHub account (create a free **Hobby** workspace — `$0/mo` workspace fee) and allow Render to access your repository when asked.
 3. On the review screen, Render will ask for **2 values** that only you choose:
@@ -42,7 +42,7 @@ If you buy a small VPS (2 GB RAM recommended, ~$5–6/month from most providers)
 
 ```bash
 # 1. On your VPS with Docker installed, clone the repo and cd into it:
-git clone https://github.com/frknfrq1234/Sameer-kashmiri-tour-and-travels-.git
+git clone https://github.com/frknfrq1234/talib-s-tour-and-travels.git
 cd Sameer-kashmiri-tour-and-travels-
 
 # 2. Create a .env file for Docker Compose (Compose reads .env, not .env.local)
@@ -71,7 +71,7 @@ git pull && docker compose up -d --build
 
 ## Publishing the Public Website on GitHub Pages
 
-This repository is published live on GitHub Pages at **https://frknfrq1234.github.io/Sameer-kashmiri-tour-and-travels-/**.
+This repository is published live on GitHub Pages at **https://frknfrq1234.github.io/talib-s-tour-and-travels/**.
 
 How publishing works:
 - `.github/workflows/pages.yml` runs on every push to `main` (and on manual `workflow_dispatch`), builds the static public site with `scripts/build-github-pages.mjs`, and commits the contents of `pages-out/` to the root of the **`gh-pages`** branch (no force-push needed).

@@ -163,8 +163,9 @@ export interface SiteSettings {
 
 export const IS_STATIC_SITE = process.env.NEXT_PUBLIC_STATIC_SITE === 'true';
 
-export const DEFAULT_SITE_NAME = 'SAMEER KASHMIRI TOUR & TRAVELS';
-export const DEFAULT_COMPANY_SHORT = 'Sameer Kashmiri Tour & Travels';
+export const DEFAULT_SITE_NAME = 'Talib Tours and Travels';
+export const DEFAULT_COMPANY_SHORT = 'Talib Tours and Travels';
+export const LEGACY_SITE_NAMES = ['SAMEER KASHMIRI TOUR & TRAVELS', 'Sameer Kashmiri Tour & Travels', 'TALIB TOURS AND TRAVELS'];
 
 /** Swaps the built-in brand names inside editable text blocks (footer about, intro, policies, WhatsApp greeting)
  * so changing the Business Name in Site Settings updates the name across those sentences too. */
@@ -172,7 +173,8 @@ export function replaceBrandInText(text: string, siteName: string): string {
   const cleanName = String(siteName || '').trim() || DEFAULT_SITE_NAME;
   const raw = String(text || '');
   if (!raw) return raw;
-  return raw.split(DEFAULT_SITE_NAME).join(cleanName).split(DEFAULT_COMPANY_SHORT).join(cleanName);
+  const out = [DEFAULT_SITE_NAME, DEFAULT_COMPANY_SHORT, ...LEGACY_SITE_NAMES].reduce((acc, name) => acc.split(name).join(cleanName), raw);
+  return out;
 }
 
 import BUNDLED_SLUGS from './pages-bundled-slugs.json';

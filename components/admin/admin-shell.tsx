@@ -140,9 +140,9 @@ export function AdminShell({ user, siteName, tagline, initialTab }: { user: Shel
         <aside className={`fixed inset-y-0 left-0 z-40 flex w-72 flex-col bg-[#07251B] text-white shadow-2xl transition-transform duration-200 lg:translate-x-0 ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}`}>
           <div className="flex items-center justify-between border-b border-white/10 px-5 py-5">
             <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0E3B2E] font-serif text-xl font-bold text-[#C99A3B] ring-1 ring-[#C99A3B]/40">SK</span>
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0E3B2E] font-serif text-xl font-bold text-[#C99A3B] ring-1 ring-[#C99A3B]/40">TT</span>
               <div>
-                <p className="font-serif text-lg font-bold leading-tight">Sameer Kashmiri</p>
+                <p className="font-serif text-lg font-bold leading-tight">Talib Tours and Travels</p>
                 <p className="text-[9px] font-bold uppercase tracking-[0.22em] text-[#E3C26B]">Admin Console</p>
               </div>
             </div>

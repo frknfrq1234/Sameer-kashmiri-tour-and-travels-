@@ -228,7 +228,7 @@ export const blogPostSchema = z.object({
   coverImage: cleanText(500).default('/images/hero/dal-sunset.webp'),
   readMinutes: z.coerce.number().int().min(1).max(120).default(5),
   publishedDate: cleanText(20).default(new Date().toISOString().slice(0, 10)),
-  author: cleanText(120).default('Team Sameer Kashmiri Tour & Travels'),
+  author: cleanText(120).default('Team Talib Tours and Travels'),
   intro: cleanText(4000).default(''),
   sections: z.array(z.object({
     heading: cleanText(220),

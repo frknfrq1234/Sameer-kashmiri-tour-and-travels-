@@ -33,7 +33,7 @@ export default async function AdminLoginPage() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/favicon.svg" alt="" className="h-11 w-11 rounded-xl bg-white/10 p-1.5" />
           <div>
-            <p className="font-serif text-2xl font-bold tracking-wide text-white">Sameer Kashmiri</p>
+            <p className="font-serif text-2xl font-bold tracking-wide text-white">Talib Tours and Travels</p>
             <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#E3C26B]">Tour &amp; Travels</p>
           </div>
         </div>

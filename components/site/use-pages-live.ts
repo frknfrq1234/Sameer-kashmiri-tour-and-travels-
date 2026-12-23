@@ -134,7 +134,7 @@ export function normalizeLiveBlogPost(p: Partial<BlogPost>, fallback?: Partial<B
     coverImage: String(p.coverImage || f.coverImage || '/images/hero/dal-sunset.webp'),
     readMinutes: Math.max(1, Number(p.readMinutes ?? f.readMinutes ?? 5) || 5),
     publishedDate: String(p.publishedDate || f.publishedDate || ''),
-    author: String(p.author || f.author || 'Sameer Kashmiri Tour & Travels'),
+    author: String(p.author || f.author || 'Talib Tours and Travels'),
     intro: String(p.intro ?? f.intro ?? ''),
     sections,
     tips: Array.isArray(p.tips) ? p.tips.map((x) => String(x || '')).filter(Boolean) : (Array.isArray(f.tips) ? f.tips : []),

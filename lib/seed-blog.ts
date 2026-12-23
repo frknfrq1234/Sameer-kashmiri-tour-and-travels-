@@ -34,7 +34,7 @@ export const SEED_BLOG_POSTS: SeedBlogPost[] = [
     coverImage: '/images/hero/pahalgam-valley.webp',
     readMinutes: 8,
     publishedDate: '2026-12-10',
-    author: 'Team Sameer Kashmiri Tour & Travels',
+    author: 'Team Talib Tours and Travels',
     intro:
       'When travellers ask us for their very first Kashmir plan, our honest advice is simple: do not try to “finish” Kashmir in five days. Srinagar, Gulmarg and Pahalgam are three distinct moods of the Valley — water and gardens, snow and meadows, pine and river. Give each one breathing room.',
     sections: [
@@ -89,7 +89,7 @@ export const SEED_BLOG_POSTS: SeedBlogPost[] = [
     coverImage: '/images/destinations/pahalgam-3.webp',
     readMinutes: 6,
     publishedDate: '2026-12-05',
-    author: 'Team Sameer Kashmiri Tour & Travels',
+    author: 'Team Talib Tours and Travels',
     intro:
       'Almost every first-time visitor to Kashmir is surprised by one rule: your main transfer cab from Srinagar can take you all the way to your hotel in Pahalgam, Sonamarg or Gulmarg — but local sightseeing to certain famous valleys must be done in local union taxis.',
     sections: [
@@ -111,7 +111,7 @@ export const SEED_BLOG_POSTS: SeedBlogPost[] = [
       {
         heading: 'How We Handle Local Sightseeing for Our Guests',
         paragraphs: [
-          'When SAMEER KASHMIRI TOUR & TRAVELS builds your itinerary, we mark local union taxi and pony arrangements clearly under Inclusions or Exclusions — never hidden in fine print. We can pre-book reliable local registered taxis for you at agreed group rates or help you hire at the union stand on the spot if you prefer to pay directly.'
+          'When Talib Tours and Travels builds your itinerary, we mark local union taxi and pony arrangements clearly under Inclusions or Exclusions — never hidden in fine print. We can pre-book reliable local registered taxis for you at agreed group rates or help you hire at the union stand on the spot if you prefer to pay directly.'
         ]
       }
     ],
@@ -136,7 +136,7 @@ export const SEED_BLOG_POSTS: SeedBlogPost[] = [
     coverImage: '/images/destinations/gulmarg-2.webp',
     readMinutes: 7,
     publishedDate: '2026-11-28',
-    author: 'Team Sameer Kashmiri Tour & Travels',
+    author: 'Team Talib Tours and Travels',
     intro:
       'Few rides in Asia match the drama of the Gulmarg Gondola. Rising from the meadows of Gulmarg (around 2,650 m) past dense fir and conifer slopes up toward Apharwat Peak, it transforms a summer picnic day into a snow adventure and a winter trip into a mountaineer’s playground.',
     sections: [
@@ -177,7 +177,7 @@ export const SEED_BLOG_POSTS: SeedBlogPost[] = [
     coverImage: '/images/destinations/doodhpathri-2.webp',
     readMinutes: 9,
     publishedDate: '2026-11-18',
-    author: 'Team Sameer Kashmiri Tour & Travels',
+    author: 'Team Talib Tours and Travels',
     intro:
       'Srinagar’s gardens and Gulmarg’s slopes are famous for good reason, but Kashmir also has valleys where pine scent hangs in cold air, wooden koshur homes lean against hillsides and you can hear your own footsteps. Here are seven places our local team loves — along with realistic travel advice.',
     sections: [
@@ -228,7 +228,7 @@ export const SEED_BLOG_POSTS: SeedBlogPost[] = [
     coverImage: '/images/hero/dal-shikaras.webp',
     readMinutes: 6,
     publishedDate: '2026-11-10',
-    author: 'Team Sameer Kashmiri Tour & Travels',
+    author: 'Team Talib Tours and Travels',
     intro:
       'There is a moment on Dal Lake — just after sunrise when mist rises off the water and kingfishers skim past carved houseboats — that explains why Persian poets called Kashmir paradise. If you choose your boat and operator wisely, it becomes the memory you carry home longest.',
     sections: [
@@ -269,7 +269,7 @@ export const SEED_BLOG_POSTS: SeedBlogPost[] = [
     coverImage: '/images/about/ctabout.webp',
     readMinutes: 6,
     publishedDate: '2026-10-28',
-    author: 'Team Sameer Kashmiri Tour & Travels',
+    author: 'Team Talib Tours and Travels',
     intro:
       'Kashmiri food is shaped by cold winters, orchard fruit, saffron fields and centuries of Persian, Central Asian and Indian culinary conversation. Spice profiles lean toward fennel, dry ginger, cardamom, cinnamon and saffron rather than heavy chilli heat — making many dishes surprisingly gentle and aromatic.',
     sections: [
@@ -315,7 +315,7 @@ export const SEED_BLOG_POSTS: SeedBlogPost[] = [
     coverImage: '/images/experiences/tulips.webp',
     readMinutes: 7,
     publishedDate: '2026-10-15',
-    author: 'Team Sameer Kashmiri Tour & Travels',
+    author: 'Team Talib Tours and Travels',
     intro:
       'Kashmir does not have just one “best season”. Instead it reinvents itself four times a year — and travellers often come back three times to meet its three completely different personalities. Choosing the right month is the first step to loving your trip.',
     sections: [
@@ -368,7 +368,7 @@ export const SEED_BLOG_POSTS: SeedBlogPost[] = [
     coverImage: '/images/packages/honeymoon-snow.webp',
     readMinutes: 6,
     publishedDate: '2026-10-05',
-    author: 'Team Sameer Kashmiri Tour & Travels',
+    author: 'Team Talib Tours and Travels',
     intro:
       'Kashmir has inspired lovers and poets for centuries — Sufi mystics, Mughal emperors and modern honeymooners alike. A great Kashmir honeymoon is less about doing everything and more about choosing the right rooms, quiet locations and little thoughtful touches.',
     sections: [
@@ -409,7 +409,7 @@ export const SEED_BLOG_POSTS: SeedBlogPost[] = [
     coverImage: '/images/packages/family-meadow.webp',
     readMinutes: 6,
     publishedDate: '2026-09-22',
-    author: 'Team Sameer Kashmiri Tour & Travels',
+    author: 'Team Talib Tours and Travels',
     intro:
       'Kashmir is one of India’s most heartwarming family destinations — gentle enough for slow grandparents and wide open enough for energetic children. The secret is designing your days around comfort rather than checklists.',
     sections: [
@@ -448,7 +448,7 @@ export const SEED_BLOG_POSTS: SeedBlogPost[] = [
     coverImage: '/images/about/valley-vista.webp',
     readMinutes: 5,
     publishedDate: '2026-09-10',
-    author: 'Team Sameer Kashmiri Tour & Travels',
+    author: 'Team Talib Tours and Travels',
     intro:
       'Few things stay with travellers more than Kashmiri hospitality — a warm kahwa, a shopkeeper offering tea, a driver remembering your child’s favourite biscuit. Experiencing Kashmir deeply also means travelling with respect for its culture, faith and fragile environment.',
     sections: [

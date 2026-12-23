@@ -47,7 +47,7 @@ function LoginFormInner({ demoMode }: { demoMode: boolean }) {
           <Lock className="h-7 w-7" />
         </div>
         <h2 className="font-serif text-3xl font-bold text-[#0E3B2E] sm:text-4xl">Admin Panel Sign In</h2>
-        <p className="mt-2 text-sm text-slate-600">Sign in to manage SAMEER KASHMIRI TOUR &amp; TRAVELS</p>
+        <p className="mt-2 text-sm text-slate-600">Sign in to manage TALIB TOURS AND TRAVELS</p>
       </div>
 
       {error && (

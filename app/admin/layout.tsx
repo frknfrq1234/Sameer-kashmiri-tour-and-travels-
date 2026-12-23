@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: { default: 'Admin Panel — Sameer Kashmiri Tour & Travels', template: '%s — Admin' },
+  title: { default: 'Admin Panel — Talib Tours and Travels', template: '%s — Admin' },
   robots: { index: false, follow: false, nocache: true, googleBot: { index: false, follow: false } }
 };
 

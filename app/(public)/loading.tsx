@@ -7,7 +7,7 @@ export default function PublicLoading() {
         <Snowflake className="h-6 w-6 animate-none" />
       </div>
       <p className="font-serif text-2xl font-semibold text-brand">Preparing your Kashmir view…</p>
-      <p className="text-xs font-semibold uppercase tracking-[0.25em] text-gold">Sameer Kashmiri Tour &amp; Travels</p>
+      <p className="text-xs font-semibold uppercase tracking-[0.25em] text-gold">Talib Tours and Travels</p>
     </div>
   );
 }

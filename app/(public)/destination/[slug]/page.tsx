@@ -36,8 +36,8 @@ export default async function DestinationDetailPage({ params }: { params: Promis
     '@type': 'TouristDestination',
     name: `${dest.name}, Kashmir`,
     description: dest.shortDescription,
-    url: `${process.env.NEXT_PUBLIC_SITE_URL || process.env.RENDER_EXTERNAL_URL || 'https://www.sameerkashmirtravels.com'}/destination/${dest.slug}`,
-    image: dest.gallery.map((g) => (g.startsWith('http') ? g : `${process.env.NEXT_PUBLIC_SITE_URL || process.env.RENDER_EXTERNAL_URL || 'https://www.sameerkashmirtravels.com'}${g}`)),
+    url: `${process.env.NEXT_PUBLIC_SITE_URL || process.env.RENDER_EXTERNAL_URL || 'https://frknfrq1234.github.io/talib-s-tour-and-travels'}/destination/${dest.slug}`,
+    image: dest.gallery.map((g) => (g.startsWith('http') ? g : `${process.env.NEXT_PUBLIC_SITE_URL || process.env.RENDER_EXTERNAL_URL || 'https://frknfrq1234.github.io/talib-s-tour-and-travels'}${g}`)),
     touristType: ['Family', 'Honeymoon', 'Nature', 'Adventure']
   };
 

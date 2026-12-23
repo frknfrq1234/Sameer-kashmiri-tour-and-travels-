@@ -197,7 +197,7 @@ export function SiteHeader() {
               <div className="flex items-center gap-2.5">
                 <BrandMark className="h-9 w-9" logoUrl={settings.logoUrl} siteName={settings.siteName} />
                 <span className="text-xs font-extrabold leading-tight text-brand">
-                  SAMEER KASHMIRI<br />TOUR &amp; TRAVELS
+                  {settings.siteName}
                 </span>
               </div>
               <button

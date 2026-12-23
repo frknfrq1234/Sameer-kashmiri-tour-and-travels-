@@ -6,8 +6,8 @@ import { BlogBySlugClient } from './blog-by-slug-client';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Kashmir Travel Story — Sameer Kashmiri Tour & Travels',
-  description: 'Read practical Kashmir travel guides, itineraries, tips and local insights from Sameer Kashmiri Tour & Travels.'
+  title: 'Kashmir Travel Story — Talib Tours and Travels',
+  description: 'Read practical Kashmir travel guides, itineraries, tips and local insights from Talib Tours and Travels.'
 };
 
 export default function BlogViewPage() {

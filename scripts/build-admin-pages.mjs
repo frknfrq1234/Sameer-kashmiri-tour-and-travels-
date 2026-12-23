@@ -18,7 +18,8 @@ import { execFileSync } from 'node:child_process';
 
 const ROOT = process.cwd();
 const pagesOut = path.resolve(ROOT, process.argv[2] || 'pages-out');
-const baseRaw = String(process.argv[3] || process.env.BASE_PATH || '/Sameer-kashmiri-tour-and-travels-').trim();
+const defaultBase = process.env.GITHUB_REPOSITORY ? '/' + String(process.env.GITHUB_REPOSITORY).split('/').pop() : '/talib-s-tour-and-travels';
+const baseRaw = String(process.argv[3] || process.env.BASE_PATH || defaultBase).trim();
 const BASE_PATH = ('/' + baseRaw.replace(/^\/+|\/+$/g, '')).replace(/^\/$/, '');
 const origin = (process.env.SITE_ORIGIN || 'https://frknfrq1234.github.io').replace(/\/+$/, '');
 const siteUrl = `${origin}${BASE_PATH}`;
@@ -74,14 +75,14 @@ try {
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="robots" content="noindex, nofollow, noarchive"/>
   <meta name="theme-color" content="#0E3B2E"/>
-  <title>Admin Panel — Sameer Kashmiri Tour &amp; Travels</title>
+  <title>Admin Panel — Talib Tours and Travels</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#0E3B2E"/><path d="M12 45 L24 24 L31 35 L38 19 L53 45 Z" fill="#F7F5EF"/><circle cx="47" cy="16" r="4" fill="#C99A3B"/></svg>')}"/>
   <style>${css}</style>
 </head>
 <body>
   <div class="boot-screen" style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0E3B2E;color:#F7F5EF;font-family:system-ui,sans-serif">
     <div style="text-align:center">
-      <h1 style="color:#F7F5EF;font-size:22px;margin-bottom:8px">Sameer Kashmiri Tour &amp; Travels — Admin Panel</h1>
+      <h1 style="color:#F7F5EF;font-size:22px;margin-bottom:8px">Talib Tours and Travels — Admin Panel</h1>
       <p style="margin:0;opacity:0.85">Opening your secure dashboard…</p>
     </div>
   </div>

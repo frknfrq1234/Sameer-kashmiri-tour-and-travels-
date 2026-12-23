@@ -33,7 +33,9 @@ jobs:
         run: npm ci --include=dev --no-audit --no-fund
 
       - name: Build static public website
-        run: node scripts/build-github-pages.mjs /Sameer-kashmiri-tour-and-travels-
+        env:
+          SITE_ORIGIN: https://${{ github.repository_owner }}.github.io
+        run: node scripts/build-github-pages.mjs "/${{ github.event.repository.name }}"
 
       # Publishing to the gh-pages branch works without any manual Pages settings clicks:
       # on public repositories, GitHub auto-enables legacy Pages from gh-pages (root) on first push,

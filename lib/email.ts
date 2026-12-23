@@ -40,7 +40,7 @@ function getEffectiveSmtpConfig() {
   const user = process.env.SMTP_USER ? process.env.SMTP_USER : String(s.smtp_user || '').trim();
   const pass = process.env.SMTP_PASS ? process.env.SMTP_PASS : decryptSecret(String(s.smtp_password_enc || ''));
   const fromEmail = (process.env.SMTP_FROM || '').trim() || String(s.from_email || s.business_email || '').trim() || user;
-  const fromName = String(s.from_name || 'SAMEER KASHMIRI TOUR & TRAVELS').trim();
+  const fromName = String(s.from_name || 'Talib Tours and Travels').trim();
   return { host, port, secure, user, pass, fromEmail, fromName, dbHost, envHost };
 }
 
@@ -85,7 +85,7 @@ export async function sendTestEmail(recipient: string): Promise<SmtpResult> {
   try {
     const transporter = getTransporter(cfg);
     await transporter.verify();
-    const brand = 'SAMEER KASHMIRI TOUR & TRAVELS';
+    const brand = 'Talib Tours and Travels';
     await transporter.sendMail({
       from: `"${cfg.fromName.replace(/"/g, '')}" <${cfg.fromEmail}>`,
       to: recipient,
@@ -125,7 +125,7 @@ export async function sendBookingEmails(booking: {
   const s = getEmailSettingsRaw();
   const settings = getDb().prepare('SELECT value FROM website_settings WHERE key = ?');
   const brandRow = settings.get('site_name') as { value?: string } | undefined;
-  const brand = brandRow?.value || 'SAMEER KASHMIRI TOUR & TRAVELS';
+  const brand = brandRow?.value || 'Talib Tours and Travels';
   const extra = [booking.selected_hotel, booking.selected_vehicle].filter(Boolean).join(' · ');
   const travellers = `${booking.adults} Adult${booking.adults === 1 ? '' : 's'}${booking.children ? `, ${booking.children} Child${booking.children > 1 ? 'ren' : ''}` : ''}`;
   const vars = {
