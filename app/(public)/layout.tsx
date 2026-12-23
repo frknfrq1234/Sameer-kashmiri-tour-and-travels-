@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
       template: `%s | ${settings.siteName}`
     },
     description: settings.footerAbout || settings.tagline,
-    icons: { icon: settings.faviconUrl || '/favicon.svg' },
+    icons: { icon: settings.faviconUrl || '/images/logo-icon.png' },
     openGraph: {
       siteName: settings.siteName,
       type: 'website',
@@ -47,7 +47,7 @@ export default function PublicSiteLayout({ children }: { children: React.ReactNo
     slogan: settings.tagline,
     description: settings.footerAbout,
     url: siteUrl + '/',
-    logo: settings.logoUrl ? (settings.logoUrl.startsWith('http') ? settings.logoUrl : siteUrl + settings.logoUrl) : siteUrl + '/favicon.svg',
+    logo: settings.logoUrl ? (settings.logoUrl.startsWith('http') ? settings.logoUrl : siteUrl + settings.logoUrl) : siteUrl + '/images/logo-talib-main.png',
     image: siteUrl + '/images/hero/dal-sunset.webp',
     telephone: settings.contactPhone || undefined,
     email: settings.contactEmail || undefined,

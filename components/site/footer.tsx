@@ -25,7 +25,7 @@ export function SiteFooter() {
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-12">
           <div className="lg:col-span-4 space-y-5">
             <div className="flex items-center gap-3">
-              <BrandMark className="h-12 w-12" logoUrl={settings.logoUrl} siteName={settings.siteName} />
+              <BrandMark className="h-16 w-16 shrink-0" logoUrl={settings.logoUrl} siteName={settings.siteName} />
               <div>
                 <div className="font-serif text-lg font-bold leading-tight text-white">{settings.siteName}</div>
                 <div className="text-[11px] font-semibold uppercase tracking-widest text-gold">{settings.tagline}</div>

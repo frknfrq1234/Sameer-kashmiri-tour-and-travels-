@@ -806,7 +806,7 @@ function settingsFormHtml(sub: string): string {
           ${fieldHtml('Short Name (optional)', 'companyShort', s.companyShort, { ph: 'Leave blank to use Business Name' })}
           ${fieldHtml('Tagline / Slogan', 'tagline', s.tagline, { ph: 'e.g. Discover Kashmir – Paradise on Earth.' })}
         </div>
-        ${singleImageHtml('Logo Image (optional — leave blank for built-in mountain crest)', 'logoUrl', s.logoUrl || '', 'brand-logo', 'Recommended: square PNG/WebP with transparent background.')}
+        ${singleImageHtml('Main Logo Image (leave blank to use your default logo)', 'logoUrl', s.logoUrl || '', 'brand-logo', 'Your new logo is shown in the website header, phone menu, footer and intro screen. Upload a square logo or paste its image link to replace it.')}
         ${singleImageHtml('Favicon (browser tab icon — optional)', 'faviconUrl', s.faviconUrl || '', 'brand-fav', 'Shown in the browser tab icon.', '/favicon.svg or https://...')}
       </div>
       <div class="box">

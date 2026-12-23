@@ -184,9 +184,16 @@ function iconSvg(name: string): string {
 }
 
 function logoSvg(size = 40): string {
-  const src = (state.content && state.content.settings && state.content.settings.logoUrl) || '';
-  if (src) return `<img src="${esc(imgUrl(src))}" alt="Logo" style="width:${size}px;height:${size}px;border-radius:12px;object-fit:contain;background:#fff;padding:4px"/>`;
-  return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#0E3B2E"/><circle cx="32" cy="32" r="27" stroke="#C99A3B" stroke-width="1.5"/><path d="M12 45 L24 24 L31 35 L38 19 L53 45 Z" fill="#F7F5EF"/><path d="M24 24 L28 30 L24 32 L20.5 28.5 Z" fill="#fff"/><path d="M38 19 L43 27 L38.5 29 L33 26 Z" fill="#fff"/></svg>`;
+  const raw = ((state.content && state.content.settings && state.content.settings.logoUrl) || '/images/logo-talib-main.png').trim();
+  let url = '';
+  if (raw.startsWith('data:') || /^https?:\/\//i.test(raw)) {
+    url = raw;
+  } else {
+    const base = (CONFIG.basePath || '').replace(/\/+$/, '');
+    const cleanPath = base && raw.startsWith(base + '/') ? raw.slice(base.length) : raw;
+    url = `${CONFIG.siteUrl || base}${cleanPath.startsWith('/') ? cleanPath : '/' + cleanPath}`;
+  }
+  return `<img src="${esc(url)}" alt="Logo" style="width:${size}px;height:${size}px;border-radius:12px;object-fit:contain"/>`;
 }
 
 /* ---------------------------- Session helpers ---------------------------- */

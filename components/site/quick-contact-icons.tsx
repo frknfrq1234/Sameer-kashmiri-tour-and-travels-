@@ -12,17 +12,19 @@ const SIZE_MAP: Record<QuickIconSize, { box: string; icon: number }> = {
   sm: { box: 'h-10 w-10', icon: 19 },
   md: { box: 'h-11 w-11', icon: 20 },
   lg: { box: 'h-12 w-12', icon: 22 },
-  floating: { box: 'h-10 w-10 sm:h-11 sm:w-11', icon: 20 }
+  floating: { box: 'h-11 w-11 sm:h-12 sm:w-12', icon: 22 }
 };
 
 /** Round brand icons for Email, Facebook, Instagram and YouTube (like the WhatsApp icon). */
 export function QuickContactIcons({
   size = 'md',
   showEmail = true,
+  vertical = false,
   className = ''
 }: {
   size?: QuickIconSize;
   showEmail?: boolean;
+  vertical?: boolean;
   className?: string;
 }) {
   const { settings } = useSiteSettings();
@@ -49,7 +51,7 @@ export function QuickContactIcons({
   if (!items.length) return null;
 
   return (
-    <div data-quick-contact-icons={size} className={`flex flex-wrap items-center gap-2.5 ${className}`.trim()}>
+    <div data-quick-contact-icons={size} data-orientation={vertical ? 'vertical' : 'horizontal'} className={`${vertical ? 'flex flex-col items-center' : 'flex flex-wrap items-center'} gap-2.5 ${className}`.trim()}>
       {items.map((it) => (
         <a
           key={it.key}

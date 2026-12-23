@@ -108,7 +108,7 @@ export function SiteHeader() {
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
           <Link href="/" className="group flex items-center gap-3 min-w-0" aria-label={`${settings.siteName} Home`}>
-            <BrandMark className="h-11 w-11 shrink-0 sm:h-12 sm:w-12" logoUrl={settings.logoUrl} siteName={settings.siteName} />
+            <BrandMark className="h-12 w-12 shrink-0 sm:h-14 sm:w-14" logoUrl={settings.logoUrl} siteName={settings.siteName} />
             <span className="flex flex-col leading-tight">
               <span className="font-serif text-lg font-bold tracking-wide text-brand sm:text-xl">{settings.siteName}</span>
               <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#9C7529] sm:text-[11px]">Discover Paradise on Earth</span>
