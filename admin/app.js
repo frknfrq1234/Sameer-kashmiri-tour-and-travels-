@@ -648,7 +648,7 @@ function makeNewItem(col) {
     const today = new Date().toISOString().slice(0, 10);
     return {
         id, title: '', slug: '', category: 'Itineraries & Planning', excerpt: '', coverImage: '/images/hero/dal-sunset.webp',
-        readMinutes: 5, publishedDate: today, author: 'Sameer Kashmiri Tour & Travels', intro: '',
+        readMinutes: 5, publishedDate: today, author: 'Talib Tours and Travels', intro: '',
         sections: [{ heading: '', paragraphs: [''], image: '', imageAlt: '' }], tips: [], faqs: [], tags: [], featured: false, enabled: true
     };
 }
@@ -961,7 +961,7 @@ function editorBodyHtml(col, item, imgs) {
         <div class="grid-3">
           ${fieldHtml('Publish Date', 'publishedDate', item.publishedDate, { type: 'date' })}
           ${fieldHtml('Reading Time (minutes)', 'readMinutes', item.readMinutes || 5, { type: 'number' })}
-          ${fieldHtml('Author Name', 'author', item.author, { ph: 'Sameer Kashmiri Tour & Travels' })}
+          ${fieldHtml('Author Name', 'author', item.author, { ph: 'Talib Tours and Travels' })}
         </div>
       </div>
       ${singleImageHtml('Cover Photo', 'coverImage', item.coverImage || '', 'blog-cover', 'Shown at the top of the article and on blog cards. Landscape photos work best.', '/images/hero/dal-sunset.webp or https://...')}
@@ -1294,7 +1294,7 @@ async function readEditorForm(form) {
             coverImage: str('coverImage') || item.coverImage || '/images/hero/dal-sunset.webp',
             readMinutes: Math.max(1, Math.min(120, Math.round(num('readMinutes', 5)))),
             publishedDate: str('publishedDate') || new Date().toISOString().slice(0, 10),
-            author: str('author') || 'Sameer Kashmiri Tour & Travels',
+            author: str('author') || 'Talib Tours and Travels',
             intro: str('intro'),
             sections,
             tips: splitLines(str('tips')),
@@ -1542,7 +1542,7 @@ function applySettingsFormToState(sub, form) {
     const str = (k) => String(fd.get(k) || '').trim();
     const next = { ...state.content.settings };
     if (sub === 'brand') {
-        next.siteName = str('siteName') || next.siteName || 'SAMEER KASHMIRI TOUR & TRAVELS';
+        next.siteName = str('siteName') || next.siteName || 'Talib Tours and Travels';
         next.companyShort = str('companyShort') || next.siteName;
         next.tagline = str('tagline');
         next.logoUrl = str('logoUrl');
@@ -1658,7 +1658,7 @@ function renderUnconfigured() {
       <div class="auth-card">
         <div class="brand-badge">${logoSvg(48)}</div>
         <div class="tag-pill">Online Admin Dashboard</div>
-        <h1>Sameer Kashmiri Tour &amp; Travels</h1>
+        <h1>Talib Tours and Travels</h1>
         <p class="sub">The online dashboard is being connected to its secure database.</p>
         <div class="setup-note">
           <strong>Owner setup note:</strong> This dashboard uses real account sign-in and database permissions. It activates automatically once your Supabase connection is saved. Guest bookings and private phone numbers are never stored publicly.
@@ -1731,7 +1731,7 @@ function renderAuthScreen() {
     <div class="auth-page">
       <div class="auth-card">
         <div class="brand-badge">${logoSvg(48)}</div>
-        <div class="brand-eyebrow">SAMEER KASHMIRI TOUR &amp; TRAVELS</div>
+        <div class="brand-eyebrow">${esc(String((state.content && state.content.settings && state.content.settings.siteName) || 'Talib Tours and Travels'))}</div>
         ${inner}
         <div class="auth-foot">🔒 Secured by Supabase Login &amp; Database Row-Level Security. Your guest phone numbers are never public.</div>
       </div>
@@ -1755,7 +1755,7 @@ function renderDashboard() {
         <div class="side-brand">
           ${logoSvg(42)}
           <div>
-            <div class="side-title">SAMEER KASHMIRI</div>
+            <div class="side-title">${esc(String((state.content && state.content.settings && state.content.settings.siteName) || 'Talib Tours and Travels'))}</div>
             <div class="side-sub">Website Control Panel</div>
           </div>
         </div>
@@ -1918,7 +1918,7 @@ function enquiryWaLink(e) {
         digits = '91' + digits;
     else if (digits.length === 11 && digits.startsWith('0'))
         digits = '91' + digits.slice(1);
-    const msg = `Assalam-o-Alaikum ${e.name || ''} Sahab! Replying to your Kashmir trip enquiry with Sameer Kashmiri Tour & Travels. `.trim();
+    const msg = `Assalam-o-Alaikum ${e.name || ''} Sahab! Replying to your Kashmir trip enquiry with Talib Tours and Travels. `.trim();
     return `https://wa.me/${digits}?text=${encodeURIComponent(msg)}`;
 }
 function enquiriesViewHtml() {
@@ -2656,7 +2656,7 @@ document.addEventListener('click', async (ev) => {
             const a = document.createElement('a');
             const stamp = new Date().toISOString().slice(0, 10);
             a.href = URL.createObjectURL(blob);
-            a.download = `sameer-kashmiri-backup-${stamp}.json`;
+            a.download = `talib-tours-backup-${stamp}.json`;
             document.body.appendChild(a);
             a.click();
             setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
