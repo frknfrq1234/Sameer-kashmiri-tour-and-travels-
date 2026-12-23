@@ -1409,7 +1409,7 @@ function settingsFormHtml(sub) {
         <h4>Phone, WhatsApp &amp; Email</h4>
         <div class="grid-2">
           ${fieldHtml('Phone Number Shown to Visitors', 'contactPhone', s.contactPhone, { ph: '+91 98765 43210', help: 'Shown on Contact page, header and "Call Now" links.' })}
-          ${fieldHtml('Email Address', 'contactEmail', s.contactEmail, { ph: 'yourname@gmail.com', help: 'Your public contact email (like Gmail) — shown on Contact page, homepage bottom section, footer and phone menu.' })}
+          ${fieldHtml('Email Address', 'contactEmail', s.contactEmail, { ph: 'talibstourtravels@gmail.com', help: 'Your public contact email — shown everywhere on the website: Contact page, homepage bottom section, top bar (desktop), phone menu, footer and booking email button.' })}
         </div>
         <div class="grid-2">
           ${fieldHtml('WhatsApp Number (without + is fine)', 'whatsappNumber', s.whatsappNumber, { ph: 'e.g. 9876543210', help: 'Enter 10-digit Indian mobile number, or full number with country code like 919876543210.' })}
