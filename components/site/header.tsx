@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import { Menu, X, Phone, Mail, ChevronDown, Mountain, Sparkles, Globe2, Compass, Newspaper, Info, Building2 } from 'lucide-react';
 import { useSiteSettings, BrandMark } from './settings-provider';
 import { WhatsappIcon, InstagramIcon, FacebookIcon, YoutubeIcon } from '@/components/social-icons';
-import { buildPhoneTelHref } from '@/lib/site-utils';
+import { buildPhoneTelHref, safeWebUrl } from '@/lib/site-utils';
 import { PACKAGE_CATEGORIES } from '@/lib/permissions';
 
 const NAV_LINKS = [
@@ -248,6 +248,26 @@ export function SiteHeader() {
                 <a href={buildPhoneTelHref(settings.contactPhone)} className="block text-center text-sm font-semibold text-brand">
                   Call {settings.contactPhone}
                 </a>
+              )}
+              {settings.contactEmail && (
+                <a href={`mailto:${settings.contactEmail}`} className="flex w-full items-center justify-center gap-2 rounded-full border border-emerald-900/15 px-4 py-2.5 text-xs font-bold text-brand transition hover:bg-brand/5">
+                  <Mail className="h-4 w-4 shrink-0" />
+                  <span className="break-all">{settings.contactEmail}</span>
+                </a>
+              )}
+              {(safeWebUrl(settings.socialYoutube) || safeWebUrl(settings.socialInstagram)) && (
+                <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+                  {safeWebUrl(settings.socialYoutube) && (
+                    <a href={settings.socialYoutube} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-red-600/10 px-4 py-2 text-xs font-bold text-red-700 transition hover:bg-red-600 hover:text-white">
+                      <YoutubeIcon size={15} /> YouTube
+                    </a>
+                  )}
+                  {safeWebUrl(settings.socialInstagram) && (
+                    <a href={settings.socialInstagram} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-pink-600/10 px-4 py-2 text-xs font-bold text-pink-700 transition hover:bg-pink-600 hover:text-white">
+                      <InstagramIcon size={15} /> Instagram
+                    </a>
+                  )}
+                </div>
               )}
             </div>
           </div>

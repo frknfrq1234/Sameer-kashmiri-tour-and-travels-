@@ -161,6 +161,12 @@ export interface SiteSettings {
 }
 
 
+/** Returns trimmed URL only when it is a safe http:// or https:// link; otherwise empty string. */
+export function safeWebUrl(url?: string | null): string {
+  const v = String(url || '').trim();
+  return /^https?:\/\//i.test(v) ? v : '';
+}
+
 export const IS_STATIC_SITE = process.env.NEXT_PUBLIC_STATIC_SITE === 'true';
 
 export const DEFAULT_SITE_NAME = 'Talib Tours and Travels';
