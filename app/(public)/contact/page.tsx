@@ -58,7 +58,7 @@ export default function ContactPage() {
                     <span>If you want a full package, we prepare a clear written itinerary and quote tailored to your dates and budget.</span>
                   </li>
                 </ol>
-                <p className="mt-6 rounded-xl bg-ivory p-4 text-xs leading-relaxed text-slate-500">
+                <p className="mt-6 rounded-xl bg-slate-50 p-4 text-xs leading-relaxed text-slate-600">
                   Your personal information is used only to respond to your enquiry and arrange your trip. Read our <Link href="/privacy-policy" className="font-semibold text-brand underline">Privacy Policy</Link> to learn more.
                 </p>
               </div>

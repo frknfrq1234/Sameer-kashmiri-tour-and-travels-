@@ -14,8 +14,8 @@ export function BlogArticleView({ initialPost, related }: { initialPost: BlogPos
   if (!initialPost || !livePost || livePost.enabled === false) {
     return (
       <section className="bg-ivory py-28 text-center px-4">
-        <h1 className="font-serif text-4xl font-bold text-brand">This Article Is Currently Unavailable</h1>
-        <p className="mx-auto mt-4 max-w-lg text-slate-600">This travel guide has been temporarily paused by our team. You can read our other Kashmir stories and travel tips below.</p>
+        <h1 className="font-serif text-4xl font-bold text-white">This Article Is Currently Unavailable</h1>
+        <p className="mx-auto mt-4 max-w-lg text-white/80">This travel guide has been temporarily paused by our team. You can read our other Kashmir stories and travel tips below.</p>
         <div className="mt-8 flex flex-wrap justify-center gap-4">
           <Link href="/blog" className="btn-primary">Browse All Articles</Link>
           <Link href="/booking" className="btn-outline">Plan a Trip With Us</Link>
@@ -92,7 +92,7 @@ export function BlogArticleView({ initialPost, related }: { initialPost: BlogPos
                 <h2 className="font-serif text-3xl font-bold text-brand">Quick Questions Answered</h2>
                 <div className="mt-5 space-y-4">
                   {faqs.map((f, i) => (
-                    <details key={i} className="group rounded-2xl border border-emerald-900/10 bg-ivory p-5">
+                    <details key={i} className="group rounded-2xl border border-emerald-900/10 bg-slate-50 p-5">
                       <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-slate-800">
                         <span>{f.q}</span>
                         <ChevronDown className="h-4 w-4 shrink-0 text-gold transition group-open:rotate-180" />
@@ -108,7 +108,7 @@ export function BlogArticleView({ initialPost, related }: { initialPost: BlogPos
               <div className="mt-10 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-6">
                 <span className="mr-1 inline-flex items-center gap-1 text-xs font-bold text-slate-400"><Sparkles className="h-3.5 w-3.5 text-gold" /> Topics:</span>
                 {tags.map((tag) => (
-                  <span key={tag} className="rounded-full bg-ivory px-3 py-1 text-xs font-semibold text-slate-600">{tag}</span>
+                  <span key={tag} className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">{tag}</span>
                 ))}
               </div>
             )}
@@ -122,7 +122,7 @@ export function BlogArticleView({ initialPost, related }: { initialPost: BlogPos
 
           {others.length > 0 && (
             <div className="mt-14">
-              <h2 className="mb-6 font-serif text-3xl font-bold text-brand">Continue Reading</h2>
+              <h2 className="mb-6 font-serif text-3xl font-bold text-white">Continue Reading</h2>
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
                 {others.map((o) => (
                   <Link key={`${o.id}-${o.slug}`} href={blogDetailHref(o.slug)} className="group overflow-hidden rounded-2xl bg-white shadow-card transition hover:shadow-luxury">

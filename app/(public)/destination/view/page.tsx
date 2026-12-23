@@ -14,7 +14,7 @@ export default function DestinationViewPage() {
   const dests = getEnabledDestinations();
   const pkgs = getEnabledPackages();
   return (
-    <Suspense fallback={<div className="bg-ivory py-32 text-center text-brand font-semibold">Loading destination…</div>}>
+    <Suspense fallback={<div className="bg-ivory py-32 text-center font-semibold text-white">Loading destination…</div>}>
       <DestinationBySlugClient initialDests={dests} initialPackages={pkgs} />
     </Suspense>
   );

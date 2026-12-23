@@ -38,8 +38,8 @@ export function BlogBySlugClient({ initialPosts }: { initialPosts: BlogPost[] })
 
   return (
     <section className="bg-ivory py-32 text-center px-4">
-      <h1 className="font-serif text-4xl font-bold text-brand">{stillLoading ? 'Loading article…' : 'Article Not Found'}</h1>
-      <p className="mx-auto mt-4 max-w-lg text-slate-600">
+      <h1 className="font-serif text-4xl font-bold text-white">{stillLoading ? 'Loading article…' : 'Article Not Found'}</h1>
+      <p className="mx-auto mt-4 max-w-lg text-white/80">
         {stillLoading
           ? 'Opening this Kashmir travel story…'
           : 'This article may have been moved or is no longer available. Explore our latest Kashmir travel stories and tips below.'}

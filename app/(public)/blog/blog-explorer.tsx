@@ -44,7 +44,7 @@ export function BlogExplorer({ initialPosts }: { initialPosts: BlogPost[] }) {
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex flex-wrap gap-2">
               {cats.map((c) => (
-                <button key={c} type="button" onClick={() => setCat(c)} className={`rounded-full px-4 py-2 text-xs font-bold transition ${cat === c ? 'bg-brand text-white' : 'bg-ivory text-slate-700 hover:bg-brand/10'}`}>
+                <button key={c} type="button" onClick={() => setCat(c)} className={`rounded-full px-4 py-2 text-xs font-bold transition ${cat === c ? 'bg-brand text-white' : 'bg-slate-100 text-slate-700 hover:bg-brand/10'}`}>
                   {c}
                 </button>
               ))}

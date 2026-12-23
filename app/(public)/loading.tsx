@@ -6,7 +6,7 @@ export default function PublicLoading() {
       <div className="flex h-16 w-16 animate-spin items-center justify-center rounded-full border-2 border-gold/30 border-t-brand text-brand">
         <Snowflake className="h-6 w-6 animate-none" />
       </div>
-      <p className="font-serif text-2xl font-semibold text-brand">Preparing your Kashmir view…</p>
+      <p className="font-serif text-2xl font-semibold text-white">Preparing your Kashmir view…</p>
       <p className="text-xs font-semibold uppercase tracking-[0.25em] text-gold">Talib Tours and Travels</p>
     </div>
   );

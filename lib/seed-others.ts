@@ -493,7 +493,7 @@ export const DEFAULT_SETTINGS: Record<string, string> = {
   brand_primary: '#0E3B2E',
   brand_gold: '#C99A3B',
   brand_mountain: '#2D5D7C',
-  brand_ivory: '#87CEEB',
+  brand_ivory: '#0E355E',
   homepage_heading: 'Experience the Magic of Kashmir',
   homepage_description: 'Your Journey, Our Responsibility.',
   hero_kicker: 'Discover Kashmir – Paradise on Earth.',

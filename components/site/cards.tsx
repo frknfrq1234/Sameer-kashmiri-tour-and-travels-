@@ -130,7 +130,7 @@ export function PackageCard({ pkg: propPkg }: { pkg: TourPackage }) {
         )}
         <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-slate-600">{pkg.shortDescription}</p>
 
-        <div className="mt-4 space-y-1.5 rounded-2xl bg-ivory p-3 text-xs text-slate-600">
+        <div className="mt-4 space-y-1.5 rounded-2xl bg-slate-50 p-3 text-xs text-slate-600">
           <div className="flex items-center gap-2"><BedDouble className="h-3.5 w-3.5 text-brand" /><span className="truncate font-medium">{pkg.hotelCategory} accommodation</span></div>
           <div className="flex items-center gap-2"><Car className="h-3.5 w-3.5 text-brand" /><span className="truncate font-medium">{pkg.transportDetails.split('—')[0].slice(0, 52)}</span></div>
           <div className="flex items-center gap-2"><Utensils className="h-3.5 w-3.5 text-brand" /><span className="line-clamp-1 font-medium">{pkg.meals.split('.')[0].slice(0, 52)}</span></div>
@@ -292,7 +292,7 @@ export function HotelCard({ hotel }: { hotel: Hotel }) {
         </div>
 
         {hotel.roomCategories.length > 0 && (
-          <div className="mt-4 rounded-2xl bg-ivory p-3 text-xs">
+          <div className="mt-4 rounded-2xl bg-slate-50 p-3 text-xs">
             <p className="mb-1.5 font-bold uppercase tracking-wider text-[10px] text-slate-500">Room categories</p>
             {hotel.roomCategories.slice(0, 2).map((rc) => (
               <div key={rc.name} className="flex items-center justify-between py-0.5 text-slate-700">

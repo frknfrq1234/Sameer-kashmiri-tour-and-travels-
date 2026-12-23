@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default function BlogViewPage() {
   const posts = getEnabledBlogPosts();
   return (
-    <Suspense fallback={<div className="bg-ivory py-32 text-center text-brand font-semibold">Loading article…</div>}>
+    <Suspense fallback={<div className="bg-ivory py-32 text-center font-semibold text-white">Loading article…</div>}>
       <BlogBySlugClient initialPosts={posts} />
     </Suspense>
   );

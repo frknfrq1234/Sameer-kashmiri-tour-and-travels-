@@ -20,8 +20,8 @@ export function PackageBySlugClient({ initialPackages }: { initialPackages: Tour
   if (!found) {
     return (
       <section className="bg-ivory py-32 text-center px-4">
-        <h1 className="font-serif text-4xl font-bold text-brand">{!mounted && slug ? 'Loading package…' : 'Package Not Found'}</h1>
-        <p className="mx-auto mt-4 max-w-lg text-slate-600">This package may have been moved or is no longer active. Browse our latest Kashmir tour packages below.</p>
+        <h1 className="font-serif text-4xl font-bold text-white">{!mounted && slug ? 'Loading package…' : 'Package Not Found'}</h1>
+        <p className="mx-auto mt-4 max-w-lg text-white/80">This package may have been moved or is no longer active. Browse our latest Kashmir tour packages below.</p>
         <div className="mt-8 flex flex-wrap justify-center gap-4">
           <Link href="/packages" className="btn-primary">Browse All Packages</Link>
           <Link href="/booking" className="btn-outline">Enquire on WhatsApp</Link>
