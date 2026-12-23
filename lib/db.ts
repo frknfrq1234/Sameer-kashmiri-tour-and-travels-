@@ -340,7 +340,7 @@ function initializeSchema(db: DatabaseSync) {
     const email = (process.env.ADMIN_EMAIL || 'admin@sameerkashmiri.com').trim().toLowerCase();
     const password = process.env.ADMIN_INITIAL_PASSWORD || 'SameerAdmin@2026';
     db.prepare('INSERT INTO administrators (name, email, password_hash, role) VALUES (?, ?, ?, ?)').run(
-      'Sameer Kashmiri Administrator',
+      'Talib Tours Administrator',
       email,
       hashPassword(password),
       'SUPER_ADMIN'
@@ -359,7 +359,7 @@ function initializeSchema(db: DatabaseSync) {
       'hello@sameerkashmiri.com',
       'enquiries@sameerkashmiri.com',
       'hello@sameerkashmiri.com',
-      'SAMEER KASHMIRI TOUR & TRAVELS',
+      'Talib Tours and Travels',
       'Your Kashmir journey enquiry – {reference} | {brand}',
       'Dear {name},\n\nThank you for choosing {brand}! We have received your travel enquiry.\n\nReference number: {reference}\nPackage: {package}\nPreferred dates: {arrival} to {departure}\nTravellers: {travellers}\n\n{confirmation_message}\n\nWarm regards from Kashmir,\nTeam {brand}',
       'New travel enquiry {reference} – {name}',

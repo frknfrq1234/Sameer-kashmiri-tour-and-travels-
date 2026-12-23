@@ -49,7 +49,7 @@ export function DashboardTab({ role, onNavigate }: { role: AdminRole; onNavigate
   return (
     <div className="space-y-8">
       <div className="overflow-hidden rounded-3xl bg-[#0E3B2E] p-6 text-white shadow-lg sm:p-8 lattice-dark">
-        <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-[#E3C26B]">SAMEER KASHMIRI TOUR &amp; TRAVELS</p>
+        <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-[#E3C26B]">TALIB TOURS AND TRAVELS</p>
         <h1 className="mt-2 font-serif text-3xl font-bold sm:text-4xl">Welcome to Your Live Command Centre</h1>
         <p className="mt-2 text-sm text-white/75">Every edit you save here updates the public website immediately — no code rebuilds or GitHub push needed.</p>
       </div>

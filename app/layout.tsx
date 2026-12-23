@@ -10,20 +10,20 @@ import '@fontsource/cormorant-garamond/latin-600.css';
 import '@fontsource/cormorant-garamond/latin-700.css';
 import './globals.css';
 
-const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || process.env.RENDER_EXTERNAL_URL || 'https://www.sameerkashmirtravels.com';
+const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || process.env.RENDER_EXTERNAL_URL || 'https://frknfrq1234.github.io/talib-s-tour-and-travels';
 
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL.startsWith('http') ? BASE_URL : `https://${BASE_URL}`),
   title: {
-    default: 'SAMEER KASHMIRI TOUR & TRAVELS | Discover Kashmir – Paradise on Earth.',
-    template: '%s | SAMEER KASHMIRI TOUR & TRAVELS'
+    default: 'Talib Tours and Travels | Discover Kashmir – Paradise on Earth.',
+    template: '%s | Talib Tours and Travels'
   },
   description:
-    'Experience Kashmir with SAMEER KASHMIRI TOUR & TRAVELS — curated family holidays, honeymoons, luxury tours, mountain transport, hotels and offbeat valley journeys. Discover Kashmir – Paradise on Earth.',
+    'Experience Kashmir with Talib Tours and Travels — curated family holidays, honeymoons, luxury tours, mountain transport, hotels and offbeat valley journeys. Discover Kashmir – Paradise on Earth.',
   icons: { icon: '/favicon.svg' },
   openGraph: {
     type: 'website',
-    siteName: 'SAMEER KASHMIRI TOUR & TRAVELS',
+    siteName: 'Talib Tours and Travels',
     locale: 'en_IN'
   }
 };

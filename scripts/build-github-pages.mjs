@@ -5,7 +5,7 @@
  *
  * Usage:
  *   node scripts/build-github-pages.mjs [BASE_PATH]
- *   BASE_PATH default: /Sameer-kashmiri-tour-and-travels-
+ *   BASE_PATH default: /<current GitHub repo name> (or /talib-s-tour-and-travels locally)
  *   SITE_ORIGIN default: https://frknfrq1234.github.io
  *
  * Output is written to ./pages-out (ready for actions/upload-pages-artifact).
@@ -20,7 +20,8 @@ const ROOT = process.cwd();
 const STAGE = path.join(ROOT, '.pages-build');
 const OUT = path.join(ROOT, 'pages-out');
 
-const rawBase = (process.argv[2] || process.env.BASE_PATH || '/Sameer-kashmiri-tour-and-travels-').trim();
+const defaultBase = process.env.GITHUB_REPOSITORY ? '/' + String(process.env.GITHUB_REPOSITORY).split('/').pop() : '/talib-s-tour-and-travels';
+const rawBase = (process.argv[2] || process.env.BASE_PATH || defaultBase).trim();
 const BASE_PATH = '/' + rawBase.replace(/^\/+|\/+$/g, '');
 const ORIGIN = (process.env.SITE_ORIGIN || 'https://frknfrq1234.github.io').replace(/\/+$/, '');
 const PUBLIC_URL = `${ORIGIN}${BASE_PATH}`;

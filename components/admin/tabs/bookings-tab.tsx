@@ -320,8 +320,8 @@ function BookingDetailModal({
 
   if (!booking) return null;
   const waPhone = phoneDigits(booking.phone);
-  const waText = encodeURIComponent(`Assalam-o-Alaikum ${booking.name}! Greetings from Sameer Kashmiri Tour & Travels. We are writing regarding your enquiry reference ${booking.reference}.`);
-  const subject = encodeURIComponent(`Your Kashmir Enquiry ${booking.reference} — Sameer Kashmiri Tour & Travels`);
+  const waText = encodeURIComponent(`Assalam-o-Alaikum ${booking.name}! Greetings from Talib Tours and Travels. We are writing regarding your enquiry reference ${booking.reference}.`);
+  const subject = encodeURIComponent(`Your Kashmir Enquiry ${booking.reference} — Talib Tours and Travels`);
 
   return (
     <Modal open={Boolean(booking)} onClose={onClose} title={`Booking Reference · ${booking.reference}`} subtitle={`Submitted ${friendlyDateTime(booking.createdAt)} · ${booking.enquiryType.toUpperCase()} Enquiry`} wide>

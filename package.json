@@ -1,8 +1,8 @@
 {
-  "name": "sameer-kashmiri-tour-and-travels",
+  "name": "talib-s-tour-and-travels",
   "version": "1.0.0",
   "private": true,
-  "description": "SAMEER KASHMIRI TOUR & TRAVELS \u2014 premium luxury travel platform for Kashmir, India",
+  "description": "Talib Tours and Travels \u2014 premium luxury travel platform for Kashmir, India",
   "engines": {
     "node": ">=22.5.0 <23.0.0"
   },

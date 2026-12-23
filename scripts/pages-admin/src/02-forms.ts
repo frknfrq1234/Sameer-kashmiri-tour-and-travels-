@@ -55,7 +55,7 @@ function makeNewItem(col: string): any {
   const today = new Date().toISOString().slice(0, 10);
   return {
     id, title: '', slug: '', category: 'Itineraries & Planning', excerpt: '', coverImage: '/images/hero/dal-sunset.webp',
-    readMinutes: 5, publishedDate: today, author: 'Sameer Kashmiri Tour & Travels', intro: '',
+    readMinutes: 5, publishedDate: today, author: 'Talib Tours and Travels', intro: '',
     sections: [{ heading: '', paragraphs: [''], image: '', imageAlt: '' }], tips: [], faqs: [], tags: [], featured: false, enabled: true
   };
 }
@@ -385,7 +385,7 @@ function editorBodyHtml(col: string, item: any, imgs: Record<string, string[]>):
         <div class="grid-3">
           ${fieldHtml('Publish Date', 'publishedDate', item.publishedDate, { type: 'date' })}
           ${fieldHtml('Reading Time (minutes)', 'readMinutes', item.readMinutes || 5, { type: 'number' })}
-          ${fieldHtml('Author Name', 'author', item.author, { ph: 'Sameer Kashmiri Tour & Travels' })}
+          ${fieldHtml('Author Name', 'author', item.author, { ph: 'Talib Tours and Travels' })}
         </div>
       </div>
       ${singleImageHtml('Cover Photo', 'coverImage', item.coverImage || '', 'blog-cover', 'Shown at the top of the article and on blog cards. Landscape photos work best.', '/images/hero/dal-sunset.webp or https://...')}
@@ -707,7 +707,7 @@ async function readEditorForm(form: HTMLFormElement): Promise<void> {
       coverImage: str('coverImage') || item.coverImage || '/images/hero/dal-sunset.webp',
       readMinutes: Math.max(1, Math.min(120, Math.round(num('readMinutes', 5)))),
       publishedDate: str('publishedDate') || new Date().toISOString().slice(0, 10),
-      author: str('author') || 'Sameer Kashmiri Tour & Travels',
+      author: str('author') || 'Talib Tours and Travels',
       intro: str('intro'),
       sections,
       tips: splitLines(str('tips')),
@@ -969,7 +969,7 @@ function applySettingsFormToState(sub: string, form: HTMLFormElement): void {
   const next = { ...state.content.settings };
 
   if (sub === 'brand') {
-    next.siteName = str('siteName') || next.siteName || 'SAMEER KASHMIRI TOUR & TRAVELS';
+    next.siteName = str('siteName') || next.siteName || 'Talib Tours and Travels';
     next.companyShort = str('companyShort') || next.siteName;
     next.tagline = str('tagline');
     next.logoUrl = str('logoUrl');

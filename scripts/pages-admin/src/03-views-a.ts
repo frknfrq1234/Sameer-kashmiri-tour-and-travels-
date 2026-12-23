@@ -28,7 +28,7 @@ function renderUnconfigured() {
       <div class="auth-card">
         <div class="brand-badge">${logoSvg(48)}</div>
         <div class="tag-pill">Online Admin Dashboard</div>
-        <h1>Sameer Kashmiri Tour &amp; Travels</h1>
+        <h1>Talib Tours and Travels</h1>
         <p class="sub">The online dashboard is being connected to its secure database.</p>
         <div class="setup-note">
           <strong>Owner setup note:</strong> This dashboard uses real account sign-in and database permissions. It activates automatically once your Supabase connection is saved. Guest bookings and private phone numbers are never stored publicly.
@@ -102,7 +102,7 @@ function renderAuthScreen() {
     <div class="auth-page">
       <div class="auth-card">
         <div class="brand-badge">${logoSvg(48)}</div>
-        <div class="brand-eyebrow">SAMEER KASHMIRI TOUR &amp; TRAVELS</div>
+        <div class="brand-eyebrow">${esc(String((state.content && state.content.settings && state.content.settings.siteName) || 'Talib Tours and Travels'))}</div>
         ${inner}
         <div class="auth-foot">🔒 Secured by Supabase Login &amp; Database Row-Level Security. Your guest phone numbers are never public.</div>
       </div>
@@ -128,7 +128,7 @@ function renderDashboard() {
         <div class="side-brand">
           ${logoSvg(42)}
           <div>
-            <div class="side-title">SAMEER KASHMIRI</div>
+            <div class="side-title">${esc(String((state.content && state.content.settings && state.content.settings.siteName) || 'Talib Tours and Travels'))}</div>
             <div class="side-sub">Website Control Panel</div>
           </div>
         </div>
@@ -295,7 +295,7 @@ function enquiryWaLink(e: any): string {
   let digits = String(e.phone || '').replace(/\D/g, '');
   if (digits.length === 10) digits = '91' + digits;
   else if (digits.length === 11 && digits.startsWith('0')) digits = '91' + digits.slice(1);
-  const msg = `Assalam-o-Alaikum ${e.name || ''} Sahab! Replying to your Kashmir trip enquiry with Sameer Kashmiri Tour & Travels. `.trim();
+  const msg = `Assalam-o-Alaikum ${e.name || ''} Sahab! Replying to your Kashmir trip enquiry with Talib Tours and Travels. `.trim();
   return `https://wa.me/${digits}?text=${encodeURIComponent(msg)}`;
 }
 

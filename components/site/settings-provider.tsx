@@ -1,6 +1,6 @@
 'use client';
 
-import { IS_STATIC_SITE } from '@/lib/site-utils';
+import { IS_STATIC_SITE, DEFAULT_SITE_NAME } from '@/lib/site-utils';
 
 import { imgSrc, replaceBrandInText } from '@/lib/site-utils';
 
@@ -82,12 +82,9 @@ export function SiteSettingsProvider({ initialSettings, children }: { initialSet
     const name = String(settings.siteName || '').trim();
     if (name) {
       if (!baseTitleRef.current) baseTitleRef.current = document.title || '';
-      const initialName = initialSettings.siteName || 'SAMEER KASHMIRI TOUR & TRAVELS';
+      const initialName = initialSettings.siteName || DEFAULT_SITE_NAME;
       const base = baseTitleRef.current;
-      let nextTitle = base.split(initialName).join(name);
-      if (initialName !== 'Sameer Kashmiri Tour & Travels') {
-        nextTitle = nextTitle.split('Sameer Kashmiri Tour & Travels').join(name);
-      }
+      const nextTitle = replaceBrandInText(base, name).split(initialName).join(name);
       if (nextTitle !== document.title) document.title = nextTitle;
     }
     const fav = String(settings.faviconUrl || '').trim();
@@ -116,7 +113,7 @@ export function useSiteSettings() {
 export function BrandMark({ className = 'h-11 w-11', logoUrl, siteName }: { className?: string; logoUrl?: string; siteName?: string }) {
   if (logoUrl) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={imgSrc(logoUrl)} alt={`${siteName || 'SAMEER KASHMIRI TOUR & TRAVELS'} logo`} className={`${className} rounded-xl object-contain`} />;
+    return <img src={imgSrc(logoUrl)} alt={`${siteName || DEFAULT_SITE_NAME} logo`} className={`${className} rounded-xl object-contain`} />;
   }
   return (
     <svg viewBox="0 0 64 64" fill="none" className={className} aria-hidden="true">

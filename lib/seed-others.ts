@@ -349,9 +349,9 @@ export const SEED_HOTELS: SeedHotel[] = [
 ];
 
 export const SEED_TESTIMONIALS = [
-  { name: 'Priya & Rohan Malhotra', location: 'New Delhi', rating: 5, review: 'Our honeymoon with Sameer Kashmiri Tour & Travels felt straight out of a film. The houseboat was spotless and romantic, our shikara man at sunset was so sweet, and every hotel transfer happened right on time.', trip: 'Romantic Kashmir Honeymoon', image: '' },
+  { name: 'Priya & Rohan Malhotra', location: 'New Delhi', rating: 5, review: 'Our honeymoon with Talib Tours and Travels felt straight out of a film. The houseboat was spotless and romantic, our shikara man at sunset was so sweet, and every hotel transfer happened right on time.', trip: 'Romantic Kashmir Honeymoon', image: '' },
   { name: 'Rajesh Kulkarni', location: 'Pune', rating: 5, review: 'Travelling with my parents (aged 68 and 71) can be tricky in hilly areas. Their team planned such gentle timings, arranged a roomy Innova Crysta and checked on us every evening. Truly felt like family looking after us.', trip: 'Kashmir Family Delight', image: '' },
-  { name: 'Ananya Iyer', location: 'Bengaluru', rating: 5, review: 'Gulmarg Gondola tickets and Pahalgam local union taxi rules confuse so many tourists — Sameer’s team explained everything upfront and had tickets pre-booked. No stress, no surprises, just gorgeous views.', trip: 'Gulmarg Winter Snow Escape', image: '' },
+  { name: 'Ananya Iyer', location: 'Bengaluru', rating: 5, review: 'Gulmarg Gondola tickets and Pahalgam local union taxi rules confuse so many tourists — Talib’s team explained everything upfront and had tickets pre-booked. No stress, no surprises, just gorgeous views.', trip: 'Gulmarg Winter Snow Escape', image: '' },
   { name: 'Mohammed Faizan', location: 'Hyderabad', rating: 4.8, review: 'Our group of 14 travelled in a Tempo Traveller. Clean seats, courteous driver and very tasty Kashmiri food at the halal-friendly hotels arranged for us. Special mention for their honest guidance about snow weather.', trip: 'Group Valley Tour', image: '' },
   { name: 'Sneha Chatterjee', location: 'Kolkata', rating: 5, review: 'I am a repeat Kashmir visitor and wanted offbeat places. Doodhpathri and Yusmarg suggestions were magical — far fewer crowds and some of the best photos of my life! Excellent local knowledge.', trip: 'Customized Offbeat Tour', image: '' },
   { name: 'Vikram Desai', location: 'Ahmedabad', rating: 5, review: 'Booked a budget package for 4N/5D and got much cleaner hotels than expected. Transparent pricing and instant replies on WhatsApp before and during our trip.', trip: 'Kashmir on a Budget', image: '' }
@@ -421,7 +421,7 @@ export const SEED_FAQS = [
 ];
 
 const DEFAULT_PRIVACY = `## Who We Are
-SAMEER KASHMIRI TOUR & TRAVELS is a Kashmir-based travel and tourism service helping guests plan holidays, transport, hotel stays and customised tours in Kashmir, India. This Privacy Policy explains what personal information we collect when you use our website and how we use and protect it.
+Talib Tours and Travels is a Kashmir-based travel and tourism service helping guests plan holidays, transport, hotel stays and customised tours in Kashmir, India. This Privacy Policy explains what personal information we collect when you use our website and how we use and protect it.
 
 ## Information We Collect
 When you submit a booking enquiry, contact form or WhatsApp enquiry, we collect details you provide, such as your full name, mobile number, email address, arrival and departure dates, number of adults and children, preferred destinations, hotel preferences and special requirements (which may include dietary needs or accessibility requests).
@@ -452,7 +452,7 @@ You may request access to, correction of or deletion of your personal enquiry in
 We may update this Privacy Policy from time to time. The latest version is always published on this page.`;
 
 const DEFAULT_TERMS = `## 1. About These Terms
-These Terms and Conditions govern your use of the website of SAMEER KASHMIRI TOUR & TRAVELS and the travel, accommodation and transportation services you enquire about or book through us. By submitting an enquiry or booking with us, you agree to the terms stated here and in your written booking voucher/quotation.
+These Terms and Conditions govern your use of the website of Talib Tours and Travels and the travel, accommodation and transportation services you enquire about or book through us. By submitting an enquiry or booking with us, you agree to the terms stated here and in your written booking voucher/quotation.
 
 ## 2. Enquiries, Quotations & Confirmations
 Submitting a booking enquiry on this website records your request in our system and provides you with a reference number. An enquiry alone does not constitute a confirmed booking. A booking is considered confirmed only when:
@@ -481,12 +481,12 @@ Tickets for Gulmarg Gondola are subject to official online availability and loca
 Guests are requested to respect local customs, religious places (modest dress and head coverings where required), environmental cleanliness (avoid littering meadows and lakes) and heritage monuments. Guests are responsible for their personal belongings, travel documents and valuables. Smoking and alcohol consumption are subject to local laws and hotel/vehicle policies.
 
 ## 10. Website Content & Contact
-We strive to keep destination, hotel and transport information accurate and current, and update content regularly through our management system. For any queries, clarification of terms or grievances, please contact SAMEER KASHMIRI TOUR & TRAVELS using the phone, WhatsApp or email address listed on our Contact Us page.`;
+We strive to keep destination, hotel and transport information accurate and current, and update content regularly through our management system. For any queries, clarification of terms or grievances, please contact Talib Tours and Travels using the phone, WhatsApp or email address listed on our Contact Us page.`;
 
 export const DEFAULT_SETTINGS: Record<string, string> = {
   _seed_version: '1',
-  site_name: 'SAMEER KASHMIRI TOUR & TRAVELS',
-  company_short: 'Sameer Kashmiri Tour & Travels',
+  site_name: 'Talib Tours and Travels',
+  company_short: 'Talib Tours and Travels',
   tagline: 'Discover Kashmir – Paradise on Earth.',
   logo_url: '',
   favicon_url: '/favicon.svg',
@@ -511,7 +511,7 @@ export const DEFAULT_SETTINGS: Record<string, string> = {
   maps_link: 'https://www.google.com/maps?q=Dal+Lake,+Srinagar,+Jammu+and+Kashmir',
   whatsapp_country_code: '91',
   whatsapp_number: '9999900000',
-  whatsapp_default_message: 'Assalam-o-Alaikum SAMEER KASHMIRI TOUR & TRAVELS! I am planning a trip to Kashmir and would love to know more about your packages and best prices.',
+  whatsapp_default_message: 'Assalam-o-Alaikum Talib Tours and Travels! I am planning a trip to Kashmir and would love to know more about your packages and best prices.',
   whatsapp_enabled: 'true',
   social_facebook: 'https://www.facebook.com/',
   social_instagram: 'https://www.instagram.com/',
@@ -525,7 +525,7 @@ export const DEFAULT_SETTINGS: Record<string, string> = {
   stats_support: '24×7',
   intro_heading: 'Paradise Is Not Just a Place. It Is How You Experience It.',
   intro_text:
-    'At SAMEER KASHMIRI TOUR & TRAVELS, we don’t believe in rushing you from one crowded stop to another. Born and based in Kashmir, our team plans journeys with the care of a local host inviting you into their home — misty mornings on Dal Lake, quiet paths through deodar forests, and meals shared over steaming Kashmiri Kahwa.\n\nFrom curated honeymoon escapes and relaxed family holidays to offbeat trails in Gurez and Bangus, we handle the details with warmth, clarity and responsibility.',
+    'At Talib Tours and Travels, we don’t believe in rushing you from one crowded stop to another. Born and based in Kashmir, our team plans journeys with the care of a local host inviting you into their home — misty mornings on Dal Lake, quiet paths through deodar forests, and meals shared over steaming Kashmiri Kahwa.\n\nFrom curated honeymoon escapes and relaxed family holidays to offbeat trails in Gurez and Bangus, we handle the details with warmth, clarity and responsibility.',
   offer_badge: 'Seasonal Privilege · Limited Windows',
   offer_title: 'Complimentary Sunset Shikara & Kahwa Welcome on Selected Packages',
   offer_text: 'Plan a 5-night+ Kashmir holiday for spring blossoms, golden chinar season or your dreamy winter snow escape and enjoy a complimentary one-hour private Shikara cruise on Dal Lake plus traditional Kashmiri Kahwa & saffron dry-fruit welcome on selected tour packages.',
@@ -534,14 +534,14 @@ export const DEFAULT_SETTINGS: Record<string, string> = {
   cta_title: 'Your Kashmir Story Begins With a Hello',
   cta_text: 'Tell us your dates, travel dreams and budget — our local team will craft a transparent, personalised itinerary without pressure or hidden surprises.',
   footer_about:
-    'SAMEER KASHMIRI TOUR & TRAVELS is a Kashmir-based travel company crafting unforgettable family holidays, honeymoons, luxury escapes, adventure journeys and offbeat explorations across the Valley of Kashmir.',
+    'Talib Tours and Travels is a Kashmir-based travel company crafting unforgettable family holidays, honeymoons, luxury escapes, adventure journeys and offbeat explorations across the Valley of Kashmir.',
   footer_note: 'Crafted in Kashmir, with warmth and responsibility.',
   transport_intro:
     'Travel comfortably across Kashmir’s mountain roads with clean, well-maintained vehicles and courteous local drivers who know every curve from Srinagar to Gurez. Choose sedans for couples, roomy Innovas and SUVs for families, spacious Tempo Travellers for groups and luxury Urbania or executive sedans for special occasions.',
   hotels_intro:
     'From cedar-carved deluxe houseboats floating on Dal Lake to snowy mountain resorts in Gulmarg and pine-cottage retreats in Pahalgam, we curate accommodation matched to your comfort and budget.',
   about_intro:
-    'SAMEER KASHMIRI TOUR & TRAVELS is proudly rooted in the heart of Kashmir — a team of local travel planners, mountain drivers and hospitality professionals who call this paradise home. We know the rhythms of our valleys better than anyone: which Gondola window beats the morning rush, when Dal Lake turns to liquid gold, which homestays in Gurez serve the warmest meals and how to plan gentle, joyful days for elders and little ones.\n\nOver the years our mission has stayed simple: help visitors experience Kashmir with the same love, honesty and hospitality we would offer our own family. Whether you are planning your very first shikara ride or returning for the tenth time to chase snow or chinar gold, we build journeys around people — never just pre-printed templates.',
+    'Talib Tours and Travels is proudly rooted in the heart of Kashmir — a team of local travel planners, mountain drivers and hospitality professionals who call this paradise home. We know the rhythms of our valleys better than anyone: which Gondola window beats the morning rush, when Dal Lake turns to liquid gold, which homestays in Gurez serve the warmest meals and how to plan gentle, joyful days for elders and little ones.\n\nOver the years our mission has stayed simple: help visitors experience Kashmir with the same love, honesty and hospitality we would offer our own family. Whether you are planning your very first shikara ride or returning for the tenth time to chase snow or chinar gold, we build journeys around people — never just pre-printed templates.',
   about_mission:
     'To make Kashmir travel effortless, authentic and unforgettable for every guest by combining thoughtful local planning, transparent pricing, carefully verified stays and heartfelt on-trip hospitality.',
   about_vision:

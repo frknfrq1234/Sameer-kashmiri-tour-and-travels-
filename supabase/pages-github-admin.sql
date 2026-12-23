@@ -1,5 +1,5 @@
 -- ============================================================================
--- SAMEER KASHMIRI TOUR & TRAVELS — Free Online Admin Panel for GitHub Pages
+-- TALIB TOURS AND TRAVELS — Free Online Admin Panel for GitHub Pages
 -- Backend: Supabase Free ($0/month) — Postgres + Supabase Auth + Storage
 -- Run ONCE in Supabase Dashboard -> SQL Editor -> New query -> Paste -> Run.
 --

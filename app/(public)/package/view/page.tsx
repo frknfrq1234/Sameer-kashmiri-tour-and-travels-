@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Kashmir Tour Package Details',
-  description: 'View Kashmir tour package itinerary, inclusions, hotels, transport and starting prices from Sameer Kashmiri Tour & Travels.'
+  description: 'View Kashmir tour package itinerary, inclusions, hotels, transport and starting prices from Talib Tours and Travels.'
 };
 
 export default function PackageViewPage() {

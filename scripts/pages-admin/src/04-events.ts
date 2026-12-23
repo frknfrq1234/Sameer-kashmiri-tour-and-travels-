@@ -387,7 +387,7 @@ document.addEventListener('click', async (ev) => {
       const a = document.createElement('a');
       const stamp = new Date().toISOString().slice(0, 10);
       a.href = URL.createObjectURL(blob);
-      a.download = `sameer-kashmiri-backup-${stamp}.json`;
+      a.download = `talib-tours-backup-${stamp}.json`;
       document.body.appendChild(a);
       a.click();
       setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);

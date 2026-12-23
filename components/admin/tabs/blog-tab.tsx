@@ -18,7 +18,7 @@ export function BlogTab({ canWrite, canDelete }: { canWrite: boolean; canDelete:
   const [editing, setEditing] = useState<BlogPost | null | 'new'>(null);
   const [f, setF] = useState({
     title: '', slug: '', category: 'Travel Guides', excerpt: '', coverImage: '/images/hero/dal-sunset.webp',
-    readMinutes: 6, publishedDate: new Date().toISOString().slice(0, 10), author: 'Team Sameer Kashmiri Tour & Travels',
+    readMinutes: 6, publishedDate: new Date().toISOString().slice(0, 10), author: 'Team Talib Tours and Travels',
     intro: '', sections: [] as SecState[], tips: '', faqs: [] as { q: string; a: string }[], tags: '',
     featured: false, enabled: true
   });
@@ -38,7 +38,7 @@ export function BlogTab({ canWrite, canDelete }: { canWrite: boolean; canDelete:
     } else {
       setF({
         title: '', slug: '', category: 'Travel Guides', excerpt: '', coverImage: '/images/hero/dal-sunset.webp',
-        readMinutes: 6, publishedDate: new Date().toISOString().slice(0, 10), author: 'Team Sameer Kashmiri Tour & Travels',
+        readMinutes: 6, publishedDate: new Date().toISOString().slice(0, 10), author: 'Team Talib Tours and Travels',
         intro: '', sections: [{ heading: 'First Section Heading', parasText: '', image: '', imageAlt: '' }], tips: '', faqs: [], tags: '',
         featured: false, enabled: true
       });

@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic';
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = getPublicSettings();
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || process.env.RENDER_EXTERNAL_URL || 'https://www.sameerkashmirtravels.com';
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || process.env.RENDER_EXTERNAL_URL || 'https://frknfrq1234.github.io/talib-s-tour-and-travels';
   return {
     metadataBase: new URL(baseUrl.startsWith('http') ? baseUrl : `https://${baseUrl}`),
     title: {
@@ -38,7 +38,7 @@ function hexToRgbTriplet(hex: string, fallback: string): string {
 
 export default function PublicSiteLayout({ children }: { children: React.ReactNode }) {
   const settings = getPublicSettings();
-  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || process.env.RENDER_EXTERNAL_URL || 'https://www.sameerkashmirtravels.com').replace(/\/+$/, '');
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || process.env.RENDER_EXTERNAL_URL || 'https://frknfrq1234.github.io/talib-s-tour-and-travels').replace(/\/+$/, '');
 
   const travelAgencyJsonLd = {
     '@context': 'https://schema.org',

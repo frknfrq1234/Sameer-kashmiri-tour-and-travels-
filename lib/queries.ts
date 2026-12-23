@@ -20,8 +20,8 @@ export function getPublicSettings(): SiteSettings {
   let heroSlides = parseJson<HeroSlide[]>(s.hero_slides, []);
   if (!Array.isArray(heroSlides)) heroSlides = [];
   return {
-    siteName: s.site_name || 'SAMEER KASHMIRI TOUR & TRAVELS',
-    companyShort: s.company_short || 'Sameer Kashmiri Tour & Travels',
+    siteName: s.site_name || 'Talib Tours and Travels',
+    companyShort: s.company_short || 'Talib Tours and Travels',
     tagline: s.tagline || 'Discover Kashmir – Paradise on Earth.',
     logoUrl: s.logo_url || '',
     faviconUrl: s.favicon_url || '/favicon.svg',
@@ -239,7 +239,7 @@ export function mapBlogPost(r: Row) {
     coverImage: String(r.cover_image || '/images/hero/dal-sunset.webp'),
     readMinutes: Number(r.read_minutes || 5),
     publishedDate: String(r.published_date || ''),
-    author: String(r.author || 'Sameer Kashmiri Tour & Travels'),
+    author: String(r.author || 'Talib Tours and Travels'),
     intro: String(r.intro || ''),
     sections: parseJson<BlogSection[]>(r.sections, []),
     tips: parseArray(r.tips),
@@ -291,5 +291,5 @@ export function getBlogPostBySlug(slug: string) {
 export function getSiteOrigin(): string {
   const envUrl = (process.env.NEXT_PUBLIC_SITE_URL || process.env.RENDER_EXTERNAL_URL || '').trim().replace(/\/+$/, '');
   if (envUrl.startsWith('http')) return envUrl;
-  return 'https://www.sameerkashmirtravels.com';
+  return 'https://frknfrq1234.github.io/talib-s-tour-and-travels';
 }

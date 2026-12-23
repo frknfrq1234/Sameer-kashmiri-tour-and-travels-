@@ -96,7 +96,7 @@ export function IntroLoader() {
   const [visible, setVisible] = useState(false);
   const [fading, setFading] = useState(false);
   const { settings } = useSiteSettings();
-  const siteName = settings.siteName || 'SAMEER KASHMIRI TOUR & TRAVELS';
+  const siteName = settings.siteName || 'Talib Tours and Travels';
 
   useEffect(() => {
     try {
