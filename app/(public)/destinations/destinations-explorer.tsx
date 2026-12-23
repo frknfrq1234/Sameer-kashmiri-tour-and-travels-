@@ -103,7 +103,7 @@ export function DestinationsExplorer(props: Props) {
                     type="button"
                     onClick={() => setRegion(r)}
                     aria-pressed={region === r}
-                    className={`rounded-full px-3.5 py-2 text-xs font-bold transition ${region === r ? 'bg-brand text-white shadow' : 'bg-slate-100 text-slate-700 hover:bg-brand/10'}`}
+                    className={`rounded-full px-3.5 py-2 text-xs font-bold transition ${region === r ? 'bg-brand text-white shadow' : 'bg-ivory text-slate-700 hover:bg-brand/10'}`}
                   >
                     {r === 'All' ? 'All Regions' : r}
                   </button>

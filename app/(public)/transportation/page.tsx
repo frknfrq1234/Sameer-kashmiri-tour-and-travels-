@@ -74,9 +74,9 @@ export default function TransportationPage() {
                 href: `/booking?enquiryType=transport&package=${encodeURIComponent('Outstation Kashmir Tour')}`
               }
             ].map((srv) => (
-              <div key={srv.title} className="flex flex-col rounded-3xl border border-emerald-900/10 bg-slate-50 p-6 shadow-card sm:p-8">
+              <div key={srv.title} className="flex flex-col rounded-3xl border border-emerald-900/10 bg-ivory p-6 shadow-card sm:p-8">
                 <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-brand text-gold"><srv.icon className="h-6 w-6" /></div>
-                <span className="text-xs font-bold uppercase tracking-wider text-[#7A5818]">{srv.tag}</span>
+                <span className="text-xs font-bold uppercase tracking-wider text-[#9A7123]">{srv.tag}</span>
                 <h3 className="mt-1 font-serif text-2xl font-bold text-brand sm:text-3xl">{srv.title}</h3>
                 <p className="mt-3 text-sm leading-relaxed text-slate-600">{srv.desc}</p>
                 <ul className="mt-4 space-y-2 text-xs text-slate-700">

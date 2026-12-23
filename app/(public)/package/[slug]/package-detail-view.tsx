@@ -15,8 +15,8 @@ export function PackageDetailView({ initialPkg, related }: { initialPkg: TourPac
   if (!livePkg) {
     return (
       <section className="bg-ivory py-28 text-center px-4">
-        <h1 className="font-serif text-4xl font-bold text-white">This Package Is Currently Unavailable</h1>
-        <p className="mt-4 text-white/80">This package has been paused by our travel team. Explore our other Kashmir itineraries below.</p>
+        <h1 className="font-serif text-4xl font-bold text-brand">This Package Is Currently Unavailable</h1>
+        <p className="mt-4 text-slate-600">This package has been paused by our travel team. Explore our other Kashmir itineraries below.</p>
         <div className="mt-8 flex flex-wrap justify-center gap-4">
           <Link href="/packages" className="btn-primary">Browse All Packages</Link>
           <Link href="/booking" className="btn-outline">Plan a Custom Trip</Link>
@@ -149,7 +149,7 @@ export function PackageDetailView({ initialPkg, related }: { initialPkg: TourPac
 
               {/* Inclusions / Exclusions */}
               <div id="inclusions" className="scroll-mt-36 grid grid-cols-1 gap-6 md:grid-cols-2">
-                <div className="rounded-3xl border border-emerald-600/20 bg-emerald-50 p-6 sm:p-7">
+                <div className="rounded-3xl border border-emerald-600/20 bg-emerald-50/40 p-6 sm:p-7">
                   <h3 className="font-serif text-2xl font-bold text-brand">What’s Included</h3>
                   <ul className="mt-4 space-y-3 text-sm text-slate-700">
                     {pkg.inclusions.map((inc) => (
@@ -157,7 +157,7 @@ export function PackageDetailView({ initialPkg, related }: { initialPkg: TourPac
                     ))}
                   </ul>
                 </div>
-                <div className="rounded-3xl border border-amber-500/20 bg-amber-50 p-6 sm:p-7">
+                <div className="rounded-3xl border border-amber-500/20 bg-amber-50/30 p-6 sm:p-7">
                   <h3 className="font-serif text-2xl font-bold text-[#7a5818]">What’s Not Included</h3>
                   <ul className="mt-4 space-y-3 text-sm text-slate-700">
                     {pkg.exclusions.map((exc) => (
@@ -208,7 +208,7 @@ export function PackageDetailView({ initialPkg, related }: { initialPkg: TourPac
 
           {related.length > 0 && (
             <div className="mt-24">
-              <SectionHeading light kicker="You May Also Love" title="Similar Kashmir Packages" align="left" action={{ href: '/packages', label: 'View All Packages' }} />
+              <SectionHeading kicker="You May Also Love" title="Similar Kashmir Packages" align="left" action={{ href: '/packages', label: 'View All Packages' }} />
               <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
                 {related.map((p) => <PackageCard key={p.id} pkg={p} />)}
               </div>

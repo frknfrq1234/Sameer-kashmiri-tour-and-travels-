@@ -225,7 +225,7 @@ export function PackagesExplorer({ initialPackages, initialCategory = 'All' }: {
         )}
 
         {/* Helpful note */}
-        <div className="mt-14 rounded-3xl bg-white p-6 text-xs leading-relaxed text-slate-600 shadow-card sm:p-8 sm:text-sm">
+        <div className="mt-14 rounded-3xl bg-brand/5 p-6 text-xs leading-relaxed text-slate-600 sm:p-8 sm:text-sm">
           <strong className="text-brand">How pricing works:</strong> Displayed package prices are honest starting rates per person on twin-sharing basis during standard travel dates. Peak season (May–June holidays, winter snowfall peak weeks and festive dates), specific hotel names and extra nights adjust the final cost. Submit a free booking enquiry with your exact dates and we will send an itemised written quotation — never any pressure to pay.
         </div>
       </div>

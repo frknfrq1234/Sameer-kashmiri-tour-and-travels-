@@ -86,7 +86,7 @@ export default function HomePage() {
       {/* Package categories showcase */}
       <section className="bg-ivory py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <SectionHeading light
+          <SectionHeading
             kicker="Curated For Every Traveller"
             title="Find the Kashmir Trip That Fits Your Heart"
             description="Eight thoughtfully designed travel styles — customise any of them to match your dates, group size and comfort level."
@@ -150,11 +150,11 @@ export default function HomePage() {
               Glide past floating gardens on a hand-carved wooden shikara as the Himalayas turn rose-gold at sunset. Wake up in a cedar-carved houseboat to the aroma of saffron Kahwa and freshly baked Kashmiri bread. Dal Lake is not just a sightseeing stop — it is Kashmir’s living, breathing soul.
             </p>
             <div className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="rounded-2xl bg-slate-50 p-4">
+              <div className="rounded-2xl bg-ivory p-4">
                 <div className="flex items-center gap-2 font-bold text-brand"><Compass className="h-4 w-4 text-gold" /> Sunrise &amp; Sunset Cruises</div>
                 <p className="mt-1.5 text-xs leading-relaxed text-slate-600">Private one-hour shikara rides arranged around quiet ghats for the best light and calmest water.</p>
               </div>
-              <div className="rounded-2xl bg-slate-50 p-4">
+              <div className="rounded-2xl bg-ivory p-4">
                 <div className="flex items-center gap-2 font-bold text-brand"><Trees className="h-4 w-4 text-gold" /> Mughal Garden Strolls</div>
                 <p className="mt-1.5 text-xs leading-relaxed text-slate-600">Nishat Bagh, Shalimar Bagh and Chashme Shahi — terraced fountains, chinars and royal history.</p>
               </div>

@@ -36,14 +36,14 @@ export function HomeLiveFaqs({ initialFaqs }: { initialFaqs: Faq[] }) {
   return (
     <section className="lattice-bg bg-ivory py-20 sm:py-24">
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-        <SectionHeading light
+        <SectionHeading
           kicker="Frequently Asked Questions"
           title="Good to Know Before You Pack"
           description="Clear, honest answers about seasons, Gondola tickets, local taxis, food and how our bookings work."
         />
         <FaqAccordion faqs={faqs} limit={8} />
         <div className="mt-8 text-center">
-          <Link href="/contact" className="text-sm font-bold text-white hover:text-gold hover:underline">Still have a question? Talk to our Kashmir team →</Link>
+          <Link href="/contact" className="text-sm font-bold text-brand hover:text-gold hover:underline">Still have a question? Talk to our Kashmir team →</Link>
         </div>
       </div>
     </section>
@@ -61,7 +61,7 @@ export function HomeLiveDestinations({ initialDests }: { initialDests: Destinati
       {/* Popular Destinations */}
       <section className="bg-ivory py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <SectionHeading light
+          <SectionHeading
             kicker="Popular Destinations"
             title="Paradise, One Valley at a Time"
             description="From iconic alpine resorts and serene lakes to far-flung valleys of North and South Kashmir — explore with local insights on weather, routes and best seasons."
@@ -88,7 +88,7 @@ export function HomeLivePackages({ initialPackages }: { initialPackages: TourPac
       {/* Featured Packages */}
       <section className="bg-ivory py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <SectionHeading light
+          <SectionHeading
             kicker="Featured Tour Packages"
             title="Our Most Loved Kashmir Itineraries"
             description="Handcrafted itineraries with clear day-wise plans, handpicked stays, private transport and honest inclusions. Prices are starting twin-sharing rates."
@@ -133,7 +133,7 @@ export function HomeLiveWhyChooseUs() {
                 const title = sep > 0 ? item.slice(0, sep).trim() : `Promise ${i + 1}`;
                 const body = sep > 0 ? item.slice(sep + 1).trim() : item;
                 return (
-                  <div key={item.slice(0, 20) + i} className={`rounded-3xl border border-emerald-900/10 p-6 shadow-card ${i % 2 === 1 ? 'bg-slate-50' : 'bg-white'}`}>
+                  <div key={item.slice(0, 20) + i} className={`rounded-3xl border border-emerald-900/10 p-6 shadow-card ${i % 2 === 1 ? 'bg-ivory' : 'bg-white'}`}>
                     <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-brand text-gold">
                       {i % 5 === 0 ? <MapPin className="h-5 w-5" /> : i % 5 === 1 ? <ShieldCheck className="h-5 w-5" /> : i % 5 === 2 ? <BadgeCheck className="h-5 w-5" /> : i % 5 === 3 ? <Snowflake className="h-5 w-5" /> : <Heart className="h-5 w-5" />}
                     </div>
