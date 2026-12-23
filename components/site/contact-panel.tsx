@@ -3,7 +3,7 @@
 import { MapPin, Phone, Mail, Clock, ExternalLink } from 'lucide-react';
 import { useSiteSettings } from './settings-provider';
 import { WhatsappIcon, InstagramIcon, FacebookIcon, YoutubeIcon, LinkedinIcon, TwitterXIcon } from '@/components/social-icons';
-import { buildPhoneTelHref, buildWhatsAppUrl } from '@/lib/site-utils';
+import { buildPhoneTelHref, safeWebUrl } from '@/lib/site-utils';
 
 function safeExternal(u: string): string | null {
   try {
@@ -15,13 +15,8 @@ function safeExternal(u: string): string | null {
 }
 
 export function ContactDetailsGrid() {
-  const { settings } = useSiteSettings();
-  const waUrl = buildWhatsAppUrl({
-    whatsapp_enabled: settings.whatsappEnabled,
-    whatsapp_country_code: settings.whatsappCountryCode,
-    whatsapp_number: settings.whatsappNumber,
-    whatsapp_default_message: settings.whatsappDefaultMessage
-  });
+  const { settings, whatsappUrl } = useSiteSettings();
+  const waUrl = whatsappUrl();
 
   const socials = [
     { url: settings.socialFacebook, label: 'Facebook', icon: <FacebookIcon size={18} /> },
@@ -29,7 +24,7 @@ export function ContactDetailsGrid() {
     { url: settings.socialYoutube, label: 'YouTube', icon: <YoutubeIcon size={18} /> },
     { url: settings.socialLinkedin, label: 'LinkedIn', icon: <LinkedinIcon size={18} /> },
     { url: settings.socialTwitter, label: 'X', icon: <TwitterXIcon size={15} /> }
-  ].filter((s) => Boolean(s.url && s.url.trim()));
+  ].filter((s) => Boolean(safeWebUrl(s.url))).map((s) => ({ ...s, url: safeWebUrl(s.url) }));
 
   const cards = [
     settings.contactPhone

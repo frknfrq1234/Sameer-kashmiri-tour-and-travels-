@@ -824,12 +824,12 @@ function settingsFormHtml(sub: string): string {
 
   if (sub === 'contact') {
     return `
-      <div class="notice-bar">These details appear in the header, footer, contact page, floating WhatsApp button, and booking form.</div>
+      <div class="notice-bar">These details appear in the header, phone menu, footer, contact page and bottom section of your homepage.</div>
       <div class="box">
         <h4>Phone, WhatsApp &amp; Email</h4>
         <div class="grid-2">
           ${fieldHtml('Phone Number Shown to Visitors', 'contactPhone', s.contactPhone, { ph: '+91 98765 43210', help: 'Shown on Contact page, header and "Call Now" links.' })}
-          ${fieldHtml('Public Enquiry Email', 'contactEmail', s.contactEmail, { ph: 'bookings@yourdomain.com', help: 'Used for mailto enquiry links and shown on Contact page.' })}
+          ${fieldHtml('Email Address', 'contactEmail', s.contactEmail, { ph: 'yourname@gmail.com', help: 'Your public contact email (like Gmail) — shown on Contact page, homepage bottom section, footer and phone menu.' })}
         </div>
         <div class="grid-2">
           ${fieldHtml('WhatsApp Number (without + is fine)', 'whatsappNumber', s.whatsappNumber, { ph: 'e.g. 9876543210', help: 'Enter 10-digit Indian mobile number, or full number with country code like 919876543210.' })}
@@ -837,6 +837,14 @@ function settingsFormHtml(sub: string): string {
         </div>
         ${toggleHtml('Enable WhatsApp Buttons', 'whatsappEnabled', s.whatsappEnabled !== false, 'Turn this on so floating WhatsApp button and "Enquire on WhatsApp" buttons work.')}
         ${fieldHtml('Default WhatsApp Greeting Message', 'whatsappDefaultMessage', s.whatsappDefaultMessage, { type: 'textarea', ph: 'Assalam-o-Alaikum! I would like to enquire about Kashmir tour packages.' })}
+      </div>
+      <div class="box">
+        <h4>YouTube &amp; Instagram Links</h4>
+        <p class="muted-sm" style="margin:0 0 12px">Open your YouTube channel or Instagram page in a browser, copy the full link from the top address bar, and paste it here. Your YouTube and Instagram buttons on the website open these links.</p>
+        <div class="grid-2">
+          ${fieldHtml('YouTube Link', 'socialYoutube', s.socialYoutube, { ph: 'https://www.youtube.com/@yourchannel', help: 'Example: https://www.youtube.com/@TalibTours — leave empty to hide the YouTube button.' })}
+          ${fieldHtml('Instagram Link', 'socialInstagram', s.socialInstagram, { ph: 'https://www.instagram.com/yourpage', help: 'Example: https://www.instagram.com/talibtours — leave empty to hide the Instagram button.' })}
+        </div>
       </div>
       <div class="box">
         <h4>Office Address, Hours &amp; Map</h4>
@@ -989,6 +997,8 @@ function applySettingsFormToState(sub: string, form: HTMLFormElement): void {
     next.businessHours = str('businessHours');
     next.mapsLink = str('mapsLink');
     next.mapsEmbedUrl = str('mapsEmbedUrl') || next.mapsEmbedUrl;
+    next.socialYoutube = str('socialYoutube');
+    next.socialInstagram = str('socialInstagram');
   } else if (sub === 'hero') {
     next.heroKicker = str('heroKicker');
     next.homepageHeading = str('homepageHeading');
