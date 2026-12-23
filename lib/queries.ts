@@ -28,7 +28,7 @@ export function getPublicSettings(): SiteSettings {
     brandPrimary: s.brand_primary || '#0E3B2E',
     brandGold: s.brand_gold || '#C99A3B',
     brandMountain: s.brand_mountain || '#2D5D7C',
-    brandIvory: s.brand_ivory || '#F7F5EF',
+    brandIvory: s.brand_ivory || '#87CEEB',
     homepageHeading: s.homepage_heading || 'Experience the Magic of Kashmir',
     homepageDescription: s.homepage_description || 'Your Journey, Our Responsibility.',
     heroKicker: s.hero_kicker || s.tagline || 'Discover Kashmir – Paradise on Earth.',
