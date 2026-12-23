@@ -161,10 +161,17 @@ function iconSvg(name) {
     return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${paths[name] || paths.grid}</svg>`;
 }
 function logoSvg(size = 40) {
-    const src = (state.content && state.content.settings && state.content.settings.logoUrl) || '';
-    if (src)
-        return `<img src="${esc(imgUrl(src))}" alt="Logo" style="width:${size}px;height:${size}px;border-radius:12px;object-fit:contain;background:#fff;padding:4px"/>`;
-    return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#0E3B2E"/><circle cx="32" cy="32" r="27" stroke="#C99A3B" stroke-width="1.5"/><path d="M12 45 L24 24 L31 35 L38 19 L53 45 Z" fill="#F7F5EF"/><path d="M24 24 L28 30 L24 32 L20.5 28.5 Z" fill="#fff"/><path d="M38 19 L43 27 L38.5 29 L33 26 Z" fill="#fff"/></svg>`;
+    const raw = ((state.content && state.content.settings && state.content.settings.logoUrl) || '/images/logo-talib-main.png').trim();
+    let url = '';
+    if (raw.startsWith('data:') || /^https?:\/\//i.test(raw)) {
+        url = raw;
+    }
+    else {
+        const base = (CONFIG.basePath || '').replace(/\/+$/, '');
+        const cleanPath = base && raw.startsWith(base + '/') ? raw.slice(base.length) : raw;
+        url = `${CONFIG.siteUrl || base}${cleanPath.startsWith('/') ? cleanPath : '/' + cleanPath}`;
+    }
+    return `<img src="${esc(url)}" alt="Logo" style="width:${size}px;height:${size}px;border-radius:12px;object-fit:contain"/>`;
 }
 /* ---------------------------- Session helpers ---------------------------- */
 function persistSession(s) {
@@ -1387,7 +1394,7 @@ function settingsFormHtml(sub) {
           ${fieldHtml('Short Name (optional)', 'companyShort', s.companyShort, { ph: 'Leave blank to use Business Name' })}
           ${fieldHtml('Tagline / Slogan', 'tagline', s.tagline, { ph: 'e.g. Discover Kashmir – Paradise on Earth.' })}
         </div>
-        ${singleImageHtml('Logo Image (optional — leave blank for built-in mountain crest)', 'logoUrl', s.logoUrl || '', 'brand-logo', 'Recommended: square PNG/WebP with transparent background.')}
+        ${singleImageHtml('Main Logo Image (leave blank to use your default logo)', 'logoUrl', s.logoUrl || '', 'brand-logo', 'Your new logo is shown in the website header, phone menu, footer and intro screen. Upload a square logo or paste its image link to replace it.')}
         ${singleImageHtml('Favicon (browser tab icon — optional)', 'faviconUrl', s.faviconUrl || '', 'brand-fav', 'Shown in the browser tab icon.', '/favicon.svg or https://...')}
       </div>
       <div class="box">
