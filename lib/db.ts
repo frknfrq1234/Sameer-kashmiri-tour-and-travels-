@@ -356,9 +356,9 @@ function initializeSchema(db: DatabaseSync) {
         customer_subject, customer_body, admin_subject, admin_body, booking_confirmation_message
       ) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(
-      'hello@sameerkashmiri.com',
-      'enquiries@sameerkashmiri.com',
-      'hello@sameerkashmiri.com',
+      'talibstourtravels@gmail.com',
+      'talibstourtravels@gmail.com',
+      'talibstourtravels@gmail.com',
       'Talib Tours and Travels',
       'Your Kashmir journey enquiry – {reference} | {brand}',
       'Dear {name},\n\nThank you for choosing {brand}! We have received your travel enquiry.\n\nReference number: {reference}\nPackage: {package}\nPreferred dates: {arrival} to {departure}\nTravellers: {travellers}\n\n{confirmation_message}\n\nWarm regards from Kashmir,\nTeam {brand}',

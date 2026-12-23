@@ -235,7 +235,7 @@ The **Developer & Backup** tab shows a **read-only** branch name, commit SHA and
 For safe demonstration, fresh installs come pre-seeded with clearly marked **sample placeholders** that you can edit in **Admin → Contact & WhatsApp** (and which reflect instantly everywhere on the site):
 
 - Phone number: **`+91 99999 00000`** (placeholder)
-- Public email address: **`hello@sameerkashmiri.com`** (placeholder)
+- Public email address: **`talibstourtravels@gmail.com`** (public contact email shown across the site; editable in Admin)
 - WhatsApp country code / number: **`91`** / **`9999900000`** (placeholder)
 - Business address: **Boulevard Road, Dal Lake Area, Srinagar, Jammu & Kashmir 190001, India** (sample address)
 - 10 hotel/houseboat cards on `/hotels` end with **`(Sample Listing)`** and have a clear sample-listings transparency note explaining indicative rates.

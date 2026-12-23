@@ -1,6 +1,8 @@
 import Link from 'next/link';
+import { getPublicSettings } from '@/lib/queries';
 
 export default function NotFound() {
+  const s = getPublicSettings();
   return (
     <div className="flex min-h-[75vh] flex-col items-center justify-center bg-ivory px-6 py-20 text-center">
       <p className="text-xs font-bold uppercase tracking-[0.35em] text-gold">404 · Trail Not Found</p>
@@ -13,6 +15,14 @@ export default function NotFound() {
         <Link href="/packages" className="btn-outline">Explore Packages</Link>
         <Link href="/destinations" className="btn-outline">Browse Destinations</Link>
       </div>
+      {s.contactEmail && (
+        <p className="mt-6 text-sm text-slate-600">
+          Need help planning? Email us at{' '}
+          <a href={`mailto:${s.contactEmail}`} className="font-semibold text-brand underline underline-offset-4 hover:text-gold">
+            {s.contactEmail}
+          </a>
+        </p>
+      )}
     </div>
   );
 }
