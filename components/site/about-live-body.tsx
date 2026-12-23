@@ -26,9 +26,9 @@ export function AboutLiveBody() {
       <section className="bg-ivory py-16 sm:py-24">
         <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
           <div className="lg:col-span-7">
-            <p className="text-xs font-extrabold uppercase tracking-[0.28em] text-gold">Who We Are</p>
-            <h2 className="mt-3 font-serif text-4xl font-bold leading-tight text-white sm:text-5xl">{s.siteName}</h2>
-            <div className="mt-6 space-y-5 text-base leading-[1.9] text-white/85">
+            <p className="text-xs font-extrabold uppercase tracking-[0.28em] text-[#9A7123]">Who We Are</p>
+            <h2 className="mt-3 font-serif text-4xl font-bold leading-tight text-brand sm:text-5xl">{s.siteName}</h2>
+            <div className="mt-6 space-y-5 text-base leading-[1.9] text-slate-700">
               {aboutIntro.split(/\n\n+/).filter(Boolean).map((p, i) => <p key={i}>{p}</p>)}
             </div>
 
@@ -69,7 +69,7 @@ export function AboutLiveBody() {
               <h2 className="mt-6 font-serif text-3xl font-bold sm:text-4xl">Our Mission</h2>
               <p className="mt-4 text-base leading-relaxed text-white/85">{replaceBrandInText(String(s.aboutMission || ''), s.siteName)}</p>
             </div>
-            <div className="rounded-[2rem] border border-gold/30 bg-slate-50 p-8 shadow-card sm:p-11">
+            <div className="rounded-[2rem] border border-gold/30 bg-ivory p-8 shadow-card sm:p-11">
               <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gold text-white"><Eye className="h-7 w-7" /></div>
               <h2 className="mt-6 font-serif text-3xl font-bold text-brand sm:text-4xl">Our Vision</h2>
               <p className="mt-4 text-base leading-relaxed text-slate-700">{replaceBrandInText(String(s.aboutVision || ''), s.siteName)}</p>
@@ -81,7 +81,7 @@ export function AboutLiveBody() {
       {/* Why Trust Us */}
       <section className="lattice-bg bg-ivory py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <SectionHeading light
+          <SectionHeading
             kicker="Why Travellers Trust Us"
             title="Promises We Keep, Every Single Trip"
             description="Our reputation in Kashmir is built on clear communication, honest local guidance and genuine care for our guests."
@@ -110,7 +110,7 @@ export function AboutLiveBody() {
       <section className="bg-white py-20 sm:py-24">
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
           <div className="lg:col-span-6">
-            <div className="rounded-3xl border border-emerald-900/10 bg-slate-50 p-8 sm:p-10">
+            <div className="rounded-3xl border border-emerald-900/10 bg-ivory p-8 sm:p-10">
               <HeartHandshake className="h-10 w-10 text-gold" />
               <h2 className="mt-5 font-serif text-3xl font-bold text-brand sm:text-4xl">Our Commitment to Customer Satisfaction</h2>
               <p className="mt-4 text-[15px] leading-relaxed text-slate-700">{replaceBrandInText(String(s.aboutCommitment || ''), s.siteName)}</p>
@@ -141,8 +141,8 @@ export function AboutLiveBody() {
       {/* CTA */}
       <section className="bg-ivory py-16 text-center sm:py-20">
         <div className="mx-auto max-w-3xl px-4">
-          <h2 className="font-serif text-3xl font-bold text-white sm:text-5xl">Come Experience Kashmir With Family</h2>
-          <p className="mt-3 text-sm text-white/85">Not just guests — guests welcomed like family, at {s.siteName}.</p>
+          <h2 className="font-serif text-3xl font-bold text-brand sm:text-5xl">Come Experience Kashmir With Family</h2>
+          <p className="mt-3 text-sm text-slate-600">Not just guests — guests welcomed like family, at {s.siteName}.</p>
           <AboutCtaButtons />
         </div>
       </section>

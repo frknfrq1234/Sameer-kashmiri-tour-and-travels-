@@ -73,7 +73,7 @@ export function SiteHeader() {
   return (
     <>
       {/* Top utility bar — all contact details from settings, never hardcoded */}
-      <div className="bg-[#09261D] text-white/85 text-xs">
+      <div className="bg-black text-white/85 text-xs">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2 sm:px-6 lg:px-8">
           <div className="flex items-center gap-4 min-w-0">
             <span className="hidden items-center gap-1.5 text-gold sm:inline-flex">
@@ -103,26 +103,26 @@ export function SiteHeader() {
       {/* Sticky glass navigation */}
       <header
         className={`sticky top-0 z-40 w-full border-b transition-all duration-300 ${
-          scrolled ? 'border-emerald-900/10 bg-[#FCFBF8]/95 shadow-md backdrop-blur-xl' : 'border-emerald-900/5 bg-[#FCFBF8] shadow-sm'
+          scrolled ? 'border-white/10 bg-black/95 shadow-md backdrop-blur-xl' : 'border-white/10 bg-black shadow-sm'
         }`}
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
           <Link href="/" className="group flex items-center gap-3 min-w-0" aria-label={`${settings.siteName} Home`}>
             <BrandMark className="h-12 w-12 shrink-0 sm:h-14 sm:w-14" logoUrl={settings.logoUrl} siteName={settings.siteName} />
             <span className="flex flex-col leading-tight">
-              <span className="font-serif text-xl font-bold tracking-wide text-brand sm:text-2xl">{settings.siteName}</span>
-              <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#9C7529] sm:text-[11px]">Discover Paradise on Earth</span>
+              <span className="font-serif text-xl font-bold tracking-wide text-white sm:text-2xl">{settings.siteName}</span>
+              <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-gold sm:text-[11px]">Discover Paradise on Earth</span>
             </span>
           </Link>
 
           <nav aria-label="Main navigation" className="hidden items-center gap-0.5 xl:flex">
-            <Link href="/" className={`rounded-full px-3 py-2 text-[13px] font-semibold transition ${pathname === '/' ? 'bg-brand text-white' : 'text-slate-700 hover:bg-brand/5 hover:text-brand'}`}>
+            <Link href="/" className={`rounded-full px-3 py-2 text-[13px] font-semibold transition ${pathname === '/' ? 'bg-gold text-black' : 'text-white/90 hover:bg-white/10 hover:text-white'}`}>
               Home
             </Link>
             <div className="relative" onMouseEnter={() => setPkgDrop(true)} onMouseLeave={() => setPkgDrop(false)}>
               <Link
                 href="/packages"
-                className={`flex items-center gap-1 rounded-full px-3 py-2 text-[13px] font-semibold transition ${pkgActive ? 'bg-brand text-white' : 'text-slate-700 hover:bg-brand/5 hover:text-brand'}`}
+                className={`flex items-center gap-1 rounded-full px-3 py-2 text-[13px] font-semibold transition ${pkgActive ? 'bg-gold text-black' : 'text-white/90 hover:bg-white/10 hover:text-white'}`}
               >
                 Packages <ChevronDown className="h-3.5 w-3.5" />
               </Link>
@@ -148,10 +148,10 @@ export function SiteHeader() {
                 href={link.href}
                 className={`rounded-full px-3 py-2 text-[13px] font-semibold transition ${
                   link.href === '/destinations' && (isActive('/destinations') || isActive('/destination'))
-                    ? 'bg-brand text-white'
+                    ? 'bg-gold text-black'
                     : isActive(link.href)
-                      ? 'bg-brand text-white'
-                      : 'text-slate-700 hover:bg-brand/5 hover:text-brand'
+                      ? 'bg-gold text-black'
+                      : 'text-white/90 hover:bg-white/10 hover:text-white'
                 }`}
               >
                 {link.label}
@@ -166,7 +166,7 @@ export function SiteHeader() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`Chat with ${settings.siteName} on WhatsApp`}
-                className="hidden h-10 w-10 items-center justify-center rounded-full bg-[#25D366]/12 text-[#168a43] transition hover:bg-[#25D366] hover:text-white sm:inline-flex"
+                className="hidden h-10 w-10 items-center justify-center rounded-full bg-[#25D366] text-white transition hover:bg-[#1ebe58] sm:inline-flex"
               >
                 <WhatsappIcon size={20} />
               </a>

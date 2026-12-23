@@ -328,7 +328,7 @@ export function BookingForm({
                 ? 'We have opened WhatsApp with your trip details pre-filled — simply press Send in WhatsApp and our Kashmir travel specialist will reply to you personally.'
                 : 'Please tap the button below to send your enquiry directly to us by email, and our Kashmir travel specialist will reply to you personally.'}
             </p>
-            <p className="mt-3 rounded-xl bg-slate-50 px-4 py-3 text-xs leading-relaxed text-slate-600">
+            <p className="mt-3 rounded-xl bg-ivory px-4 py-3 text-xs leading-relaxed text-slate-600">
               {liveSaved
                 ? 'Your enquiry has been recorded in our team\'s online enquiries list, and WhatsApp has been prepared with your details. For the fastest personal reply, press Send in WhatsApp now.'
                 : 'Note: This website runs on static GitHub Pages hosting, so enquiries are sent straight to the business team via WhatsApp or email rather than saved in an online booking database.'}
@@ -386,7 +386,7 @@ export function BookingForm({
               </button>
             </div>
 
-            <div className="mt-5 grid grid-cols-1 gap-3 rounded-2xl bg-slate-50 p-5 text-sm sm:grid-cols-2">
+            <div className="mt-5 grid grid-cols-1 gap-3 rounded-2xl bg-ivory p-5 text-sm sm:grid-cols-2">
               {!isContactRes && (
                 <>
                   <div><span className="text-slate-400">Travel Dates:</span><br /><strong className="text-slate-800">{formatDateReadable(result.summary.arrival_date)} → {formatDateReadable(result.summary.departure_date)}</strong></div>

@@ -16,8 +16,8 @@ export function DestinationDetailView({ initialDest, initialPackages, otherDests
   if (!liveDest) {
     return (
       <section className="bg-ivory py-28 text-center px-4">
-        <h1 className="font-serif text-4xl font-bold text-white">Destination Unavailable</h1>
-        <p className="mt-4 text-white/80">This destination guide is currently hidden.</p>
+        <h1 className="font-serif text-4xl font-bold text-brand">Destination Unavailable</h1>
+        <p className="mt-4 text-slate-600">This destination guide is currently hidden.</p>
         <div className="mt-8"><Link href="/destinations" className="btn-primary">Explore Other Destinations</Link></div>
       </section>
     );
@@ -82,7 +82,7 @@ export function DestinationDetailView({ initialDest, initialPackages, otherDests
                   <p className="mt-2 text-sm text-slate-500">Handpicked highlights you should include in your visit.</p>
                   <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
                     {dest.attractions.map((a) => (
-                      <div key={a} className="flex items-start gap-3 rounded-2xl bg-slate-50 p-4">
+                      <div key={a} className="flex items-start gap-3 rounded-2xl bg-ivory p-4">
                         <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-brand" />
                         <span className="text-sm font-semibold text-slate-800">{a}</span>
                       </div>
@@ -151,7 +151,7 @@ export function DestinationDetailView({ initialDest, initialPackages, otherDests
                   />
                 </div>
 
-                <div className="rounded-3xl bg-white p-5 text-xs leading-relaxed text-slate-600 shadow-card">
+                <div className="rounded-3xl bg-brand/5 p-5 text-xs leading-relaxed text-slate-600">
                   <div className="mb-1 flex items-center gap-1.5 font-bold text-brand"><Navigation className="h-4 w-4 text-gold" /> Local Travel Note</div>
                   Mountain travel times can vary with weather, road status and seasonal regulations. Our team confirms current access and local taxi/pony arrangements before you book.
                 </div>
@@ -162,7 +162,7 @@ export function DestinationDetailView({ initialDest, initialPackages, otherDests
           {/* Packages visiting here */}
           {recommendedPkgs.length > 0 && (
             <div className="mt-24">
-              <SectionHeading light
+              <SectionHeading
                 kicker="Plan Your Visit"
                 title={`Tour Packages Featuring ${dest.name}`}
                 description="Curated packages with hotels, private transport and thoughtfully planned days. Every package can be customised around your travel dates."

@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default function PackageViewPage() {
   const packages = getEnabledPackages();
   return (
-    <Suspense fallback={<div className="bg-ivory py-32 text-center font-semibold text-white">Loading package details…</div>}>
+    <Suspense fallback={<div className="bg-ivory py-32 text-center text-brand font-semibold">Loading package details…</div>}>
       <PackageBySlugClient initialPackages={packages} />
     </Suspense>
   );
