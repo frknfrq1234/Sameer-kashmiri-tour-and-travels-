@@ -493,7 +493,7 @@ export const DEFAULT_SETTINGS: Record<string, string> = {
   brand_primary: '#0E3B2E',
   brand_gold: '#C99A3B',
   brand_mountain: '#2D5D7C',
-  brand_ivory: '#F7F5EF',
+  brand_ivory: '#87CEEB',
   homepage_heading: 'Experience the Magic of Kashmir',
   homepage_description: 'Your Journey, Our Responsibility.',
   hero_kicker: 'Discover Kashmir – Paradise on Earth.',
@@ -535,7 +535,7 @@ export const DEFAULT_SETTINGS: Record<string, string> = {
   cta_text: 'Tell us your dates, travel dreams and budget — our local team will craft a transparent, personalised itinerary without pressure or hidden surprises.',
   footer_about:
     'Talib Tours and Travels is a Kashmir-based travel company crafting unforgettable family holidays, honeymoons, luxury escapes, adventure journeys and offbeat explorations across the Valley of Kashmir.',
-  footer_note: 'Crafted in Kashmir, with warmth and responsibility.',
+  footer_note: 'Crafted by Furqan Farooq with Talib Tours and Travels',
   transport_intro:
     'Travel comfortably across Kashmir’s mountain roads with clean, well-maintained vehicles and courteous local drivers who know every curve from Srinagar to Gurez. Choose sedans for couples, roomy Innovas and SUVs for families, spacious Tempo Travellers for groups and luxury Urbania or executive sedans for special occasions.',
   hotels_intro:

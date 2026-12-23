@@ -110,7 +110,7 @@ export function SiteHeader() {
           <Link href="/" className="group flex items-center gap-3 min-w-0" aria-label={`${settings.siteName} Home`}>
             <BrandMark className="h-12 w-12 shrink-0 sm:h-14 sm:w-14" logoUrl={settings.logoUrl} siteName={settings.siteName} />
             <span className="flex flex-col leading-tight">
-              <span className="font-serif text-lg font-bold tracking-wide text-brand sm:text-xl">{settings.siteName}</span>
+              <span className="font-serif text-xl font-bold tracking-wide text-brand sm:text-2xl">{settings.siteName}</span>
               <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#9C7529] sm:text-[11px]">Discover Paradise on Earth</span>
             </span>
           </Link>
@@ -197,7 +197,7 @@ export function SiteHeader() {
             <div className="flex items-center justify-between border-b border-emerald-900/10 bg-white px-5 py-4">
               <div className="flex items-center gap-2.5">
                 <BrandMark className="h-9 w-9" logoUrl={settings.logoUrl} siteName={settings.siteName} />
-                <span className="text-xs font-extrabold leading-tight text-brand">
+                <span className="text-sm font-extrabold leading-tight text-brand">
                   {settings.siteName}
                 </span>
               </div>

@@ -43,7 +43,11 @@ export function SiteSettingsProvider({ initialSettings, children }: { initialSet
     root.style.setProperty('--brand-primary', settings.brandPrimary || '#0E3B2E');
     root.style.setProperty('--brand-gold', settings.brandGold || '#C99A3B');
     root.style.setProperty('--brand-mountain', settings.brandMountain || '#2D5D7C');
-    root.style.setProperty('--brand-ivory', settings.brandIvory || '#F7F5EF');
+    root.style.setProperty('--brand-ivory', settings.brandIvory || '#87CEEB');
+    const iv = (settings.brandIvory || '#87CEEB').replace('#', '');
+    if (/^[0-9a-fA-F]{6}$/.test(iv)) {
+      root.style.setProperty('--brand-ivory-rgb', `${parseInt(iv.slice(0, 2), 16)} ${parseInt(iv.slice(2, 4), 16)} ${parseInt(iv.slice(4, 6), 16)}`);
+    }
   }, [settings.brandPrimary, settings.brandGold, settings.brandMountain, settings.brandIvory]);
 
   // Refresh settings in background when user returns to tab (admin edits show without manual reload)

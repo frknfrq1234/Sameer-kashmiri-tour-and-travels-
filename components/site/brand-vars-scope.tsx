@@ -25,8 +25,8 @@ export function BrandVarsScope({ fallback, children }: { fallback: React.CSSProp
         '--brand-gold-rgb': hexToRgbTriplet(settings.brandGold, '201 154 59'),
         '--brand-mountain': settings.brandMountain || '#2D5D7C',
         '--brand-mountain-rgb': hexToRgbTriplet(settings.brandMountain, '45 93 124'),
-        '--brand-ivory': settings.brandIvory || '#F7F5EF',
-        '--brand-ivory-rgb': hexToRgbTriplet(settings.brandIvory, '247 245 239')
+        '--brand-ivory': settings.brandIvory || '#87CEEB',
+        '--brand-ivory-rgb': hexToRgbTriplet(settings.brandIvory, '135 206 235')
       } as React.CSSProperties}
     >
       {children}
