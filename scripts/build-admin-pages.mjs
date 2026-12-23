@@ -76,7 +76,7 @@ try {
   <meta name="robots" content="noindex, nofollow, noarchive"/>
   <meta name="theme-color" content="#0E3B2E"/>
   <title>Admin Panel — Talib Tours and Travels</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#0E3B2E"/><path d="M12 45 L24 24 L31 35 L38 19 L53 45 Z" fill="#F7F5EF"/><circle cx="47" cy="16" r="4" fill="#C99A3B"/></svg>')}"/>
+  <link rel="icon" type="image/png" href="${BASE_PATH}/images/logo-icon.png"/>
   <style>${css}</style>
 </head>
 <body>

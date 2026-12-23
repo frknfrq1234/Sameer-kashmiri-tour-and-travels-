@@ -22,29 +22,30 @@ export function FloatingActions() {
   }, []);
 
   return (
-    <div className="fixed bottom-5 right-4 z-30 flex flex-col items-end gap-2.5 sm:bottom-6 sm:right-6">
-      {showTop && (
-        <button
-          type="button"
-          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          aria-label="Back to top of page"
-          className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-brand shadow-lg ring-1 ring-emerald-900/10 transition hover:bg-brand hover:text-white"
-        >
-          <ArrowUp className="h-5 w-5" />
-        </button>
-      )}
-      <QuickContactIcons size="floating" />
+    <div className="fixed bottom-5 right-4 z-30 flex flex-col items-center gap-2.5 sm:bottom-6 sm:right-6" data-floating-stack="vertical">
       {wa && (
         <a
           href={wa}
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`WhatsApp ${settings.siteName}`}
-          className="group flex items-center gap-2 rounded-full bg-[#25D366] px-3.5 py-3 text-sm font-bold text-white shadow-xl ring-4 ring-[#25D366]/20 transition hover:scale-105 sm:px-5"
+          title="WhatsApp"
+          data-social-icon="whatsapp"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#25D366] text-white shadow-xl ring-2 ring-white/60 transition duration-200 hover:-translate-y-0.5 hover:scale-110 hover:brightness-105 sm:h-12 sm:w-12"
         >
-          <WhatsappIcon size={23} />
-          <span className="hidden sm:inline">WhatsApp</span>
+          <WhatsappIcon size={25} />
         </a>
+      )}
+      <QuickContactIcons size="floating" vertical />
+      {showTop && (
+        <button
+          type="button"
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          aria-label="Back to top of page"
+          className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-brand shadow-lg ring-1 ring-emerald-900/10 transition hover:bg-brand hover:text-white"
+        >
+          <ArrowUp className="h-4 w-4" />
+        </button>
       )}
     </div>
   );
@@ -122,7 +123,7 @@ export function IntroLoader() {
       className={`pointer-events-none fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#09261D] text-white transition-opacity duration-500 lattice-dark ${fading ? 'opacity-0' : 'opacity-100'}`}
     >
       <div className="animate-gentle-pulse">
-        <BrandMark className="h-20 w-20" />
+        <BrandMark className="h-28 w-28" logoUrl={settings.logoUrl} siteName={siteName} />
       </div>
       <div className="mt-6 font-serif text-2xl font-semibold tracking-wide text-gold sm:text-3xl">{siteName}</div>
       <div className="mt-2 text-xs uppercase tracking-[0.35em] text-white/75">{settings.tagline || 'Discover Kashmir – Paradise on Earth.'}</div>

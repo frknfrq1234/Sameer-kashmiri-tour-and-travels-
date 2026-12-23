@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   },
   description:
     'Experience Kashmir with Talib Tours and Travels — curated family holidays, honeymoons, luxury tours, mountain transport, hotels and offbeat valley journeys. Discover Kashmir – Paradise on Earth.',
-  icons: { icon: '/favicon.svg' },
+  icons: { icon: '/images/logo-icon.png' },
   openGraph: {
     type: 'website',
     siteName: 'Talib Tours and Travels',

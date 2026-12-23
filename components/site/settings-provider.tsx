@@ -111,19 +111,7 @@ export function useSiteSettings() {
 }
 
 export function BrandMark({ className = 'h-11 w-11', logoUrl, siteName }: { className?: string; logoUrl?: string; siteName?: string }) {
-  if (logoUrl) {
-    // eslint-disable-next-line @next/next/no-img-element
-    return <img src={imgSrc(logoUrl)} alt={`${siteName || DEFAULT_SITE_NAME} logo`} className={`${className} rounded-xl object-contain`} />;
-  }
-  return (
-    <svg viewBox="0 0 64 64" fill="none" className={className} aria-hidden="true">
-      <circle cx="32" cy="32" r="30" fill="var(--brand-primary, #0E3B2E)" />
-      <circle cx="32" cy="32" r="27" stroke="var(--brand-gold, #C99A3B)" strokeWidth="1.2" strokeDasharray="3 2" />
-      <path d="M12 45 L24 24 L31 35 L38 19 L53 45 Z" fill="#F7F5EF" fillOpacity="0.95" />
-      <path d="M24 24 L28 30 L24 32 L20.5 28.5 Z" fill="#ffffff" />
-      <path d="M38 19 L43 27 L38.5 29 L33 26 Z" fill="#ffffff" />
-      <path d="M13 48 C22 45.5 42 45.5 51 48" stroke="var(--brand-gold, #C99A3B)" strokeWidth="2.4" strokeLinecap="round" />
-      <circle cx="47" cy="16" r="3" fill="var(--brand-gold, #C99A3B)" />
-    </svg>
-  );
+  const src = (logoUrl && logoUrl.trim()) || '/images/logo-talib-main.png';
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={imgSrc(src)} alt={`${siteName || DEFAULT_SITE_NAME} logo`} className={`${className} shrink-0 rounded-xl object-contain`} />;
 }
