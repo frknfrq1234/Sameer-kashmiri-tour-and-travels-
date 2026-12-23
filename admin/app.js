@@ -1404,7 +1404,7 @@ function settingsFormHtml(sub) {
     }
     if (sub === 'contact') {
         return `
-      <div class="notice-bar">These details appear in the header, phone menu, footer, contact page and bottom section of your homepage.</div>
+      <div class="notice-bar">These details appear in the header, phone menu, footer, contact page, homepage bottom and floating icons on screen.</div>
       <div class="box">
         <h4>Phone, WhatsApp &amp; Email</h4>
         <div class="grid-2">
@@ -1419,12 +1419,13 @@ function settingsFormHtml(sub) {
         ${fieldHtml('Default WhatsApp Greeting Message', 'whatsappDefaultMessage', s.whatsappDefaultMessage, { type: 'textarea', ph: 'Assalam-o-Alaikum! I would like to enquire about Kashmir tour packages.' })}
       </div>
       <div class="box">
-        <h4>YouTube &amp; Instagram Links</h4>
-        <p class="muted-sm" style="margin:0 0 12px">Open your YouTube channel or Instagram page in a browser, copy the full link from the top address bar, and paste it here. Your YouTube and Instagram buttons on the website open these links.</p>
+        <h4>Facebook, YouTube &amp; Instagram Links</h4>
+        <p class="muted-sm" style="margin:0 0 12px">These show as round social icons on your website — floating on the screen right next to your WhatsApp icon, on the homepage bottom, in the phone menu and in the footer. Paste full links starting with https:// (copy from your browser's top address bar).</p>
         <div class="grid-2">
-          ${fieldHtml('YouTube Link', 'socialYoutube', s.socialYoutube, { ph: 'https://www.youtube.com/@yourchannel', help: 'Example: https://www.youtube.com/@TalibTours — leave empty to hide the YouTube button.' })}
-          ${fieldHtml('Instagram Link', 'socialInstagram', s.socialInstagram, { ph: 'https://www.instagram.com/yourpage', help: 'Example: https://www.instagram.com/talibtours — leave empty to hide the Instagram button.' })}
+          ${fieldHtml('Facebook Link', 'socialFacebook', s.socialFacebook, { ph: 'https://www.facebook.com/share/...', help: 'Your Facebook page link — leave empty to hide the Facebook icon.' })}
+          ${fieldHtml('YouTube Link', 'socialYoutube', s.socialYoutube, { ph: 'https://www.youtube.com/@yourchannel', help: 'Example: https://www.youtube.com/@TalibTours — leave empty to hide the YouTube icon.' })}
         </div>
+        ${fieldHtml('Instagram Link', 'socialInstagram', s.socialInstagram, { ph: 'https://www.instagram.com/yourpage', help: 'Example: https://www.instagram.com/talibtours — leave empty to hide the Instagram icon.' })}
       </div>
       <div class="box">
         <h4>Office Address, Hours &amp; Map</h4>
@@ -1571,6 +1572,7 @@ function applySettingsFormToState(sub, form) {
         next.businessHours = str('businessHours');
         next.mapsLink = str('mapsLink');
         next.mapsEmbedUrl = str('mapsEmbedUrl') || next.mapsEmbedUrl;
+        next.socialFacebook = str('socialFacebook');
         next.socialYoutube = str('socialYoutube');
         next.socialInstagram = str('socialInstagram');
     }
