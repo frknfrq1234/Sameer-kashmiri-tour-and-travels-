@@ -5,6 +5,7 @@ import { MapPin, Phone, Mail, Clock, ArrowUpRight } from 'lucide-react';
 import { useSiteSettings, BrandMark } from './settings-provider';
 import { WhatsappIcon, InstagramIcon, FacebookIcon, YoutubeIcon, LinkedinIcon, TwitterXIcon } from '@/components/social-icons';
 import { buildPhoneTelHref, replaceBrandInText, safeWebUrl } from '@/lib/site-utils';
+import { QuickContactIcons } from './quick-contact-icons';
 
 export function SiteFooter() {
   const { settings, whatsappUrl } = useSiteSettings();
@@ -105,20 +106,11 @@ export function SiteFooter() {
                 </li>
               )}
             </ul>
-            <div className="flex flex-wrap gap-2 pt-2">
+            <QuickContactIcons size="sm" className="pt-2" />
+            <div className="flex flex-wrap items-center gap-2 pt-1">
               {wa && (
                 <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-4 py-2 text-xs font-bold text-white transition hover:brightness-110">
                   <WhatsappIcon size={15} /> WhatsApp Us
-                </a>
-              )}
-              {safeWebUrl(settings.socialYoutube) && (
-                <a href={settings.socialYoutube} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full bg-[#FF0000] px-4 py-2 text-xs font-bold text-white transition hover:brightness-110">
-                  <YoutubeIcon size={14} /> YouTube
-                </a>
-              )}
-              {safeWebUrl(settings.socialInstagram) && (
-                <a href={settings.socialInstagram} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full bg-[#E1306C] px-4 py-2 text-xs font-bold text-white transition hover:brightness-110">
-                  <InstagramIcon size={14} /> Instagram
                 </a>
               )}
               <Link href="/contact" className="inline-flex items-center gap-1 rounded-full border border-gold/40 px-4 py-2 text-xs font-semibold text-gold transition hover:bg-gold hover:text-white">

@@ -8,6 +8,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { ArrowUp, Snowflake } from 'lucide-react';
 import { useSiteSettings, BrandMark } from './settings-provider';
 import { WhatsappIcon } from '@/components/social-icons';
+import { QuickContactIcons } from './quick-contact-icons';
 
 export function FloatingActions() {
   const { whatsappUrl, settings } = useSiteSettings();
@@ -32,6 +33,7 @@ export function FloatingActions() {
           <ArrowUp className="h-5 w-5" />
         </button>
       )}
+      <QuickContactIcons size="floating" />
       {wa && (
         <a
           href={wa}

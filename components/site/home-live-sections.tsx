@@ -1,8 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { Award, MapPin, ShieldCheck, BadgeCheck, Snowflake, Heart, Sparkles, Compass, Mail } from 'lucide-react';
-import { YoutubeIcon, InstagramIcon } from '@/components/social-icons';
+import { Award, MapPin, ShieldCheck, BadgeCheck, Snowflake, Heart, Sparkles, Compass } from 'lucide-react';
+import { QuickContactIcons } from '@/components/site/quick-contact-icons';
 import type { TourPackage, Destination, Testimonial, Faq } from '@/lib/queries';
 import { imgSrc, replaceBrandInText, safeWebUrl } from '@/lib/site-utils';
 import { DestinationCard, PackageCard } from '@/components/site/cards';
@@ -214,24 +214,10 @@ export function HomeLiveCta() {
             <Link href="/booking" className="btn-gold px-8 py-4">Start Planning My Trip</Link>
             <Link href="/contact" className="inline-flex items-center justify-center rounded-full border border-white/35 px-8 py-4 text-sm font-bold text-white hover:bg-white hover:text-brand">Contact Us</Link>
           </div>
-          {(s.contactEmail || safeWebUrl(s.socialYoutube) || safeWebUrl(s.socialInstagram)) && (
-            <div className="mt-7 flex flex-wrap items-center justify-center gap-2.5 text-xs" data-home-contact-socials="1">
-              {s.contactEmail && (
-                <a href={`mailto:${s.contactEmail}`} className="inline-flex max-w-full items-center gap-2 rounded-full border border-white/25 bg-white/5 px-4 py-2.5 font-semibold text-white transition hover:bg-gold hover:text-brand hover:border-gold">
-                  <Mail className="h-3.5 w-3.5 shrink-0" />
-                  <span className="break-all">{s.contactEmail}</span>
-                </a>
-              )}
-              {safeWebUrl(s.socialYoutube) && (
-                <a href={s.socialYoutube} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2.5 font-bold text-white transition hover:bg-gold hover:text-brand hover:border-gold">
-                  <YoutubeIcon size={16} /> YouTube
-                </a>
-              )}
-              {safeWebUrl(s.socialInstagram) && (
-                <a href={s.socialInstagram} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2.5 font-bold text-white transition hover:bg-gold hover:text-brand hover:border-gold">
-                  <InstagramIcon size={16} /> Instagram
-                </a>
-              )}
+          {(s.contactEmail || safeWebUrl(s.socialFacebook) || safeWebUrl(s.socialYoutube) || safeWebUrl(s.socialInstagram)) && (
+            <div className="mt-8 flex flex-col items-center gap-3" data-home-contact-socials="1">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-gold">Connect With Us</p>
+              <QuickContactIcons size="lg" className="justify-center" />
             </div>
           )}
         </div>

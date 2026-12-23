@@ -2,7 +2,8 @@
 
 import { MapPin, Phone, Mail, Clock, ExternalLink } from 'lucide-react';
 import { useSiteSettings } from './settings-provider';
-import { WhatsappIcon, InstagramIcon, FacebookIcon, YoutubeIcon, LinkedinIcon, TwitterXIcon } from '@/components/social-icons';
+import { WhatsappIcon } from '@/components/social-icons';
+import { QuickContactIcons } from './quick-contact-icons';
 import { buildPhoneTelHref, safeWebUrl } from '@/lib/site-utils';
 
 function safeExternal(u: string): string | null {
@@ -18,13 +19,7 @@ export function ContactDetailsGrid() {
   const { settings, whatsappUrl } = useSiteSettings();
   const waUrl = whatsappUrl();
 
-  const socials = [
-    { url: settings.socialFacebook, label: 'Facebook', icon: <FacebookIcon size={18} /> },
-    { url: settings.socialInstagram, label: 'Instagram', icon: <InstagramIcon size={18} /> },
-    { url: settings.socialYoutube, label: 'YouTube', icon: <YoutubeIcon size={18} /> },
-    { url: settings.socialLinkedin, label: 'LinkedIn', icon: <LinkedinIcon size={18} /> },
-    { url: settings.socialTwitter, label: 'X', icon: <TwitterXIcon size={15} /> }
-  ].filter((s) => Boolean(safeWebUrl(s.url))).map((s) => ({ ...s, url: safeWebUrl(s.url) }));
+  const hasSocialLinks = Boolean(safeWebUrl(settings.socialFacebook) || safeWebUrl(settings.socialInstagram) || safeWebUrl(settings.socialYoutube));
 
   const cards = [
     settings.contactPhone
@@ -99,21 +94,11 @@ export function ContactDetailsGrid() {
           </div>
         </div>
 
-        {socials.length > 0 && (
+        {hasSocialLinks && (
           <div className="rounded-3xl bg-brand p-6 text-white shadow-card lattice-dark">
             <h3 className="font-serif text-xl font-bold">Follow Our Kashmir Journey</h3>
             <p className="mt-1.5 text-xs text-white/70">Seasonal photographs, valley updates and travel ideas from {settings.siteName}.</p>
-            <div className="mt-4 flex flex-wrap gap-2.5">
-              {socials.map((s) => {
-                const u = safeExternal(s.url);
-                if (!u) return null;
-                return (
-                  <a key={s.label} href={u} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-gold">
-                    {s.icon} {s.label}
-                  </a>
-                );
-              })}
-            </div>
+            <QuickContactIcons size="lg" showEmail={false} className="mt-4" />
           </div>
         )}
       </div>

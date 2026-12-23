@@ -513,7 +513,7 @@ export const DEFAULT_SETTINGS: Record<string, string> = {
   whatsapp_number: '9999900000',
   whatsapp_default_message: 'Assalam-o-Alaikum Talib Tours and Travels! I am planning a trip to Kashmir and would love to know more about your packages and best prices.',
   whatsapp_enabled: 'true',
-  social_facebook: 'https://www.facebook.com/',
+  social_facebook: 'https://www.facebook.com/share/1FrUVgU8wM/',
   social_instagram: 'https://www.instagram.com/talibs_tour_and_travels_kashmr?knvt=MTJyazE2b252cjZqOQ==',
   social_youtube: 'https://www.youtube.com/@Talibs-Tour-And-Travels-Kmr',
   social_twitter: 'https://x.com/',
