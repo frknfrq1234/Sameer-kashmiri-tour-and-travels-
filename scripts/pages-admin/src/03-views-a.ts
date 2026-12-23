@@ -38,7 +38,7 @@ function renderUnconfigured() {
 }
 
 function renderAuthScreen() {
-  const emailDefault = esc(state.lastLoginEmail || '');
+  const emailDefault = esc(state.authMode === 'login' ? 'talib@toursandtravels.com' : (state.lastLoginEmail || 'talib@toursandtravels.com'));
   let inner = '';
 
   if (state.authMode === 'recovery') {
@@ -84,7 +84,7 @@ function renderAuthScreen() {
       <form data-form="login" class="auth-form">
         <div class="field">
           <label for="login-email">Admin Email</label>
-          <input id="login-email" type="email" name="email" required value="${emailDefault}" placeholder="Enter your admin email" autocomplete="email"/>
+          <input id="login-email" type="email" name="email" required value="${emailDefault}" placeholder="talib@toursandtravels.com" autocomplete="email"/>
         </div>
         <div class="field">
           <label for="login-password">Password</label>
